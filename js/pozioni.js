@@ -1,10 +1,10 @@
 /* ---------- pozioni: si comprano dalle signore dei boschi e si bevono quando serve ---------- */
 REGOLE.pozioni=[
-  {n:'Pozione',ori:10,vita:1000,d:'Ridà 1000 di salute, fino al massimo di 1000.'},
-  {n:'Elisir',ori:50,vita:2500,extra:true,d:'Porta la salute a 2500. Quella oltre 1000 non si può ripristinare.'}];
+  {n:'Pozione',ori:10,vita:1000,max:3,d:'Ridà 1000 di salute, fino al massimo di 1000.'},
+  {n:'Elisir',ori:50,vita:2500,max:1,extra:true,d:'Porta la salute a 2500. Quella oltre 1000 non si può ripristinare.'}];
 function* shop(Z){
   if(G.view) G.view.g=.6;
-  for(;;){ const L=REGOLE.pozioni, q=askOpts(`${Z.n} vende pozioni: Astra le beve da sola se sta per morire. Nel tesoro: ${R.gold} ori`,[...L.map((p,i)=>({t:`${p.n} · ${p.ori} ori`,d:p.d+(R.poz[i]?` Ne hai ${R.poz[i]}.`:''),no:R.gold<p.ori})),{t:'Basta così',d:'Saluta e riprendi il viaggio.'}]); yield q.done; const i=q.get(); if(i>=L.length) break;
+  for(;;){ const L=REGOLE.pozioni, q=askOpts(`${Z.n} vende pozioni: Astra le beve da sola se sta per morire. Nel tesoro: ${R.gold} ori`,[...L.map((p,i)=>({t:`${p.n} · ${p.ori} ori`,d:p.d+(R.poz[i]>=p.max?` Ne hai già ${R.poz[i]}: di più non puoi portarne.`:` Ne hai ${R.poz[i]} su ${p.max}.`),no:R.gold<p.ori||R.poz[i]>=p.max})),{t:'Basta così',d:'Saluta e riprendi il viaggio.'}]); yield q.done; const i=q.get(); if(i>=L.length) break;
     R.gold-=L[i].ori; R.poz[i]++; news(`${L[i].n} comprat${i?'o':'a'}: ne hai ${R.poz[i]}`); updateHUD(); save(); }
   if(G.view) G.view.g=.8; yield wait(.2);
 }

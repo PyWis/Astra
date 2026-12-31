@@ -83,3 +83,7 @@ test('al colpo mortale Astra beve da sola, prima la pozione e poi l\'elisir, anc
   g('colpo(50)'); ok(g('G.vita+"|"+R.poz'),'1000|0,1'); ok(g('P.inv>1'),true); ok(g('loadSave().poz.join()'),'0,1');
   g('colpo(1000)'); ok(g('G.vita+"|"+R.poz'),'2500|0,0'); ok(g('!!P.down'),false); g('colpo(2500)'); ok(g('G.vita'),0); ok(g('P.down'),true); ok(g('G.karma'),-3000);
 });
+test('si portano al massimo 3 pozioni e 1 elisir',()=>{
+  const g=nuovoGioco(); g("inCampo(28,0); R.gold=500; R.poz=[0,0]; runScene(shop(SIGNORE[0])); for(const n of [0,0,0,0,0,1,1]){ for(let i=0;i<5&&!choosing;i++) stepScene(1); choosing(n); stepScene(1); }");
+  ok(g('R.poz.join()'),'3,1'); ok(g('R.gold'),420);
+});
