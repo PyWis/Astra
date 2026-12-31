@@ -10,6 +10,29 @@ Modifiche decise e rimandate. Quando una è pronta, si toglie da qui.
 - La fase 3 conterrà anche gli **eventi narrativi**: il ritorno del re, i processi, la peste, i tradimenti, le richieste dei villaggi, e più peso alla scelta iniziale nella sala del trono.
 - Nel codice la fine del regno passa tutta da `endReign('anno' | 'morte' | 'rivolta')`, in `js/regno.js`.
 
+### Storia decisa
+
+- Astra è una maga che viene dalla Luna. È nata insieme a sua sorella mentre la Luna era nel segno dei Gemelli.
+- Astra è quella buona, o quasi. La sorella è la cattiva: è lei che invia i lupi mannari.
+- Entrambe amano Fenrir, un guerriero metà lupo e metà umano. Ora è al guinzaglio della sorella e Astra cerca di liberarlo.
+- Il vero guinzaglio non è la catena ma la fiducia. Astra gli mette la mano nella bocca per dimostrarlo.
+- **Karma da 0 in su:** Fenrir si fida, è libero e da quel momento combatte con Astra.
+- **Karma negativo:** mettere la mano è un **game over**.
+- **L'avviso:** se il karma è negativo, Fenrir ringhia prima che Astra metta la mano.
+
+### Proposte sulla storia, da confermare
+
+- I sei collari dei capibranco sono i sei pezzi del guinzaglio di Fenrir: ognuno mostra un ricordo, e con il sesto si apre la fase 3.
+- Le accuse dei ribelli ("li avete mandati voi!") nascono dal volto identico della gemella. Durante il regno arrivano indizi su una donna uguale ad Astra.
+- Nella scena della mano il giocatore non deve premere nulla. Se ritrae la mano, la fiducia si rompe.
+- Dopo il ringhio Astra può rinunciare e tornare quando il karma è risalito.
+- La sorella lega chi ama perché teme di essere lasciata.
+
+### Da decidere
+
+- Il nome della sorella.
+- Il capobranco norreno si chiama Fenrulf, molto simile a Fenrir: cambiarlo o farne un indizio.
+
 ## 2. Far scendere i ribelli senza perdere karma
 
 Servono nuove azioni per diminuire i ribelli **senza perdere karma**.
