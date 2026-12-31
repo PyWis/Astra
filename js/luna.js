@@ -42,7 +42,7 @@ function* sceltaCapo(f){
 function destinoCapo(f,id){
   const D=REGOLE.destino, r=f.reg, n=PLACES[R.loc].n, fra=R.day+D.luna;
   if(id==='uccidi'){ R.capi[r]=R.deboli[r]=fra; addKarma(0,`${f.nome} è morto: per una luna i suoi mannari sono deboli`); }
-  if(id==='collare'){ R.collari[r]=1; R.capi[r]=fra; addKarma(D.collare,`Il collare di ${f.nome} è tuo: ${6-collariMancanti().length} su 6`); }
+  if(id==='collare'){ R.collari[r]=1; R.capi[r]=fra; addKarma(D.collare,`Il collare di ${f.nome} è tuo: ${6-collariMancanti().length} su 6${!collariMancanti().length?'. Torna sul trono':''}`); }
   if(id==='spirito'){ R.capi[r]=0; const g=(R.saved||[]).length?R.saved.shift():nameWarrior(newWarrior(Math.random()<.5?'woman':'man')); R.lune[R.loc]={g,m:null,dal:R.day}; addKarma(D.spirito,`Lo spirito di ${f.nome} ora vive in ${g.nome}, a ${n}`); }
 }
 // la prima maga reclutata dopo il rito non va al castello: diventa viceregina

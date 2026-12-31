@@ -105,7 +105,7 @@ test('i capibranco compaiono solo dal settimo giorno',()=>{
 });
 test('dal settimo giorno una fata ricorda i collari, ogni sette giorni, finché mancano',()=>{
   const g=nuovoGioco(); g('G.dawn=0; R.day=5; passi(2)'); ok(g('R.ricordo'),undefined); g('R.day=6; updateReign(1/60); update(1/60)'); ok(g('!!G.fata'),true); g('passi(20)'); ok(g('R.ricordo'),6); ok(g('!!G.fata'),false); ok(g('G.karma'),0); ok(g('loadSave().ricordo'),6);
-  g('R.day=12; updateReign(1/60); update(1/60)'); ok(g('!!G.fata'),false); g('R.collari={N:1,NE:1,E:1,S:1,SO:1,O:1}; R.day=13; updateReign(1/60); update(1/60)'); ok(g('!!G.fata'),false);
+  g('R.day=12; updateReign(1/60); update(1/60)'); ok(g('!!G.fata'),false); g('R.finale=true; R.collari={N:1,NE:1,E:1,S:1,SO:1,O:1}; R.day=13; updateReign(1/60); update(1/60)'); ok(g('!!G.fata'),false);
 });
 const tieni=(i,s)=>`FIELD.cd=[0,0,0,0]; premi(${i}); for(let k=0;k<${Math.round(s*60)};k++) updateMagie(1/60); lascia(${i});`;
 const campo='inCampo(0,0); FIELD.beasts=[]; P.x=1500; P.f=1; G.vita=1000;';
@@ -142,4 +142,10 @@ test('aura chiara: la fata viene al castello solo sopra 2000 e senza acquisti co
 test('ogni suono chiamato nel gioco esiste e ha valori validi',()=>{
   const g=nuovoGioco(), nomi=new Set(); for(const f of readdirSync(new URL('../js/',import.meta.url))) for(const [,a] of readFileSync(new URL('../js/'+f,import.meta.url),'utf8').matchAll(/suon[oa]\(([^;]*?)\)/g)) for(const [,n] of a.matchAll(/(?<!===)'(\w+)'/g)) if(n!=='nome') nomi.add(n);
   ok(nomi.size>35,true); for(const n of nomi) ok(g(`!!SUONI['${n}']`),true,n); ok(g("Object.values(SUONI).flat().every(s=>s.slice(1).every(n=>Number.isFinite(n)&&n>=0)&&s[1]>0&&s[2]>0&&s[3]>0)"),true);
+});
+test('con tutti e sei i collari arriva il finale, una volta sola, e il regno può continuare',()=>{
+  const g=nuovoGioco(), sei='R.collari={N:1,NE:1,E:1,S:1,SO:1,O:1};'; g('R.day=50; R.ricordo=50; R.collari={N:1,NE:1,E:1,S:1,SO:1}; passi(2)'); ok(g('!!R.finale'),false); ok(g('G.mode'),'play');
+  g(sei+'inCampo(0,0); passi(3)'); ok(g('!!R.finale'),false); g('FIELD=null; R.loc=HOME; onThrone(); passi(30)'); ok(g('R.finale'),true); ok(g('G.mode'),'end'); ok(g('R.done'),false); ok(g('loadSave().finale'),true);
+  g("$('fCont').onclick(); R.v.forEach(v=>v.reb=0); passi(10)"); ok(g('G.mode'),'play'); ok(g('G.fata'),false); g('beginReign(loadSave()); passi(10)'); ok(g('G.mode'),'play');
+  g('R.day=365; R.h=20; newNight()'); ok(g('R.done'),true); assert.match(g("$('yTxt').textContent"),/sei collari/);
 });

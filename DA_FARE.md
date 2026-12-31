@@ -6,7 +6,7 @@ Modifiche decise e rimandate. Quando una è pronta, si toglie da qui.
 
 **Dobbiamo realizzare la fase 3 del gioco.** Le fasi attuali sono la sala del trono e il regno.
 
-- Oggi i 366 giorni, dal 13 marzo 1351 al 13 marzo 1352, finiscono con un **game over**. La fase 3 dovrà decidere che cosa succede dopo, o come si evita quella fine.
+- Oggi i 366 giorni, dal 13 marzo 1351 al 13 marzo 1352, finiscono con un **game over**, o con una chiusura positiva se Astra ha tutti e sei i collari. La fase 3 dovrà decidere che cosa succede dopo, o come si evita quella fine.
 - La fase 3 conterrà anche gli **eventi narrativi**: il ritorno del re, i processi, la peste, i tradimenti, le richieste dei villaggi, e più peso alla scelta iniziale nella sala del trono.
 - Nel codice la fine del regno passa tutta da `endReign('anno' | 'morte' | 'rivolta')`, in `js/regno.js`.
 
@@ -78,7 +78,7 @@ Prima si misura la fluidità su telefoni veri. Si passa a WebGL per luci e parti
   1. **Ucciderlo**: non compare per 28 giorni, e per 28 giorni i mannari della regione hanno vita e morso dimezzati.
   2. **Togliergli il collare**: karma +1000, una volta sola per cultura. Torna dopo 28 giorni e da allora ha vita e morso normali.
   3. **Spostare il suo spirito in un guerriero del villaggio**: karma −2500. La prossima maga reclutata diventa viceregina e il villaggio entra nel regno della Luna: ribelli fissi allo 0% e tributo fisso di 25 ori al mese. Il capobranco può tornare subito.
-- Dal settimo giorno, finché mancano collari, una fata lo ricorda: al castello ogni 7 giorni e a volte nei boschi. Con tutti e sei i collari per ora non succede nulla: serve la fase 3.
+- Dal settimo giorno, finché mancano collari, una fata lo ricorda: al castello ogni 7 giorni e a volte nei boschi. Con tutti e sei i collari c'è un finale provvisorio (`js/finale.js`), da sostituire con la fase 3.
 - I numeri sono in `REGOLE.capobranco` (`js/nemici.js`), `REGOLE.destino` e `REGOLE.viceregno` (`js/luna.js`).
 
 ---

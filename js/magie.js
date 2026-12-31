@@ -53,14 +53,16 @@ function rifletti(by,d){ if(!auraOscura()||P.down||!FIELD.foes.includes(by)) ret
 const sulTrono=()=>!!(R&&R.on&&!R.done&&R.loc===HOME&&LOC===HALL&&G.seated&&!R.trip&&!mapOpen&&!talk&&!choosing&&!scene&&!G.wed&&!G.presa&&!G.fata&&G.mode==='play');
 const pozionePossibile=()=>REGOLE.pozioni.some((p,i)=>R.gold>=p.ori&&R.poz[i]<p.max);
 function fataBtn(){ const show=!!(R&&R.on&&!R.done&&LOC===HALL&&auraChiara()&&!G.wed&&!G.presa&&!G.fata), b=$('fataBtn'); b.classList.toggle('hidden',!show); if(!show) return; const ok=pozionePossibile(), s=ok?'Richiama una fata':'Nessuna pozione da comprare: servono ori o posto nella borsa'; if(b.textContent!==s) b.textContent=s; b.disabled=!ok||!G.seated; }
-function chiamaFata(){ if(sulTrono()&&auraChiara()&&pozionePossibile()) runScene(fataAlCastello(rint(0,5),true)); }
-function* fataAlCastello(i,negozio){
+function chiamaFata(){ if(sulTrono()&&auraChiara()&&pozionePossibile()) runScene(fataAlCastello(rint(0,5),fataVende)); }
+function* fataVende(Z){
+  yield say('spirito','Ho sentito la tua luce fin dal bosco, Astra. Eccomi.');
+  const n=yield* shop(Z,REGOLE.aura.fata); if(!n){ addKarma(REGOLE.aura.fata,`${Z.n} è venuta per nulla`); yield say('spirito','Tanta strada per niente. Il bosco se ne ricorderà.'); }
+}
+// una fata appare accanto al trono, fa la sua parte (scena) e se ne va
+function* fataAlCastello(i,scena){
   const Z=SIGNORE[i]; G.fata=true; G.free=false; keys={}; NAMES.spirito=`${Z.n}, dalle ${Z.da}`; seatUI(); yield wait(.3);
   const s=G.spirito={Z,x:2488,f:1,a:0,t:0}; scintille(s); suono('fata'); yield tween(1,k=>{ s.a=k; }); yield wait(.2);
-  if(negozio){
-    yield say('spirito','Ho sentito la tua luce fin dal bosco, Astra. Eccomi.');
-    const n=yield* shop(Z,REGOLE.aura.fata); if(!n){ addKarma(REGOLE.aura.fata,`${Z.n} è venuta per nulla`); yield say('spirito','Tanta strada per niente. Il bosco se ne ricorderà.'); }
-  } else yield* parlaCollari();
+  yield* scena(Z);
   save(); yield tween(1.1,q=>{ s.a=1-q; }); G.spirito=null; G.fata=false; G.free=true; G.view={x:THRONE_X,z:1,g:.8}; seatUI();
 }
 
@@ -73,7 +75,7 @@ const RICORDI=[
   ['Stanotte il vento portava un tintinnio di ferro. Finché portano quei collari, la valle non avrà pace.','Lo sento anch\'io.'],
   ['Il capobranco esce solo dove i mannari sono tanti. Cercalo lì, e togligli il collare.','So dove cercare.']];
 function* parlaCollari(){ const L=collariMancanti(), D=pick(RICORDI); R.ricordo=R.day; if(!L.length) return; yield say('spirito',D[0]); yield say('spirito',L.length===1?`Te ne manca uno solo: quello di ${CAPIBRANCO[L[0]]}.`:`Te ne mancano ${L.length}: ${L.map(r=>CAPIBRANCO[r]).join(', ')}.`); yield say('astra',D[1]); }
-function controllaRicordo(){ if(!sulTrono()||G.dawn>0||!ricordoDovuto()) return false; runScene(fataAlCastello(rint(0,5),false)); return true; }
+function controllaRicordo(){ if(!sulTrono()||G.dawn>0||!ricordoDovuto()) return false; runScene(fataAlCastello(rint(0,5),parlaCollari)); return true; }
 
 /* ---------- disegno ---------- */
 function drawAura(t){ // attorno ad Astra, dietro di lei

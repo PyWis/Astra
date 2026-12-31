@@ -185,7 +185,7 @@ function render(t){
   if(LOC===HALL){ if(!G.presa) drawGuests(); drawMoonbeam(1/60); }
   if(G.crown&&LOC===HALL){ const c=G.crown; ctx.save(); ctx.translate(c.x,c.y); ctx.rotate(c.r); ctx.scale(2.1,2.1); ctx.translate(0,2.6); paintCrown(); ctx.restore(); glow(c.x,c.y,26,'255,215,130',.35); }
   if(G.king){ G.king.talkMouth=talk&&talk.who==='re'&&talk.n<talk.text.length; drawFig(G.king,t,paintKing,k,G.king.hurt?'rgba(150,215,255,1)':'rgba(255,205,140,.6)'); if(G.king.sit) sprite('arm',G.king.x,G.king.y,60,90,75,82,paintArm); }
-  if(LOC===HALL) drawSpirit(t); drawAura(t); if(LOC!==HALL&&FIELD) drawMagie(t);
+  if(LOC===HALL) drawSpirit(t); drawAura(t); drawCollari(t); if(LOC!==HALL&&FIELD) drawMagie(t);
   const mag=!!P.over; ctx.fillStyle='rgba(0,0,0,.45)'; let sh=GY-floorH(P.x); for(const T of LOC.tables) if(P.x>T.x&&P.x<T.x+T.w&&P.y<=GY-T.h+2) sh=GY-T.h; const sq=clamp(1-(sh-P.y)/260,.3,1); if(!G.seated) ell(P.x,sh+2,28*sq,5*sq);
   glow(P.x,P.y-58,100,'120,175,240',mag?.4:.16); ctx.globalAlpha=P.hitT>0&&Math.floor(t*14)%2?.4:1; drawAstra(P.x,P.y+P.off-(G.seated?2:0),P.f,P.pose,P.ch,t,mag,k); ctx.globalAlpha=1; if(G.seated) sprite('arm',THRONE_X,GY-78,60,90,75,82,paintArm);
   if(mag){ for(const a of skel(P.pose).arms) glow(P.x+P.f*CS*a.h.x,P.y+CS*a.h.y,34,'110,200,255',.75); }
