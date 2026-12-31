@@ -1,7 +1,6 @@
 /* =========================================================
-   ASTRA 1351 — scena 1: la sala del trono
-   Indice: UTILITÀ · MONDO · STATO · INPUT · FISICA · REGIA (dialoghi e scelte)
-           FONDALI · ASTRA · RE E GUARDIE · LUPO · MAGIA · CICLO
+   ASTRA 1351 — il motore: UTILITÀ · MONDO · STATO · INPUT · FISICA
+   I file si caricano nell'ordine scritto in index.html e condividono le stesse variabili.
    ========================================================= */
 
 /* ---------------- UTILITÀ ---------------- */
@@ -99,10 +98,12 @@ function press(code){
   if(mapOpen){ mapKey(code); return; }
   if(G.mode==='crew'){ if(code==='Escape'||code==='KeyG') closeCrew(); return; }
   if(G.mode==='look'){ if(code==='Escape'||code==='KeyC') closeLook(); return; }
+  if(code==='KeyN'){ Musica.alterna(); return; }
   if(code==='KeyM'||code==='KeyX'||code==='KeyE'){ if(!talk){ useAct(code); return; } }
   if(LOC!==HALL&&!talk&&!choosing){ const q=/^(?:Digit|Numpad)([1-4])$/.exec(code); if(q){ cast(+q[1]-1); return; } const z=/^(?:Digit|Numpad)([56])$/.exec(code); if(z){ drink(z[1]-5); return; } }
   if(code==='KeyP'||code==='Escape'){ setPause(G.mode!=='pause'); return; }
-  if(G.mode==='pause'||G.mode==='end') return;
+  if(G.mode==='pause'||G.mode==='end'||(G.presa&&!talk)) return;
+  if(LOC!==HALL&&!talk&&!choosing){ if(/^Shift/.test(code)){ schiva(); return; } if(code==='KeyS'||code==='ArrowDown'){ para(); return; } }
   if(code==='KeyC'){ openLook(); return; }
   if(code==='KeyG'){ openCrew(); return; }
   if(choosing){ const n=/^(?:Digit|Numpad)([1-9])$/.exec(code); if(n&&n[1]<=nChoice) choosing(n[1]-1); return; }
@@ -123,10 +124,12 @@ function updateAstra(dt){
   if(P.auto!==null){ const d=P.auto-P.x; if(Math.abs(d)<7){ P.x=P.auto; P.auto=null; P.vx=0; dir=0; P.f=1; } else { dir=Math.sign(d); maxV=170; } }
   if(LOC===HALL) seatLogic(); if(G.seated||P.down) dir=0; if(G.cling){ maxV*=.12; P.buf=0; }
   P.land=Math.max(0,P.land-dt); P.buf-=dt; P.coyote=P.ground?.1:P.coyote-dt;
+  if(P.dash>0) dir=0;
   if(dir){ P.vx=clamp(P.vx+dir*(P.ground?1700:1100)*dt*(Math.sign(P.vx)===-dir?1.8:1),-maxV,maxV); P.f=dir; } else { const fr=(P.ground?2200:500)*dt; P.vx=Math.abs(P.vx)<=fr?0:P.vx-Math.sign(P.vx)*fr; }
   if(P.buf>0&&P.coyote>0&&!G.seated&&(G.free||!G.talked)){ P.vy=-860; P.coyote=P.buf=0; P.ground=false; dust(P.x,P.y,4); }
   if(!keys.U&&P.vy<-360) P.vy=-360;
   P.vy=Math.min(1400,P.vy+2250*dt);
+  passoSchivata(dt);
   // orizzontale, contro i tavoli
   P.x=clamp(P.x+P.vx*dt,LOC.min,LOC.max);
   for(const t of LOC.tables) if(!t.soft&&P.x+13>t.x&&P.x-13<t.x+t.w&&P.y>GY-t.h+1){ P.x=P.vx>0?t.x-13.01:t.x+t.w+13.01; P.vx=0; }

@@ -71,7 +71,7 @@ function updateMates(dt){
       if(q.cd<=0&&!F.meet){ const g=F.foes.filter(f=>seenFoe(f,q.x,REGOLE.arma.arco.gittata)&&Math.abs(f.x-P.x)<900).reduce((b,f)=>!b||Math.abs(f.x-q.x)<Math.abs(b.x-q.x)?f:b,null); if(g){ q.f=Math.sign(g.x-q.x)||1; q.cd=REGOLE.arma.arco.ogni; q.swing=.4; F.arrows.push({x:q.x+q.f*20,y:q.y-52,g,t:0}); } } continue; }
     if(q.st==='colpo'){ const g=q.g; if(!F.foes.includes(g)){ q.st='segue'; continue; } tx=g.x-Math.sign(g.x-q.x)*30; sp=900; if(Math.abs(g.x-q.x)<46){ q.swing=.35; q.used=true; q.st='segue'; q.m.uccisi++; float(g.x,GY-170,'Pugnale!','#ffd98a'); freeFoe(g); checkLevel(q.m); save(); continue; } }
     else if(q.st==='fugge'){ tx=F.mx; sp=300; if(Math.abs(q.x-tx)<12){ q.gone=(q.gone||0)+dt*3; } }
-    else { if(a==='pugnale'){ tx=P.x-P.f*92; if(!q.used&&!F.meet){ const g=F.foes.find(f=>f.l===2&&seenFoe(f,P.x,Math.min(620,halfW()))); if(g){ q.g=g; q.st='colpo'; } } } else { tx=P.x+side*(front===0?58:front===1?-58:100); front++; } if(F.meet) tx=P.x-P.f*(70+F.mates.indexOf(q)*46); }
+    else { if(a==='pugnale'){ tx=P.x-P.f*92; if(!q.used&&!F.meet){ const g=F.foes.find(f=>f.l===2&&f.tipo!=='capo'&&seenFoe(f,P.x,Math.min(620,halfW()))); if(g){ q.g=g; q.st='colpo'; } } } else { tx=P.x+side*(front===0?58:front===1?-58:100); front++; } if(F.meet) tx=P.x-P.f*(70+F.mates.indexOf(q)*46); }
     const d=tx-q.x; q.go=Math.abs(d)>9; if(q.go){ q.f=Math.sign(d); q.x+=q.f*Math.min(Math.abs(d),sp*dt); q.ph+=dt*13; } else if(q.st==='segue') q.f=a==='pugnale'||F.meet?P.f:side;
   }
   F.mates=F.mates.filter(q=>!(q.gone>1));

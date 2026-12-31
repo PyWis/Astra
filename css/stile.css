@@ -106,3 +106,7 @@ body.touch #help:not(.goal){display:none} body.touch #help{bottom:16px} @media (
   #choice div{grid-template-columns:minmax(0,1fr);gap:7px}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}#toast.go{animation:none!important;opacity:1}}
+/* schivata e parata sullo schermo, conferma della nuova partita */
+#mosse{display:none;gap:8px;align-self:flex-end} body.touch.field #mosse{display:flex;flex-direction:column} #touch #mosse button{width:50px;height:50px;min-height:0;font-size:22px}
+@media (max-width:640px){body.touch.field #mosse{flex-direction:row} #touch>div{gap:8px} body.field #touch button:not(.big){width:62px;height:62px} body.field #touch #mosse button{width:50px;height:50px}}
+#sure{background:rgba(5,7,12,.7);z-index:20} #sure .card{width:min(460px,92vw)} #sure p{margin-top:10px}

@@ -6,7 +6,7 @@ let FIELD=null;
 const MOUNT_X=190, SIZE={0:.4,1:.74,2:1.14}, SPEEDS={0:[170,230],1:[135,175],2:[95,125]}, REACH={1:74,2:104};
 const costOf=l=>REGOLE.mannari[l].costo;
 const leftCount=()=>FIELD?FIELD.foes.length:0;
-const leftPoints=()=>FIELD?FIELD.foes.reduce((a,f)=>a+costOf(f.l),0):0;
+const leftPoints=()=>FIELD?FIELD.foes.reduce((a,f)=>a+(f.costo||costOf(f.l)),0):0;
 const nearMount=()=>LOC!==HALL&&!P.down&&Math.abs(P.x-mountX())<mountGap()+45;
 // la cavalcatura: dove si trova e a che distanza si ferma da Astra
 const mountX=()=>FIELD?FIELD.mx:MOUNT_X, mountGap=()=>R.mount==='carrozza'?235:105;
@@ -18,10 +18,11 @@ const nearInn=()=>LOC!==HALL&&LOC.inn&&!P.down&&Math.abs(P.x-LOC.inn.x)<70;
 // solo il resto che non basta per un altro mannaro: sempre il minimo possibile, mai più di 19
 function rollPack(p){ const a=[], c2=costOf(2), c1=costOf(1); const n2=rint(0,Math.floor(p/c2)); p-=n2*c2; const n1=Math.floor(p/c1); p-=n1*c1; for(let i=0;i<n2;i++) a.push(2); for(let i=0;i<n1;i++) a.push(1); for(let i=0;i<Math.floor(p/costOf(0));i++) a.push(0); for(let i=a.length-1;i>0;i--){ const j=rint(0,i); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function enterPlace(){
-  const pl=PLACES[R.loc], pts=Math.floor(R.inf[R.loc]/10)*10; pack=rollPack(pts); LOC=buildPlace(pl,pack.length); SPR.clear(); R.inf[R.loc]=0;
+  const pl=PLACES[R.loc], pts=Math.floor(R.inf[R.loc]/10)*10; capo=capoQui(pl,pts), pack=rollPack(pts-(capo?REGOLE.capobranco.costo:0)); LOC=buildPlace(pl,pack.length+(capo?1:0)); SPR.clear(); R.inf[R.loc]=0;
   if(!R.due) R.saved=[];
-  FIELD={start:pts,foes:placePack(pack),beasts:[],mx:MOUNT_X,mf:1,mph:0,mgo:false,call:false,mates:makeMates(),crew:aboard().filter(m=>m.arma&&!spent(m)),arrows:[],quiet:0,say:2,orbs:[],floats:[],ray:null,cd:[0,0,0,0],done:!pack.length,after:0,hint:false};
-  Object.assign(P,{x:300,y:GY,vx:0,vy:0,f:1,ground:true,over:null,down:false,inv:1.5,off:0,auto:null}); Object.assign(G,{seated:false,view:null,free:true,circle:null,beam:null,orb:null,wolf:null,king:null,crown:null,cling:0,blue:0,parts:[],rings:[],eyes:0}); G.cam.x=halfW(); keys={}; initChains();
+  FIELD={start:pts,foes:placePack(pack),beasts:[],mx:MOUNT_X,mf:1,mph:0,mgo:false,call:false,mates:makeMates(),crew:aboard().filter(m=>m.arma&&!spent(m)),arrows:[],sassi:[],onde:[],quiet:0,say:2,orbs:[],floats:[],ray:null,cd:[0,0,0,0],done:!pack.length&&!capo,after:0,hint:false};
+  if(capo) addCapo(FIELD.foes,pl);
+  Object.assign(P,{x:300,y:GY,vx:0,vy:0,f:1,ground:true,over:null,down:false,dash:0,dashCd:0,guard:0,guardCd:0,scansa:0,inv:1.5,off:0,auto:null}); Object.assign(G,{seated:false,view:null,free:true,circle:null,beam:null,orb:null,wolf:null,king:null,crown:null,cling:0,blue:0,parts:[],rings:[],eyes:0}); G.cam.x=halfW(); keys={}; initChains();
   document.body.classList.add('field'); $('skills').classList.remove('hidden'); $('help').classList.add('hidden');
   const n=leftCount(); if(n&&!pl.forest) for(let i=0;i<6;i++) FIELD.beasts.push(folk(pick(LOC.houses).x+rnd(-150,150),true));
   if(!R.due) news(n?`${pl.n}: ${n===1?'un mannaro si nasconde':n+' mannari si nascondono'} qui. Esplora e trova${n===1?'lo':'li tutti'}`:`${pl.n}: nessun mannaro, per ora`); if(R.due) FIELD.after=1;
@@ -30,7 +31,7 @@ function enterPlace(){
 function placePack(pack){
   const out=[], spots=LOC.kind==='forest'?LOC.trees.map(q=>q.x):LOC.houses.map(h=>h.door), ok=spots.filter(x=>x>820&&x<LOC.w-120), used=new Set();
   const pups=pack.filter(l=>!l).length, big=pack.filter(l=>l), a=780, b=LOC.w-160;
-  const add=(l,x,hide)=>{ const hp=rint(...REGOLE.mannari[l].vita); out.push({l,x,home:x,hide,awake:false,y:GY,f:Math.random()<.5?1:-1,vx:0,vy:0,hp,max:hp,sp:rnd(...SPEEDS[l]),s:SIZE[l]*rnd(.93,1.07),st:'run',t:0,cd:rnd(.2,.6),ph:rnd(0,6),hurt:0,seed:Math.random()}); };
+  const add=(l,x,hide)=>{ const tipo=l?TIPO0():'', hp=Math.max(1,Math.round(rint(...REGOLE.mannari[l].vita)*(tipo?TIPI[tipo].vita:1))); out.push({l,tipo,x,home:x,hide,awake:false,y:GY,f:Math.random()<.5?1:-1,vx:0,vy:0,hp,max:hp,sp:rnd(...SPEEDS[l]),s:SIZE[l]*rnd(.93,1.07),st:'run',t:0,cd:rnd(.2,.6),ph:rnd(0,6),hurt:0,seed:Math.random()}); };
   big.forEach((l,i)=>{ const free=ok.filter(x=>!used.has(x)); if(free.length&&Math.random()<.42){ const x=pick(free); used.add(x); add(l,x,true); } else add(l,clamp(a+(b-a)*(i+Math.random())/big.length,a,b),false); });
   for(let n=pups;n>0;){ const k=Math.min(n,rint(3,6)), x=rnd(a,b); for(let q=0;q<k;q++) add(0,clamp(x+rnd(-55,55),a,b),false); n-=k; }
   return out;
@@ -56,7 +57,7 @@ function cast(i,pointer){
 function pose(p,t){ P.over=p; P.castT=t; }
 function float(x,y,s,c){ FIELD.floats.push({x:x+rnd(-12,12),y,s,c,t:0}); }
 function hit(f,d,kick,soft){
-  const c=chest(f); f.hp-=d; f.hide=false; f.awake=true; f.hurt=.22; if(!soft) f.vx=kick; if(!soft&&f.st!=='leap'&&(f.l<2||d>=100)) { f.st='stun'; f.t=.24; } if(f.l) float(c.x,c.y-50*f.s,String(d),'#d6efff'); burst(c.x,c.y,f.l?9:5,.55); if(f.hp<=0) freeFoe(f);
+  const c=chest(f); f.hp-=d; f.hide=false; f.awake=true; f.hurt=.22; if(!soft&&f.y>=GY&&f.tipo!=='capo') f.vx=kick; if(d>=100) G.stop=Math.max(G.stop||0,.045); if(!soft&&f.y>=GY&&f.tipo!=='capo'&&(f.l<2||d>=100)) { f.t=Math.max(f.st==='stun'?f.t:0,.24); f.st='stun'; } if(f.l) float(c.x,c.y-50*f.s,String(d),'#d6efff'); burst(c.x,c.y,f.l?9:5,.55); if(f.hp<=0) freeFoe(f);
 }
 // il mannaro sconfitto torna quello che era
 function freeFoe(f){
@@ -64,12 +65,13 @@ function freeFoe(f){
   const k=f.l===0?'puppy':f.l===1?(Math.random()<REGOLE.lupo.probabilita?'wolf':'dog'):Math.random()<REGOLE.donne?'woman':'man';
   let goal=f.x<LOC.w/2?-120:LOC.w+120; const human=k==='man'||k==='woman'; if(human&&LOC.houses.length) goal=farDoor(f.x); else if(LOC.houses.length) goal=LOC.houses.reduce((a,h)=>Math.abs(h.door-f.x)<Math.abs(a-f.x)?h.door:a,LOC.houses[0].door);
   F.beasts.push({k,x:f.x,y:f.y,vy:-140,f:f.f,goal,t:0,cd:1,hp:REGOLE.lupo.vita,w:human?nameWarrior(newWarrior(k)):null,ph:rnd(0,6),seed:Math.random(),wait:human?.9:k==='wolf'?.5:.35,cry:human?pick(['Grazie!','Sono libero!','Il cielo ti protegga!'].map(s=>k==='woman'?s.replace('libero','libera'):s)):null});
+  if(f.tipo==='capo'){ (R.capi||(R.capi={}))[f.reg]=1; G.stop=.12; news(`${f.nome} è sconfitto: le ${REGIONS[f.reg].n} non hanno più un capobranco`); }
   if(human){ R.saved=R.saved||[]; R.saved.push(F.beasts[F.beasts.length-1].w); }
   if(k==='wolf'&&!F.hint){ F.hint=true; news('Era un lupo: ucciderlo costa 10 punti karma, ma con la Cura si calma e se ne va'); }
   if(!leftCount()&&!F.done){ F.done=true; F.after=1.6; R.due=PLACES[R.loc].forest?null:F.start; G.flash=.5; shake(8); G.rings.push({x:P.x,y:GY-20,r:40,v:1100,t:0,d:.9,flat:.4}); missionDone(); news(`${PLACES[R.loc].n} è liber${PLACES[R.loc].forest&&/^Bosco/.test(PLACES[R.loc].n)?'o':PLACES[R.loc].forest?'a':'o'} dai mannari`); save(); }
 }
 function bite(range,by,scale=0){ // ogni mannaro ha il suo conto: un morso al secondo ciascuno
-  if(P.inv>0||by.bt>0||P.down||G.mode!=='play') return; by.bt=REGOLE.morsoOgni-.02; const d=rint(...range), shieldman=blocker(); if(shieldman){ takeBite(shieldman,d,by); return; } P.hitT=.35; G.vita=Math.max(0,G.vita-d); P.vx=clamp(P.vx+(P.x<by.x?-1:1)*(60+scale*30),-260,260); float(P.x,P.y-130,'−'+d,'#ff8a76'); shake(5+scale*4); for(let i=0;i<9;i++) G.parts.push({x:P.x,y:P.y-60,vx:rnd(-160,160),vy:rnd(-160,40),g:500,t:0,d:.5,r:rnd(3,6),c:'255,90,70',a:.8}); updateHUD(); if(G.vita<=0) die(); }
+  if(P.inv>0||by.bt>0||P.down||G.mode!=='play'||evitato(by)) return; by.bt=REGOLE.morsoOgni-.02; const d=rint(...range), shieldman=blocker(); if(shieldman){ takeBite(shieldman,d,by); return; } P.hitT=.35; G.vita=Math.max(0,G.vita-d); P.vx=clamp(P.vx+(P.x<by.x?-1:1)*(60+scale*30),-260,260); float(P.x,P.y-130,'−'+d,'#ff8a76'); shake(5+scale*4); for(let i=0;i<9;i++) G.parts.push({x:P.x,y:P.y-60,vx:rnd(-160,160),vy:rnd(-160,40),g:500,t:0,d:.5,r:rnd(3,6),c:'255,90,70',a:.8}); updateHUD(); if(G.vita<=0) die(); }
 function die(){ P.down=true; P.over=ASTRA.kneel; P.castT=9; FIELD.after=0; FIELD.faint=1.8; keys={}; mouse.down=false; }
 // abitanti in fuga: corrono di casa in casa finché resta un mannaro
 function farDoor(x){ const far=LOC.houses.filter(h=>Math.abs(h.door-x)>480); return pick(far.length?far:LOC.houses).door; }
@@ -92,23 +94,25 @@ function updateField(dt){
   updateParty(dt); updateMates(dt); updateMount(dt);
   if(G.circle){ const c=G.circle; c.t+=dt; c.k=clamp(c.t/.16,0,1); c.a=clamp(1-(c.t-.35)/.5,0,1); if(c.a<=0) G.circle=null; }
   if(F.ray&&(F.ray.t+=dt)>.42) F.ray=null;
+  updateTiri(dt);
   G.cling=0; F.quiet+=dt; if(F.quiet>16&&leftCount()&&!P.down){ F.quiet=0; const f=F.foes.reduce((a,b)=>Math.abs(b.x-P.x)<Math.abs(a.x-P.x)?b:a); news(f.x>P.x?'Un ululato, verso destra →':'← Un ululato, verso sinistra'); }
-  let busy=F.foes.filter(f=>f.st==='leap').length;
+  let busy=F.foes.filter(f=>f.st==='leap'||f.st==='crouch').length;
   for(const f of F.foes.slice()){
     const m=REGOLE.mannari[f.l], dx=P.x-f.x, ad=Math.abs(dx), dir=Math.sign(dx)||1; f.t-=dt; f.cd-=dt; f.bt=(f.bt||0)-dt; f.hurt=Math.max(0,f.hurt-dt);
-    if(!f.awake){ if(f.hide?ad<165:ad<SIGHT[f.l]){ f.awake=true; F.quiet=0; if(f.hide){ f.hide=false; f.st='leap'; f.vy=-420; f.vx=dir*230; f.bit=false; shake(4); dust(f.x,GY,10); } } else if(!f.hide){ if(Math.random()<dt*.35) f.f*=-1; if(Math.abs(f.x-f.home)>130) f.f=Math.sign(f.home-f.x); f.x+=f.f*f.sp*.28*dt; f.ph+=dt*(f.l?3:7); } continue; }
+    if(!f.awake){ if(f.hide?ad<165:ad<SIGHT[f.l]){ f.awake=true; F.quiet=0; avvisa(f); if(f.hide){ f.hide=false; f.st='leap'; f.vy=-420; f.vx=dir*230; f.bit=false; shake(4); dust(f.x,GY,10); } } else if(!f.hide){ if(Math.random()<dt*.35) f.f*=-1; if(Math.abs(f.x-f.home)>130) f.f=Math.sign(f.home-f.x); f.x+=f.f*f.sp*.28*dt; f.ph+=dt*(f.l?3:7); } continue; }
     if(ad<700) F.quiet=0;
-    if(f.st==='stun'){ f.x+=f.vx*dt; f.vx*=Math.exp(-dt*7); if(f.t<=0) f.st='run'; }
+    if(f.st!=='stun'&&mossaSpeciale(f,dt,dx,ad,dir)){ f.x=clamp(f.x,10,LOC.w-10); continue; }
+    if(f.st==='stun'){ if(f.y<GY||f.vy<0){ f.vy+=1750*dt; f.y=Math.min(GY,f.y+f.vy*dt); if(f.y>=GY) f.vy=0; } f.x+=f.vx*dt; f.vx*=Math.exp(-dt*7); if(f.t<=0) f.st='run'; }
     else if(f.l===0){ // i cuccioli si aggrappano e bloccano Astra
       if(f.st==='cling'){ if(ad>46||P.y<GY-60){ f.st='run'; } else { f.x=lerp(f.x,P.x+f.off,1-Math.exp(-dt*14)); f.f=-Math.sign(f.off)||1; f.ph+=dt*9; G.cling++; } }
       else { f.f=dir; f.x+=dir*f.sp*dt; f.ph+=dt*15; if(ad<24&&P.y>GY-40&&!P.down){ f.st='cling'; f.off=rnd(-30,30); } } }
     else {
       const R0=REACH[f.l]*f.s/SIZE[f.l];
       if(f.st==='run'){ f.f=dir; let v=0; if(ad>R0*.8) v=dir*f.sp; else if(f.cd>0&&ad<R0*.55) v=-dir*f.sp*.5; for(const o of F.foes) if(o!==f&&o.l&&o.awake&&Math.abs(o.x-f.x)<62*f.s) v+=Math.sign(f.x-o.x||f.seed-.5)*46; f.vx=lerp(f.vx,v,1-Math.exp(-dt*6)); f.x+=f.vx*dt; f.ph+=Math.abs(f.vx)*dt/(24*f.s+8);
-        if(!P.down&&f.cd<=0){ if(ad<R0&&P.y>GY-130){ f.st='wind'; f.t=f.l===2?.52:.4; } else if(busy<3&&ad>190&&ad<390&&Math.random()<dt*.9){ f.st='leap'; f.vy=-650; f.vx=dir*Math.min(560,ad*1.35); f.bit=false; busy++; } } }
+        if(!P.down&&f.cd<=0){ if(ad<R0&&P.y>GY-130){ setSt(f,'wind',f.l===2?.52:.4); } else if(busy<3&&!f.tipo&&ad>110&&ad<390){ const giro=vuoleAccerchiare(f,dir); if((giro||ad>190)&&Math.random()<dt*(giro?1.6:.9)){ setSt(f,'crouch',.34); f.oltre=giro; busy++; } } } }
       else if(f.st==='wind'){ f.f=dir; if(f.t<=0){ f.st='bite'; f.t=.24; f.bit=false; } }
-      else if(f.st==='bite'){ f.x+=f.f*300*dt; if(!f.bit&&Math.sign(dx||1)===f.f&&ad<R0+16&&P.y>GY-100-30*f.s){ f.bit=true; bite(m.morso,f,f.l); } if(f.t<=0){ f.st='run'; f.cd=f.l===2?.24:.36; } }
-      else if(f.st==='leap'){ f.vy+=1750*dt; f.x+=f.vx*dt; f.y+=f.vy*dt; if(!f.bit&&ad<52*f.s+14&&Math.abs(P.y-f.y)<95){ f.bit=true; bite(m.morso,f,f.l); } if(f.y>=GY){ f.y=GY; f.st='run'; f.cd=.5; dust(f.x,GY,6); if(f.l===2) shake(5); } }
+      else if(f.st==='bite'){ f.x+=f.f*300*dt; if(!f.bit&&Math.sign(dx||1)===f.f&&ad<R0+16&&P.y>GY-100-30*f.s){ f.bit=true; bite(morsoDi(f),f,f.l); } if(f.t<=0&&f.st==='bite'){ f.st='run'; f.cd=f.tipo==='ombra'?1.1:f.tipo==='capo'?.7:f.l===2?.24:.36; } }
+      else if(f.st==='leap'){ f.vy+=1750*dt; f.x+=f.vx*dt; f.y+=f.vy*dt; if(!f.bit&&ad<52*f.s+14&&Math.abs(P.y-f.y)<95){ f.bit=true; bite(morsoDi(f),f,f.l); } if(f.st==='leap'&&f.y>=GY){ f.y=GY; f.st='run'; f.cd=.5; dust(f.x,GY,6); if(f.l===2) shake(5); } }
     }
     f.x=clamp(f.x,10,LOC.w-10);
   }

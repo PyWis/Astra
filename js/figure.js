@@ -12,6 +12,8 @@ const ASTRA={
   kneel:{lean:.62,hip:-18,L:[[-.05,1.5],[1.4,1.4]],A:[[-.9,.4],[.12,.1]],nod:.4},
   raise:{lean:-.06,hip:-30.6,L:[[-.2,.1],[.2,.12]],A:[[-2.0,-.35],[2.05,.35]],nod:-.2},
   beam:{lean:.24,hip:-28,L:[[-.7,.1],[.7,.65]],A:[[1.38,.12],[1.55,.02]]},
+  dash:{lean:.72,hip:-24,L:[[-1.05,.25],[1.1,.9]],A:[[-1.5,.2],[-1.1,.3]]},
+  guard:{lean:-.04,hip:-28.6,L:[[-.4,.2],[.45,.5]],A:[[.7,1.2],[1.25,.75]]},
   sit:{lean:-.1,hip:-18.5,L:[[1.36,1.2],[1.5,1.62]],A:[[.35,1.15],[.55,.95]]}};
 function astraTarget(){
   const t=G?G.t:0; if(G&&G.seated) return ASTRA.sit; if(P.over) return P.over;
@@ -180,20 +182,20 @@ function render(t){
   ctx.setTransform(k,0,0,k,(W/2-(G.cam.x+sx)*s)*DPR,(G.cam.g*H-(GY+sy)*s)*DPR);
   if(LOC===HALL) drawHall(t); else drawField(t); drawCircle(t); if(LOC!==HALL) drawCreatures(t);
   if(LOC===HALL) for(const g of G.guards) drawFig(g,t,paintGuard,k,'rgba(165,195,240,.6)');
-  if(LOC===HALL){ drawGuests(); drawMoonbeam(1/60); }
+  if(LOC===HALL){ if(!G.presa) drawGuests(); drawMoonbeam(1/60); }
   if(G.crown&&LOC===HALL){ const c=G.crown; ctx.save(); ctx.translate(c.x,c.y); ctx.rotate(c.r); ctx.scale(2.1,2.1); ctx.translate(0,2.6); paintCrown(); ctx.restore(); glow(c.x,c.y,26,'255,215,130',.35); }
   if(G.king){ G.king.talkMouth=talk&&talk.who==='re'&&talk.n<talk.text.length; drawFig(G.king,t,paintKing,k,G.king.hurt?'rgba(150,215,255,1)':'rgba(255,205,140,.6)'); if(G.king.sit) sprite('arm',G.king.x,G.king.y,60,90,75,82,paintArm); }
   const mag=!!P.over; ctx.fillStyle='rgba(0,0,0,.45)'; let sh=GY-floorH(P.x); for(const T of LOC.tables) if(P.x>T.x&&P.x<T.x+T.w&&P.y<=GY-T.h+2) sh=GY-T.h; const sq=clamp(1-(sh-P.y)/260,.3,1); if(!G.seated) ell(P.x,sh+2,28*sq,5*sq);
   glow(P.x,P.y-58,100,'120,175,240',mag?.4:.16); ctx.globalAlpha=P.hitT>0&&Math.floor(t*14)%2?.4:1; drawAstra(P.x,P.y+P.off-(G.seated?2:0),P.f,P.pose,P.ch,t,mag,k); ctx.globalAlpha=1; if(G.seated) sprite('arm',THRONE_X,GY-78,60,90,75,82,paintArm);
   if(mag){ for(const a of skel(P.pose).arms) glow(P.x+P.f*CS*a.h.x,P.y+CS*a.h.y,34,'110,200,255',.75); }
-  if(G.wolf) drawWolf(G.wolf,t,k); if(G.orb) drawOrb(G.orb.x,G.orb.y,G.orb.r,t); drawBeam(t); if(LOC!==HALL) drawSpells(t); drawParts(); if(LOC!==HALL) drawFront(t);
+  if(LOC===HALL) drawRibelli(t); if(G.wolf) drawWolf(G.wolf,t,k); if(G.orb) drawOrb(G.orb.x,G.orb.y,G.orb.r,t); drawBeam(t); if(LOC!==HALL) drawSpells(t); drawParts(); if(LOC!==HALL) drawFront(t);
   // pulviscolo e nebbia bassa
   const hw=halfW(); for(let i=0;i<8;i++){ const sp=hw*2+600, x=G.cam.x-hw-300+(((hash(i,81)*sp+t*(8+hash(i,82)*12)-G.cam.x)%sp)+sp)%sp; glow(x,GY+30-hash(i,84)*14,200,'120,150,205',.09,30,'source-over'); }
   for(let i=0;i<46;i++){ const sp=hw*2+80, x=G.cam.x-hw-40+(((hash(i,1)*sp+Math.sin(t*.3+i)*30-G.cam.x*.98)%sp)+sp)%sp, y=GY-30-((hash(i,2)*430+t*(5+hash(i,3)*8))%430); glow(x,y,3.4,'190,215,255',.3+.25*Math.sin(t*1.2+i*2)); }
   ctx.setTransform(DPR,0,0,DPR,0,0); if(G.flash>0){ ctx.fillStyle=`rgba(190,228,255,${G.flash*(CALM?.2:.55)})`; ctx.fillRect(0,0,W,H); } ctx.drawImage(VIG,0,0,W,H); if(G.dawn>0){ ctx.globalAlpha=Math.min(1,G.dawn*1.6); ctx.fillStyle='#04060b'; ctx.fillRect(0,0,W,H); ctx.fillStyle='#e8dcc0'; ctx.textAlign='center'; ctx.font='600 34px "Cormorant Garamond",Georgia,serif'; ctx.fillText('Notte del '+fmtDate(R.day,false),W/2,H*.45); ctx.globalAlpha=1; } if(G.t<1){ ctx.fillStyle=`rgba(4,6,11,${1-G.t})`; ctx.fillRect(0,0,W,H); }
 }
 // il fumetto segue la testa di chi parla
-function placeBubble(){ if(!talk) return; let x,y; const w=talk.who; if(w==='astra') [x,y]=toScreen(P.x+P.f*8,P.y-CS*(-skel(P.pose).hd.y+13)); else if(w==='re'&&G.king) [x,y]=toScreen(G.king.x,G.king.y-(G.king.sit?112:140)); else if(w==='spirito'&&spiritHead()) [x,y]=toScreen(...spiritHead()); else if((w==='maga'||w==='sposo')&&wedHead(w)) [x,y]=toScreen(...wedHead(w)); else if((w==='capo'||w==='giovane')&&partyHead(w)) [x,y]=toScreen(...partyHead(w)); else if(w==='guardia') [x,y]=toScreen(2412,GY-78-128); else if(G.wolf) [x,y]=toScreen(G.wolf.x+60,G.wolf.y-165); else [x,y]=toScreen(WIN_X,240);
+function placeBubble(){ if(!talk) return; let x,y; const w=talk.who; if(w==='astra') [x,y]=toScreen(P.x+P.f*8,P.y-CS*(-skel(P.pose).hd.y+13)); else if(w==='re'&&G.king) [x,y]=toScreen(G.king.x,G.king.y-(G.king.sit?112:140)); else if(w==='spirito'&&spiritHead()) [x,y]=toScreen(...spiritHead()); else if((w==='maga'||w==='sposo')&&wedHead(w)) [x,y]=toScreen(...wedHead(w)); else if((w==='capo'||w==='giovane')&&partyHead(w)) [x,y]=toScreen(...partyHead(w)); else if(w==='ribelle'&&ribelleTesta()) [x,y]=toScreen(...ribelleTesta()); else if(w==='guardia') [x,y]=toScreen(2412,GY-78-128); else if(G.wolf) [x,y]=toScreen(G.wolf.x+60,G.wolf.y-165); else [x,y]=toScreen(WIN_X,240);
   const bw=talk.w, bh=talk.h, l=clamp(x-bw/2,10,W-bw-10), tp=Math.max(8,y-bh-24), b=$('bub'); b.style.transform=`translate(${Math.round(l)}px,${Math.round(tp)}px)`; b.style.setProperty('--tx',clamp(x-l,30,bw-30)+'px'); const n=Math.floor(talk.n), sp=b.children[1]; if(sp.dataset.n!=n){ sp.dataset.n=n; sp.textContent=talk.text.slice(0,n); } b.children[2].style.visibility=n>=talk.text.length&&w!=='lupo'?'visible':'hidden'; }
 
 /* ---------------- COPERTINA: il bosco, come nella tavola di riferimento ---------------- */

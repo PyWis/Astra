@@ -137,11 +137,11 @@ function trail(x,y,n){ for(let i=0;i<n;i++) G.parts.push({x:x+rnd(-6,6),y:y+rnd(
 /* ---------------- AGGIORNAMENTO ---------------- */
 const viewZ=()=>G.view?ZMAX:1, halfW=()=>W/(SC*(G?.cam.z||1))/2;
 function update(rdt){
-  const dt=rdt*G.slow; G.t+=dt;
+  let dt=rdt*G.slow; if(G.stop>0){ G.stop-=rdt; dt*=.06; } G.t+=dt;   // G.stop: i colpi forti fermano il tempo per un istante
   if(LOC===HALL&&!G.talked&&P.x>1830&&P.ground) runScene(sceneThrone());
   if(G.mode==='play') stepScene(dt);
   if(G.bg&&G.bg(dt)) G.bg=null;
-  updateAstra(dt); if(LOC!==HALL) updateField(dt);
+  updateAstra(dt); if(LOC!==HALL) updateField(dt); else updateRibelli(dt);
   for(const f of [G.king,...G.guards]) if(f) updateFig(f,dt);
   if(G.wolf) mixPose(G.wolf.pose,G.wolf.tgt,1-Math.exp(-dt*13)),G.wolf.pose.jaw=lerp(G.wolf.pose.jaw,G.wolf.tgt.jaw,1-Math.exp(-dt*14)),G.wolf.pose.neck=lerp(G.wolf.pose.neck,G.wolf.tgt.neck,1-Math.exp(-dt*10));
   if(G.orb&&G.orb.held){ const h=handPos(); G.orb.x=h.x+6; G.orb.y=h.y; if(Math.random()<.6){ const a=rnd(0,TAU); G.parts.push({x:h.x+Math.cos(a)*50,y:h.y+Math.sin(a)*50,vx:-Math.cos(a)*130,vy:-Math.sin(a)*130,g:0,t:0,d:.35,r:4,c:'150,215,255',a:.8}); } }

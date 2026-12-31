@@ -22,7 +22,7 @@
 </div>
 <button id="pauseBtn" class="panel hidden" aria-label="Pausa">❚❚</button>
 <div id="help" class="panel hidden">← → muoviti · ↑ salta · P pausa</div>
-<div id="touch" class="hidden"><div><button data-k="ArrowLeft" aria-label="Sinistra">◀</button><button data-k="ArrowRight" aria-label="Destra">▶</button></div><div><button data-k="ArrowUp" class="big" aria-label="Salta">▲</button></div></div>
+<div id="touch" class="hidden"><div><button data-k="ArrowLeft" aria-label="Sinistra">◀</button><button data-k="ArrowRight" aria-label="Destra">▶</button></div><div><span id="mosse"><button data-k="ShiftLeft" aria-label="Schiva">»</button><button data-k="KeyS" aria-label="Para"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.6 8-8 9.5C7.6 20 4 17 4 12V6z"/></svg></button></span><button data-k="ArrowUp" class="big" aria-label="Salta">▲</button></div></div>
 
 <div id="bub" class="hidden" aria-live="polite"><b></b><span></span><i class="nx">▸</i><svg viewBox="0 0 30 24"><path d="M3 1 Q10 12 15 23 Q19 12 27 1"/></svg></div>
 <div id="choice" class="panel hidden"><h2>Il re non ti crede. Che cosa fai?</h2><div></div></div>
@@ -53,10 +53,11 @@
   <div class="sub">13 marzo 1351, luna piena ed equinozio</div>
   <p>Stanotte la luna è piena e il buio dura quanto la luce. Dai boschi scendono i lupi mannari. Astra lo sa, il re no.</p>
   <p>Raggiungilo nella sala del trono e avvertilo.</p>
-  <p class="keys" id="keysTxt"><kbd>←</kbd> <kbd>→</kbd> muoviti &nbsp; <kbd>↑</kbd> salta. Nei villaggi: clic per la sfera, <kbd>2</kbd> cerchio, <kbd>3</kbd> tiro, <kbd>4</kbd> cura</p>
-  <div class="btns"><button id="startBtn" class="main">Entra nel castello</button><button id="contBtn" class="hidden">Continua il regno</button></div>
+  <p class="keys" id="keysTxt"><kbd>←</kbd> <kbd>→</kbd> muoviti &nbsp; <kbd>↑</kbd> salta. Nei villaggi: clic per la sfera, <kbd>2</kbd> cerchio, <kbd>3</kbd> tiro, <kbd>4</kbd> cura, <kbd>Maiusc</kbd> schiva, <kbd>S</kbd> para. <kbd>N</kbd> musica</p>
+  <div class="btns"><button id="startBtn" class="main">Entra nel castello</button><button id="contBtn" class="hidden">Continua il regno</button><button class="musicaBtn"></button></div>
 </div></div>
-<div id="pause" class="overlay hidden"><div class="card"><h2>Pausa</h2><div class="sub">I lupi, purtroppo, non aspettano.</div><div class="btns"><button id="resumeBtn" class="main">Riprendi</button></div></div></div>
+<div id="pause" class="overlay hidden"><div class="card"><h2>Pausa</h2><div class="sub">I lupi, purtroppo, non aspettano.</div><div class="btns"><button id="resumeBtn" class="main">Riprendi</button><button class="musicaBtn"></button></div></div></div>
+<div id="sure" class="overlay hidden" role="alertdialog" aria-labelledby="sureTit" aria-describedby="sureTxt"><div class="card"><h2 id="sureTit">Iniziare da capo?</h2><p id="sureTxt"></p><div class="btns"><button id="sureCont" class="main">Continua il regno</button><button id="sureSi">Nuova partita</button><button id="sureNo">Annulla</button></div></div></div>
 <div id="end" class="overlay hidden"><div class="card">
   <h2>Il trono è di Astra</h2><div class="sub">Fino al 13 marzo 1352</div><p id="endTxt"></p>
   <dl><dt>Vita</dt><dd id="eV"></dd><dt>Karma</dt><dd id="eK"></dd></dl>
@@ -66,7 +67,7 @@
   <h3>Acconciatura</h3><div id="stili"></div><h3>Colore dei capelli</h3><div id="tinte"></div><p id="lookTxt"></p><div class="btns"><button id="lookOk" class="main"></button><button id="lookX">Annulla</button></div></div></div></div>
 <div id="crew" class="overlay hidden" role="dialog" aria-label="La compagnia"><div class="card"><div id="crewTop"><h2>La compagnia</h2><button id="crewX">Chiudi</button></div><p id="rayTxt"></p>
   <div id="crewG"><div><h3 id="hG"></h3><div id="slotG" class="slots"></div><h3 id="hM"></h3><div id="slotM" class="slots"></div></div><div id="crewR"><canvas id="crewC" role="img" aria-label="Ritratto"></canvas><div id="crewD"></div></div></div></div></div>
-<div id="year" class="overlay hidden"><div class="card"><h2>L'anno è finito</h2><p id="yTxt" style="margin-top:10px"></p><dl><dt>Tesoro reale</dt><dd id="yG"></dd><dt>Karma</dt><dd id="yK"></dd><dt>Ribelli in media</dt><dd id="yR"></dd></dl><div class="btns"><button id="yBtn" class="main">Ricomincia</button></div></div></div>
+<div id="year" class="overlay hidden"><div class="card"><h2>Game over</h2><p id="yTxt" style="margin-top:10px"></p><dl><dt>Tesoro reale</dt><dd id="yG"></dd><dt>Karma</dt><dd id="yK"></dd><dt>Ribelli in media</dt><dd id="yR"></dd></dl><div class="btns"><button id="yBtn" class="main">Ricomincia</button></div></div></div>
 <script src="js/motore.js"></script>
 <script src="js/regia.js"></script>
 <script src="js/sala.js"></script>
@@ -74,12 +75,15 @@
 <script src="js/regno.js"></script>
 <script src="js/mappa.js"></script>
 <script src="js/combattimento.js"></script>
+<script src="js/nemici.js"></script>
 <script src="js/luoghi.js"></script>
 <script src="js/villaggi.js"></script>
 <script src="js/compagnia.js"></script>
 <script src="js/missioni.js"></script>
 <script src="js/boschi.js"></script>
 <script src="js/pozioni.js"></script>
+<script src="js/rivolta.js"></script>
+<script src="js/musica.js"></script>
 <script src="js/avvio.js"></script>
 </body>
 </html>
