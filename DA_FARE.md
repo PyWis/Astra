@@ -33,15 +33,7 @@ Modifiche decise e rimandate. Quando una è pronta, si toglie da qui.
 - Il nome della sorella.
 - Il capobranco norreno si chiama Fenrulf, molto simile a Fenrir: cambiarlo o farne un indizio.
 
-## 2. Far scendere i ribelli senza perdere karma
-
-Servono nuove azioni per diminuire i ribelli **senza perdere karma**.
-
-- Perché servono: con 14 villaggi al 100% il castello viene invaso. In una simulazione con tasse a 5, senza compagnia né missioni, il castello cade verso il giorno 18 se non si libera nessun villaggio e verso il giorno 31 liberandone uno a notte.
-- Azioni che esistono già: imposta a 0 (−10%), rinuncia al compenso (−5%), cura gratuita delle maghe (−10%, karma +50). La tirannia toglie il 75% ma costa 500 karma. Un villaggio nel regno della Luna resta fisso allo 0%, ma costa 2500 karma più la maga.
-- Le regole vanno aggiunte a `REGOLE`; la soglia dell'invasione è `REGOLE.invasione`, in `js/rivolta.js`.
-
-## 3. Musiche mancanti
+## 2. Musiche mancanti
 
 Il piano è di 3 brani per il castello, 2 per ogni cultura e 2 per i boschi: 17 in tutto. Ora ce n'è uno per luogo.
 
@@ -58,15 +50,15 @@ Il piano è di 3 brani per il castello, 2 per ogni cultura e 2 per i boschi: 17 
 
 I brani sono in `BRANI`, in `js/musica.js`. Con più brani per luogo, `daSuonare()` dovrà sceglierne uno; l'introduzione deve tenere sempre `castello`.
 
-## 4. Progressione delle magie
+## 3. Progressione delle magie
 
 Potenziamenti delle quattro magie (Sfera, Cerchio, Tiro, Cura) legati al karma, così luce e ombra diventano due modi diversi di giocare.
 
-## 5. Nota: telefono in verticale
+## 4. Nota: telefono in verticale
 
 Su telefono in verticale i personaggi sono minuscoli e i mannari finiscono dietro i pulsanti delle pozioni. Serve un'inquadratura più vicina e una nuova posizione per le pozioni.
 
-## 6. Grafica WebGL, solo dopo le misure
+## 5. Grafica WebGL, solo dopo le misure
 
 Prima si misura la fluidità su telefoni veri. Si passa a WebGL per luci e particelle solo se il gioco scende sotto i 60 fotogrammi al secondo.
 
@@ -90,8 +82,11 @@ Prima si misura la fluidità su telefoni veri. Si passa a WebGL per luci e parti
 
 ---
 
-## Com'è fatto il progetto
+## Il racconto dei guerrieri (già nel gioco)
 
-- `index.html` apre il gioco con un doppio clic. Il codice è in `js/`, lo stile in `css/`.
-- `node --test` controlla le regole. Non serve installare altro oltre a Node.
-- `node tools/componi.mjs` crea `dist/astra-1351.html`, il gioco in un solo file da condividere.
+- Dopo la liberazione di un villaggio, invece di reclutare, Astra può mandare tutti i guerrieri liberati a raccontare la sua storia. Costa 50 ori in tutto e non tocca il karma.
+- Per ogni guerriero: ribelli +10% nel villaggio appena liberato e −50% in un altro villaggio oltre il 70%.
+- I villaggi li sceglie il gioco: uno diverso per guerriero, dal più ribelle; a parità, dal più vicino. Se i guerrieri sono più dei villaggi oltre il 70%, partono tutti lo stesso e il +10% vale anche per chi avanza.
+- I numeri sono in `REGOLE.racconto` (`js/compagnia.js`).
+
+Com'è fatto il progetto, come si prova e come si condivide: vedi il [README](README.md).

@@ -87,3 +87,14 @@ test('si portano al massimo 3 pozioni e 1 elisir',()=>{
   const g=nuovoGioco(); g("inCampo(28,0); R.gold=500; R.poz=[0,0]; runScene(shop(SIGNORE[0])); for(const n of [0,0,0,0,0,1,1]){ for(let i=0;i<5&&!choosing;i++) stepScene(1); choosing(n); stepScene(1); }");
   ok(g('R.poz.join()'),'3,1'); ok(g('R.gold'),420);
 });
+const liberati=(n,altro='')=>`runScene(null); inCampo(0,0); FIELD.foes=[]; FIELD.party=[]; R.saved=[]; for(let i=0;i<${n};i++) R.saved.push(nameWarrior(newWarrior('man'))); R.v.forEach(v=>v.reb=10); R.v[0].reb=20; R.gold=60; ${altro} runScene(recruit(R.saved.slice(0,5),R.saved.length)); for(let i=0;i<9&&!choosing;i++) stepScene(1);`;
+test('il racconto: 50 ori, +10% qui per guerriero, −50% ai villaggi più ribelli, karma fermo',()=>{
+  const g=nuovoGioco(); g(liberati(3,'R.v[5].reb=100; R.v[6].reb=71; R.v[7].reb=90; R.v[8].reb=80; R.v[9].reb=70;')+' choosing(3); stepScene(1)');
+  ok(g('R.gold'),10); ok(g('G.karma'),0); ok(g('R.v[0].reb'),50); ok(g('[5,6,7,8,9].map(i=>R.v[i].reb).join()'),'50,71,40,30,70'); ok(g('R.team.length'),0); ok(g('loadSave().v[5].reb'),50);
+});
+test('il racconto manda tutti i liberati, anche oltre i cinque che si presentano',()=>{
+  const g=nuovoGioco(); g(liberati(7,'for(let i=5;i<13;i++) R.v[i].reb=100;')+' choosing(5); stepScene(1)'); ok(g('R.v[0].reb'),90); ok(g('R.v.filter(v=>v.reb===50).length'),7); ok(g('R.v.filter(v=>v.reb===100).length'),1);
+});
+test('il racconto non si può scegliere senza ori o senza villaggi oltre il 70%',()=>{
+  const g=nuovoGioco(); for(const altro of ['R.v[5].reb=100; R.gold=49;','R.v[5].reb=70;','R.v[0].reb=100;']){ g(liberati(2,altro)); const prima=g('R.gold+"|"+R.v.map(v=>v.reb)'); g('choosing(2); stepScene(1)'); ok(g('!!choosing'),true); ok(g('R.gold+"|"+R.v.map(v=>v.reb)'),prima); }
+});
