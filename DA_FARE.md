@@ -18,13 +18,14 @@ Modifiche decise e rimandate. Quando una è pronta, si toglie da qui.
 - Il vero guinzaglio non è la catena ma la fiducia. Astra gli mette la mano nella bocca per dimostrarlo.
 - **Karma da 0 in su:** Fenrir si fida, è libero e da quel momento combatte con Astra.
 - **Karma negativo:** mettere la mano è un **game over**.
+- **L'avviso:** se il karma è negativo, Fenrir ringhia prima che Astra metta la mano.
 
 ### Proposte sulla storia, da confermare
 
 - I sei collari dei capibranco sono i sei pezzi del guinzaglio di Fenrir: ognuno mostra un ricordo, e con il sesto si apre la fase 3.
 - Le accuse dei ribelli ("li avete mandati voi!") nascono dal volto identico della gemella. Durante il regno arrivano indizi su una donna uguale ad Astra.
 - Nella scena della mano il giocatore non deve premere nulla. Se ritrae la mano, la fiducia si rompe.
-- Prima della scena un segnale avverte che il karma è negativo, per esempio Fenrir che ringhia, così il giocatore può rinunciare e tornare dopo averlo risalito.
+- Dopo il ringhio Astra può rinunciare e tornare quando il karma è risalito.
 - La sorella lega chi ama perché teme di essere lasciata.
 
 ### Da decidere
