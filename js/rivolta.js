@@ -11,7 +11,7 @@ function controllaRivolta(){ if(G.presa) return true; if(R.loc!==HOME||LOC!==HAL
 NAMES.ribelle='Un ribelle';
 function* invasione(){
   const n=villaggiPersi(); G.presa=true; G.free=false; G.talked=true; keys={}; if(!G.seated) P.auto=THRONE_X; G.view={x:THRONE_X-120,z:1,g:.8}; $('help').classList.add('hidden'); $('touch').classList.add('hidden'); seatUI();
-  yield ()=>P.auto===null&&P.ground; shake(9);
+  yield ()=>P.auto===null&&P.ground; shake(9); suono('porta');
   yield say('guardia','Le porte hanno ceduto! Sono ovunque!');
   G.guards.forEach(g=>{ g.tgt=KING.kneel; g.fear=1; });
   const da=G.cam.x-halfW()-60, posti=[-150,-215,-95,130,-275,190,-335,250];

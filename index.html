@@ -29,6 +29,7 @@
 <div id="toast" role="status"></div>
 <button id="lookBtn" class="panel hidden">Aspetto</button>
 <button id="moonBtn" class="panel hidden"></button>
+<button id="fataBtn" class="panel hidden"></button>
 <button id="crewBtn" class="panel hidden">Compagnia</button>
 <button id="mapBtn" class="panel hidden">Apri la mappa della valle</button>
 <div id="news" class="panel hidden" role="status"></div>
@@ -53,10 +54,10 @@
   <div class="sub">13 marzo 1351, luna piena ed equinozio</div>
   <p>Stanotte la luna è piena e il buio dura quanto la luce. Dai boschi scendono i lupi mannari. Astra lo sa, il re no.</p>
   <p>Raggiungilo nella sala del trono e avvertilo.</p>
-  <p class="keys" id="keysTxt"><kbd>←</kbd> <kbd>→</kbd> muoviti &nbsp; <kbd>↑</kbd> salta. Nei villaggi: clic per la sfera, <kbd>2</kbd> cerchio, <kbd>3</kbd> tiro, <kbd>4</kbd> cura, <kbd>Maiusc</kbd> schiva, <kbd>S</kbd> para. <kbd>N</kbd> musica</p>
-  <div class="btns"><button id="startBtn" class="main">Entra nel castello</button><button id="contBtn" class="hidden">Continua il regno</button><button class="musicaBtn"></button></div>
+  <p class="keys" id="keysTxt"><kbd>←</kbd> <kbd>→</kbd> muoviti &nbsp; <kbd>↑</kbd> salta. Nei villaggi: clic per la sfera, <kbd>2</kbd> cerchio, <kbd>3</kbd> tiro, <kbd>4</kbd> cura, <kbd>Maiusc</kbd> schiva, <kbd>S</kbd> para. <kbd>N</kbd> musica, <kbd>B</kbd> suoni</p>
+  <div class="btns"><button id="startBtn" class="main">Entra nel castello</button><button id="contBtn" class="hidden">Continua il regno</button><button class="musicaBtn"></button><button class="suoniBtn"></button></div>
 </div></div>
-<div id="pause" class="overlay hidden"><div class="card"><h2>Pausa</h2><div class="sub">I lupi, purtroppo, non aspettano.</div><div class="btns"><button id="resumeBtn" class="main">Riprendi</button><button class="musicaBtn"></button></div></div></div>
+<div id="pause" class="overlay hidden"><div class="card"><h2>Pausa</h2><div class="sub">I lupi, purtroppo, non aspettano.</div><div class="btns"><button id="resumeBtn" class="main">Riprendi</button><button class="musicaBtn"></button><button class="suoniBtn"></button></div></div></div>
 <div id="sure" class="overlay hidden" role="alertdialog" aria-labelledby="sureTit" aria-describedby="sureTxt"><div class="card"><h2 id="sureTit">Iniziare da capo?</h2><p id="sureTxt"></p><div class="btns"><button id="sureCont" class="main">Continua il regno</button><button id="sureSi">Nuova partita</button><button id="sureNo">Annulla</button></div></div></div>
 <div id="end" class="overlay hidden"><div class="card">
   <h2>Il trono è di Astra</h2><div class="sub">Fino al 13 marzo 1352</div><p id="endTxt"></p>
@@ -83,8 +84,10 @@
 <script src="js/boschi.js"></script>
 <script src="js/pozioni.js"></script>
 <script src="js/luna.js"></script>
+<script src="js/magie.js"></script>
 <script src="js/rivolta.js"></script>
 <script src="js/musica.js"></script>
+<script src="js/suoni.js"></script>
 <script src="js/avvio.js"></script>
 </body>
 </html>

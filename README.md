@@ -13,13 +13,13 @@ Scarica il progetto e apri `index.html` con un doppio clic. Non c'è nulla da in
 | Muoversi | ← → oppure A D |
 | Saltare | ↑, W o Spazio |
 | Sfera | clic, oppure 1 |
-| Cerchio, Tiro, Cura | 2, 3, 4 |
+| Cerchio, Tiro, Cura | 2, 3, 4 (da tenere premuti per le magie di luce e d'ombra) |
 | Pozione, Elisir | 5, 6 |
 | Schivare | Maiusc |
 | Parare | S o ↓ |
 | Azione del luogo (mappa, locanda) | M, E o X |
 | Compagnia, Aspetto (al castello) | G, C |
-| Musica, Pausa | N, P o Esc |
+| Musica, Suoni, Pausa | N, B, P o Esc |
 
 Nelle scelte si può premere il numero dell'opzione. Sullo schermo tattile ci sono i pulsanti, e si tocca un mannaro per colpirlo.
 
@@ -34,7 +34,7 @@ Il re non crede ad Astra. Ci sono tre modi di convincerlo, e il karma di partenz
 Ogni notte dura dalle 18 alle 6; un minuto di gioco dura un secondo e sulla mappa il tempo è fermo.
 
 1. **Dal trono** si apre la mappa, si decidono le imposte, si mandano in missione le coppie di maghe e guerrieri e si sceglie dove andare.
-2. **Nei villaggi e nei boschi** si cercano e si sconfiggono i mannari. I sei capibranco, uno per cultura, hanno tre destini possibili.
+2. **Nei villaggi e nei boschi** si cercano e si sconfiggono i mannari. I sei capibranco, uno per cultura, compaiono dal settimo giorno e hanno tre destini possibili. Le fate ricordano ogni tanto che servono tutti e sei i loro collari.
 3. **Dopo la liberazione** di un villaggio si sceglie il compenso, poi che cosa fare dei guerrieri liberati. Nei boschi vivono le signore che vendono le pozioni.
 
 A mezzanotte l'esattore passa in un villaggio diverso, dal giorno 1 al 28 del mese.
@@ -50,11 +50,28 @@ A mezzanotte l'esattore passa in un villaggio diverso, dal giorno 1 al 28 del me
 | Imposta a 0 | −10% quando passa l'esattore | nessuna entrata |
 | Nessun compenso dopo la liberazione | −5% | gli ori del compenso (il karma sale) |
 | Cura gratuita delle maghe | −10% | 5 ori per la missione (karma +50) |
-| **Raccontare la storia di Astra** | −50% in un villaggio oltre il 70%, per ogni guerriero | 50 ori in tutto, e +10% per guerriero nel villaggio appena liberato |
+| **Raccontare la storia di Astra** | per ogni guerriero: −10% nel villaggio appena liberato e −50% in un villaggio oltre il 70% | 50 ori in tutto |
 | Schiacciare i ribelli | −75% | 5 ori e karma −500 |
 | Regno della Luna | fissi allo 0% | karma −2500, più il costo della maga |
 
 **Raccontare la storia di Astra** è l'alternativa al reclutamento: partono sempre tutti i guerrieri liberati, ognuno verso un villaggio diverso, a cominciare dai più ribelli. Il karma non cambia.
+
+### Luce e ombra
+
+Il karma cambia le magie. Sotto il nome di ogni magia una riga dice che cosa cambia.
+
+| Karma | Effetto |
+|---|---|
+| Sotto −1000 | **Sfera oscura:** colpisce due bersagli, con il 60% del danno ciascuno |
+| | **Cerchio oscuro** (tieni 1 secondo): segue Astra per 30 secondi e colpisce da solo; ogni uccisione costa 1 karma |
+| | **Raggio oscuro** (tieni 1 secondo): il Tiro fa il triplo dei danni |
+| Sotto −2000 | **Aura oscura:** i mannari che mordono Astra subiscono il 25% del danno |
+| Sopra +1000 | **Cerchio di luce** (tieni 2 secondi): libera tutti i cuccioli del luogo, 10 di vita ciascuno |
+| | (tieni 5 secondi): libera anche i mannari di livello 1, 50 di vita ciascuno |
+| | **Tiro** più forte del 25% |
+| Sopra +2000 | **Aura chiara:** dal trono si può chiamare una fata, che vende pozioni. Senza acquisti, karma −500 |
+
+Il cerchio di luce lascia sempre ad Astra almeno 1 punto di vita: se non basta per tutti, libera prima i cuccioli e poi i mannari più vicini.
 
 ### Come finisce
 
@@ -88,7 +105,9 @@ I file in `js/` sono script normali che condividono le stesse variabili: l'ordin
 | `combattimento.js`, `nemici.js`, `pozioni.js` | magie, mannari, capibranco, pozioni |
 | `luoghi.js`, `villaggi.js`, `boschi.js` | luoghi, capivillaggio, signore dei boschi |
 | `compagnia.js`, `missioni.js` | reclutamento, racconto, armi, missioni, nozze |
+| `magie.js` | magie di luce e d'ombra, aure, fate al castello, ricordo dei collari |
 | `luna.js`, `rivolta.js` | destino dei capibranco, regno della Luna, invasione |
-| `figure.js`, `musica.js` | disegno dei personaggi, musica generata dal codice |
+| `figure.js` | disegno dei personaggi |
+| `musica.js`, `suoni.js` | musica ed effetti sonori generati dal codice |
 
 I numeri del gioco stanno quasi tutti in `REGOLE`, che nasce in `js/regno.js` e viene ampliato dagli altri file. Le modifiche decise ma non ancora fatte sono in [DA_FARE.md](DA_FARE.md).

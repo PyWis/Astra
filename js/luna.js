@@ -42,7 +42,7 @@ function* sceltaCapo(f){
 function destinoCapo(f,id){
   const D=REGOLE.destino, r=f.reg, n=PLACES[R.loc].n, fra=R.day+D.luna;
   if(id==='uccidi'){ R.capi[r]=R.deboli[r]=fra; addKarma(0,`${f.nome} è morto: per una luna i suoi mannari sono deboli`); }
-  if(id==='collare'){ R.collari[r]=1; R.capi[r]=fra; addKarma(D.collare,`Il collare di ${f.nome} è tuo`); }
+  if(id==='collare'){ R.collari[r]=1; R.capi[r]=fra; addKarma(D.collare,`Il collare di ${f.nome} è tuo: ${6-collariMancanti().length} su 6`); }
   if(id==='spirito'){ R.capi[r]=0; const g=(R.saved||[]).length?R.saved.shift():nameWarrior(newWarrior(Math.random()<.5?'woman':'man')); R.lune[R.loc]={g,m:null,dal:R.day}; addKarma(D.spirito,`Lo spirito di ${f.nome} ora vive in ${g.nome}, a ${n}`); }
 }
 // la prima maga reclutata dopo il rito non va al castello: diventa viceregina
@@ -54,7 +54,7 @@ const DIALOGHI_LUNA=[
   ['I tributi sono contati, venticinque ori. Nessuno ha protestato.','Nessuno protesta mai, da quando lui cammina di notte.','Il silenzio non è pace. Ricordatevelo.'],
   ['A {v} chiudono le finestre quando passiamo.','Ma i bambini lasciano il pane al lupo. Loro non hanno paura.','Allora cominciate dai bambini.']];
 const capoDi=i=>{ const L=R.lune&&R.lune[i]; return !L?`Capovillaggio: ${CAPI[i][0]}`:L.m?`Viceregina: ${L.m.nome}, con ${L.g.nome}, ${L.g.f?'guerriera':'guerriero'} lupo`:`Capovillaggio: ${CAPI[i][0]}. ${L.g.nome} custodisce lo spirito del lupo e aspetta una maga.`; };
-function testoBranco(v){ if(!v.r) return ''; const n=CAPIBRANCO[v.r], g=(R.capi||{})[v.r]||0; if(debole(v.r)) return `Mannari deboli e nessun capobranco fino al ${fmtDate(R.deboli[v.r],false)}.`; return R.day<g?`${n}, il capobranco, torna il ${fmtDate(g,false)}.`:`${n}, il capobranco, si mostra dove ci sono almeno ${REGOLE.capobranco.puntiMin.toLocaleString('it-IT')} punti mannari.`; }
+function testoBranco(v){ if(!v.r) return ''; const n=CAPIBRANCO[v.r], primo=REGOLE.capobranco.dalGiorno-1, g=Math.max(primo,(R.capi||{})[v.r]||0); if(debole(v.r)) return `Mannari deboli e nessun capobranco fino al ${fmtDate(R.deboli[v.r],false)}.`; return R.day<g?`${n}, il capobranco, ${g===primo?'si mostrerà dal':'torna il'} ${fmtDate(g,false)}.`:`${n}, il capobranco, si mostra dove ci sono almeno ${REGOLE.capobranco.puntiMin.toLocaleString('it-IT')} punti mannari.`; }
 const comeMaga=s=>({tipo:'maga',st:s,arma:null}), comeLupo=s=>({tipo:'guerriero',st:s,arma:'spada'});
 function drawLupo(s,x,f,n,u=''){ drawMember(comeLupo(s),x,GY,f,n,false,u); glow(x+f*9,GY-102,15,'255,70,40',.85); glow(x,GY-60,70,'150,100,255',.22); }
 function drawViceregno(t){ // vivono nel villaggio, accanto alla locanda

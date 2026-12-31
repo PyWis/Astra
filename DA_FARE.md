@@ -52,7 +52,7 @@ I brani sono in `BRANI`, in `js/musica.js`. Con più brani per luogo, `daSuonare
 
 ## 3. Progressione delle magie
 
-Potenziamenti delle quattro magie (Sfera, Cerchio, Tiro, Cura) legati al karma, così luce e ombra diventano due modi diversi di giocare.
+Sfera, Cerchio e Tiro cambiano già con il karma (`js/magie.js`, spiegate nel README). Restano senza una versione propria la Cura e, con karma positivo, la Sfera.
 
 ## 4. Nota: telefono in verticale
 
@@ -64,20 +64,21 @@ Prima si misura la fluidità su telefoni veri. Si passa a WebGL per luci e parti
 
 ## Proposte non ancora decise
 
-- Effetti sonori: ululati, magie, colpi, passi. Musica che cresce con il pericolo.
+- Musica che cresce con il pericolo.
 - Accessibilità: controller, tasti configurabili, difficoltà, grandezza del testo.
 
 ---
 
 ## Regole del capobranco (già nel gioco)
 
-- Uno per cultura. Si mostra nei villaggi della sua regione con almeno 3.000 punti mannari.
+- Uno per cultura, dal settimo giorno di regno. Si mostra nei villaggi della sua regione con almeno 3.000 punti mannari.
 - Vita tripla e morso per 1,5 rispetto a un mannaro di livello 2.
 - A metà vita si nasconde e non si può colpire. Quando resta l'ultimo torna e attacca Astra.
 - Una volta sconfitto, Astra sceglie:
   1. **Ucciderlo**: non compare per 28 giorni, e per 28 giorni i mannari della regione hanno vita e morso dimezzati.
   2. **Togliergli il collare**: karma +1000, una volta sola per cultura. Torna dopo 28 giorni e da allora ha vita e morso normali.
   3. **Spostare il suo spirito in un guerriero del villaggio**: karma −2500. La prossima maga reclutata diventa viceregina e il villaggio entra nel regno della Luna: ribelli fissi allo 0% e tributo fisso di 25 ori al mese. Il capobranco può tornare subito.
+- Dal settimo giorno, finché mancano collari, una fata lo ricorda: al castello ogni 7 giorni e a volte nei boschi. Con tutti e sei i collari per ora non succede nulla: serve la fase 3.
 - I numeri sono in `REGOLE.capobranco` (`js/nemici.js`), `REGOLE.destino` e `REGOLE.viceregno` (`js/luna.js`).
 
 ---
@@ -85,8 +86,8 @@ Prima si misura la fluidità su telefoni veri. Si passa a WebGL per luci e parti
 ## Il racconto dei guerrieri (già nel gioco)
 
 - Dopo la liberazione di un villaggio, invece di reclutare, Astra può mandare tutti i guerrieri liberati a raccontare la sua storia. Costa 50 ori in tutto e non tocca il karma.
-- Per ogni guerriero: ribelli +10% nel villaggio appena liberato e −50% in un altro villaggio oltre il 70%.
-- I villaggi li sceglie il gioco: uno diverso per guerriero, dal più ribelle; a parità, dal più vicino. Se i guerrieri sono più dei villaggi oltre il 70%, partono tutti lo stesso e il +10% vale anche per chi avanza.
+- Per ogni guerriero: ribelli −10% nel villaggio appena liberato e −50% in un altro villaggio oltre il 70%.
+- I villaggi li sceglie il gioco: uno diverso per guerriero, dal più ribelle; a parità, dal più vicino. Se i guerrieri sono più dei villaggi oltre il 70%, partono tutti lo stesso e il −10% vale anche per chi avanza.
 - I numeri sono in `REGOLE.racconto` (`js/compagnia.js`).
 
 Com'è fatto il progetto, come si prova e come si condivide: vedi il [README](README.md).

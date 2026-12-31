@@ -5,7 +5,7 @@
 Object.assign(REGOLE,{
   castello:{guerrieri:8,maghe:4}, attesa:7, riposo:3,
   recluta:{guerriero:{ori:100,karma:500,ribelli:20,kg:250},maga:{ori:100,karma:500,ribelli:50,kg:100}},
-  racconto:{ori:50,qui:10,oltre:70,altrove:-50},      // per ogni guerriero inviato: ribelli in più qui, in meno in un villaggio oltre il 70%
+  racconto:{ori:50,qui:-10,oltre:70,altrove:-50},     // per ogni guerriero inviato: ribelli in meno qui e in un villaggio oltre il 70%
   arma:{scudo:{n:'Scudo',vita:1000,missioni:25},spada:{n:'Spada',vita:250,danno:20,ricariche:4,missioni:50},arco:{n:'Arco',danno:10,ogni:2,gittata:950,missioni:100},pugnale:{n:'Pugnale',uccisioni:50}},
   raggi:{piena:40,vicina:20,maga:500}});
 const NOMI={
@@ -33,15 +33,16 @@ function checkLevel(m){ const g=goalOf(m); if(g&&g[0]>=g[1]) levelUp(m); }
 /* ---------- raccontare la storia di Astra: partono tutti i guerrieri liberati, il karma non cambia ---------- */
 // ogni guerriero va in un villaggio diverso, dal più ribelle; a parità, dal più vicino
 const meteRacconto=n=>VILLAGES.filter(v=>v.i!==R.loc&&!inLuna(v.i)&&R.v[v.i].reb>REGOLE.racconto.oltre).sort((a,b)=>R.v[b.i].reb-R.v[a.i].reb||dKm(a,PLACES[R.loc])-dKm(b,PLACES[R.loc])).slice(0,n);
+const raccontoUtile=L=>L.length>0||R.v[R.loc].reb>0;
 function opzioneRacconto(n){
-  const C=REGOLE.racconto, L=meteRacconto(n), no=!L.length?`Nessun altro villaggio è oltre il ${C.oltre}% di ribelli.`:R.gold<C.ori?`Servono ${C.ori} ori: ne hai ${R.gold}.`:'';
-  return {t:`Andate a raccontare la storia di Astra: ${C.ori} ori`,d:no||`${n===1?'Parte l\'unico guerriero':`Partono tutti e ${n}`}. ${inLuna(R.loc)?'':`Qui ribelli +${C.qui*n}%. `}Ribelli −${-C.altrove}% a ${L.map(v=>v.n).join(', ')}.`,no,racconto:true};
+  const C=REGOLE.racconto, L=meteRacconto(n), no=!raccontoUtile(L)?`Qui non ci sono ribelli e nessun altro villaggio è oltre il ${C.oltre}%.`:R.gold<C.ori?`Servono ${C.ori} ori: ne hai ${R.gold}.`:'';
+  return {t:`Andate a raccontare la storia di Astra: ${C.ori} ori`,d:no||`${n===1?'Parte l\'unico guerriero':`Partono tutti e ${n}`}. ${inLuna(R.loc)?'':`Ribelli −${-C.qui*n}% qui`}${L.length?`${inLuna(R.loc)?'Ribelli':','} −${-C.altrove}% a ${L.map(v=>v.n).join(', ')}`:''}.`,no,racconto:true};
 }
 function racconta(n){
-  const C=REGOLE.racconto, L=meteRacconto(n), qui=PLACES[R.loc].n; if(!L.length||R.gold<C.ori) return false;
+  const C=REGOLE.racconto, L=meteRacconto(n), qui=PLACES[R.loc].n; if(!raccontoUtile(L)||R.gold<C.ori) return false;
   R.gold-=C.ori; addReb(R.loc,C.qui*n); for(const v of L) addReb(v.i,C.altrove);
-  const esito=L.map(v=>`${v.n} ${R.v[v.i].reb}%`).join(', '); R.log.unshift({d:R.day,n:qui,msg:`${n===1?'un guerriero racconta':n+' guerrieri raccontano'} la storia di Astra. Ribelli: ${qui} ${R.v[R.loc].reb}%, ${esito}`,bad:false}); R.log.length=Math.min(R.log.length,40);
-  news(`La storia di Astra corre per la valle: ribelli −${-C.altrove}% ${L.length===1?'a '+L[0].n:`in ${L.length} villaggi`}`); updateHUD(); save(); return true;
+  const esito=[PLACES[R.loc],...L].map(v=>`${v.n} ${R.v[v.i].reb}%`).join(', '); R.log.unshift({d:R.day,n:qui,msg:`${n===1?'un guerriero racconta':n+' guerrieri raccontano'} la storia di Astra. Ribelli: ${esito}`,bad:false}); R.log.length=Math.min(R.log.length,40);
+  news(`La storia di Astra corre per la valle: ribelli in calo a ${qui}${!L.length?'':L.length===1?` e ${L[0].n}`:` e in altri ${L.length} villaggi`}`); updateHUD(); save(); return true;
 }
 
 /* ---------- reclutamento: uno solo per visita, oppure tutti a raccontare ---------- */

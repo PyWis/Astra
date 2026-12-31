@@ -52,25 +52,25 @@ function* sceneChoice(){
 function* pathWait(){
   yield say('astra','Allora aspettiamo. Non ci vorrà molto.');
   yield wait(.5);
-  yield growl('lupo','Auuuuuuuh…',1.8);
+  suono('ululato'); yield growl('lupo','Auuuuuuuh…',1.8);
   G.king.tgt=KING.sitTalk; G.king.fear=.4;
   yield say('re','Sarà… un cane. Un cane grosso.');
   // la vetrata esplode
-  G.broken=true; shake(14); G.flash=.5; for(let i=0;i<70;i++) G.parts.push({x:WIN_X+rnd(-65,65),y:rnd(130,400),vx:rnd(-190,210),vy:rnd(-220,120),g:1100,t:0,d:rnd(.9,1.7),r:rnd(2,6),glass:rnd(0,6),c:pick(['150,200,245','190,220,255','90,130,200'])});
+  G.broken=true; suono('vetro'); shake(14); G.flash=.5; for(let i=0;i<70;i++) G.parts.push({x:WIN_X+rnd(-65,65),y:rnd(130,400),vx:rnd(-190,210),vy:rnd(-220,120),g:1100,t:0,d:rnd(.9,1.7),r:rnd(2,6),glass:rnd(0,6),c:pick(['150,200,245','190,220,255','90,130,200'])});
   const w=G.wolf=mkWolf(WIN_X-10,330);
   yield tween(.6,k=>{ w.s=lerp(.55,1,k); w.x=lerp(WIN_X-10,2215,k); w.y=lerp(330,GY,k*k)-Math.sin(k*Math.PI)*50; w.tgt=WOLF.air; });
   w.y=GY; w.tgt=WOLF.land; shake(10); dust(w.x,GY,14); G.king.fear=1; G.guards.forEach(g=>g.fear=1);
   yield wait(.55); w.tgt=WOLF.roar; shake(5);
   G.king.tgt=KING.scared;
-  yield growl('lupo','GRRROOAAR!',1.5);
+  suono('ringhio'); yield growl('lupo','GRRROOAAR!',1.5);
   P.over=ASTRA.charge; G.orb={x:0,y:0,r:0,held:true};
   yield tween(.55,k=>{ G.orb.r=16*k; if(k>.4) w.tgt=WOLF.land; });
   w.tgt=WOLF.leap;
   // il salto verso il trono, al rallentatore
   const x0=w.x; let thrown=false;
-  yield tween(.62,k=>{ w.x=lerp(x0,2470,k); w.y=lerp(GY,GY-110,k)-Math.sin(k*Math.PI)*85; if(k>.3&&!CALM) G.slow=.38; if(k>.34&&!thrown){ thrown=true; P.over=ASTRA.throw; const h=handPos(); Object.assign(G.orb,{held:false,sx:h.x,sy:h.y,k0:k}); }
+  yield tween(.62,k=>{ w.x=lerp(x0,2470,k); w.y=lerp(GY,GY-110,k)-Math.sin(k*Math.PI)*85; if(k>.3&&!CALM) G.slow=.38; if(k>.34&&!thrown){ thrown=true; suono('sfera'); P.over=ASTRA.throw; const h=handPos(); Object.assign(G.orb,{held:false,sx:h.x,sy:h.y,k0:k}); }
     if(thrown){ const q=clamp((k-G.orb.k0)/(1-G.orb.k0),0,1); G.orb.x=lerp(G.orb.sx,w.x-20,q); G.orb.y=lerp(G.orb.sy,w.y-70,q)-Math.sin(q*Math.PI)*18; trail(G.orb.x,G.orb.y,2); } });
-  burst(w.x-10,w.y-70,60); G.orb=null; G.flash=.9; shake(18); w.tgt=WOLF.hit; w.die=.001;
+  suono('schianto'); burst(w.x-10,w.y-70,60); G.orb=null; G.flash=.9; shake(18); w.tgt=WOLF.hit; w.die=.001;
   const hx=w.x, hy=w.y; G.slow=.6;
   yield tween(.95,k=>{ G.slow=lerp(.6,1,k); w.die=k; w.x=hx+k*55; w.y=hy-Math.sin(k*2.4)*70; w.rot=k*1.1; if(Math.random()<.8) burst(w.x+rnd(-30,30),w.y-60+rnd(-40,40),2,.5); });
   G.wolf=null; G.slow=1; P.over=null;
@@ -86,7 +86,7 @@ function* pathCircle(){
   yield wait(.6);
   const c=G.circle={x:P.x+20,k:0,a:1}; shake(6);
   yield tween(1.5,k=>{ c.k=ease(k); G.blue=k; });
-  P.over=ASTRA.raise; G.king.tgt=KING.scared; G.king.fear=.7; G.guards.forEach(g=>g.fear=.7); G.flash=.35; shake(9); G.rings.push({x:c.x,y:GY,r:40,v:620,t:0,d:.9,flat:.2});
+  P.over=ASTRA.raise; G.king.tgt=KING.scared; G.king.fear=.7; G.guards.forEach(g=>g.fear=.7); G.flash=.35; suono('cerchio'); shake(9); G.rings.push({x:c.x,y:GY,r:40,v:620,t:0,d:.9,flat:.2});
   yield wait(1.3);
   yield say('guardia','Le torce! Bruciano azzurre!');
   yield say('astra','I lupi temono questa luce. Voi non ne avete altra.');
@@ -101,7 +101,7 @@ function* pathBeam(){
   P.over=ASTRA.charge; G.orb={x:0,y:0,r:0,held:true};
   yield tween(.8,k=>{ G.orb.r=20*k; });
   G.king.tgt=KING.scared; P.over=ASTRA.beam; yield wait(.14); G.orb=null;
-  const b=G.beam={k:0,w:1}, K=G.king; shake(12); G.flash=.7;
+  const b=G.beam={k:0,w:1}, K=G.king; suono('raggioOscuro'); shake(12); G.flash=.7;
   yield tween(.16,k=>{ b.k=k; });
   K.tgt=KING.hurt; K.hurt=1; K.fear=1; G.guards.forEach(g=>g.fear=1); if(K.crown) dropCrown(-60);
   yield tween(1.35,k=>{ if(!CALM) G.shake=Math.max(G.shake,6); G.blue=.6*Math.sin(k*Math.PI); burst(K.x-14+rnd(-8,8),K.y-70+rnd(-18,18),2,.6); });
@@ -118,7 +118,7 @@ function* kingFlees(karma,why){
   yield tween(.3,k=>{ G.door=k; });
   yield ()=>K.x>DOOR_X-10;
   yield tween(.3,k=>{ K.gone=k; }); K.vx=0; K.run=false; G.king=null;
-  yield tween(.35,k=>{ G.door=1-k; }); shake(4);
+  yield tween(.35,k=>{ G.door=1-k; }); suono('porta'); shake(4);
   addKarma(karma,why); G.guards.forEach(g=>{ g.tgt=KING.kneel; g.fear=karma<0?.8:0; });
   yield wait(1.4);
   G.free=true; G.view=null; const h=$('help'); h.textContent='Il trono è vuoto. Vai a sederti →'; h.classList.remove('hidden'); h.classList.add('goal'); if(IS_TOUCH) $('touch').classList.remove('hidden');

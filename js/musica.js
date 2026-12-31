@@ -106,7 +106,7 @@ const Musica=(()=>{
   }
   const daSuonare=()=>!G||LOC===HALL?'castello':LOC.kind==='forest'?'bosco':LOC.p.r;
   return {
-    componi, daSuonare, etichette, sblocca, get quale(){ return quale; }, get accesa(){ return accesa; },
+    componi, daSuonare, etichette, sblocca, get ac(){ return ac; }, get quale(){ return quale; }, get accesa(){ return accesa; },
     segui(){ if(!ac) return; const id=daSuonare(), b=!!G&&G.mode==='pause'; if(b!==abbassata){ abbassata=b; regola(); } if(id!==quale) avvia(id); },
     alterna(){ accesa=!accesa; try{ localStorage.setItem(CH,accesa?'si':'no'); }catch(_){} if(accesa&&eventi){ inizio=ac.currentTime+.2; pros=0; giro=0; } regola(); },
     dorme(si){ if(!ac) return; if(si) ac.suspend(); else ac.resume().catch(()=>{}); },
