@@ -96,6 +96,14 @@ Creare `dist/astra-1351.html`, il gioco in un solo file da condividere:
 node tools/componi.mjs
 ```
 
+Simulare un anno di regno con un giocatore automatico (stile, numero di regni, primo seme, regole da provare):
+
+```bash
+node tools/simula.mjs normale 3 1 "REGOLE.infestazione=[80,750]"
+```
+
+Gli stili sono in `STILI`, in `tools/simula.mjs`. Un anno intero può richiedere più di un minuto.
+
 I file in `js/` sono script normali che condividono le stesse variabili: l'ordine in `index.html` conta.
 
 | File | Contenuto |
