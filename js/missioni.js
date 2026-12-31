@@ -1,0 +1,81 @@
+/* =========================================================
+   MISSIONI DELLE MAGHE, NOZZE, RAGGI DI LUNA
+   Una coppia (maga di livello 2 + guerriero) parte a piedi dal castello,
+   agisce quando arriva e la notte dopo è di nuovo al castello.
+   ========================================================= */
+Object.assign(REGOLE,{
+  missione:{v:3,costo:5,puntiMin:5000,ribelliMin:75,nozze:100,punti:{segno:3,elemento:2,altro:1}},
+  cura:{gratis:{karma:50,ribelli:-10},ori:10},
+  tirannia:{ribelli:{ribelli:-75,karma:-500},tassa:{ori:100,karma:-1000}},
+  paura:{oltre:10000,ribelli:10},                    // villaggi troppo infestati: ribelli in più ogni giorno
+  curaMin:-1000,                                    // sotto questo karma Astra non può curarsi
+  raggiAstra:4});                                   // i raggi per il karma valgono 4 volte quelli delle maghe
+const ELEMENTI=['fuoco','terra','aria','acqua'], byId=id=>R.team.find(m=>m.id===id), pairKey=(a,g)=>a.id+'-'+g.id, pairPts=(a,g)=>R.coppie[pairKey(a,g)]||0;
+const affinity=(a,g)=>a.segno===g.segno?REGOLE.missione.punti.segno:a.segno%4===g.segno%4?REGOLE.missione.punti.elemento:REGOLE.missione.punti.altro;
+const freeMages=()=>R.team.filter(m=>isMaga(m)&&m.liv>1&&m.stato==='castello'), freeWar=a=>R.team.filter(m=>!isMaga(m)&&m.stato==='castello'&&(a&&a.sposo?m.id===a.sposo:!m.sposo));
+let misA=null, misG=null;
+
+/* ---------- partenza, arrivo, ritorno ---------- */
+function sendPair(kind){
+  const a=byId(misA), g=byId(misG), M=REGOLE.missione, to=sel, km=dKm(CASTLE,PLACES[to]); if(!a||!g||R.gold<M.costo||R.h+km/M.v>=REGOLE.alba) return;
+  pay(M.costo); for(const m of [a,g]){ m.stato='missione'; m.prep=false; } R.mis.push({a:a.id,g:g.id,to,kind,h0:R.h,h1:R.h+km/M.v,done:false}); news(`${a.nome} e ${g.nome} partono per ${PLACES[to].n}`); misA=misG=null; updateHUD(); save(); renderPanel();
+}
+function missionTick(all){ if(!R||!R.mis) return; for(const q of R.mis) if(!q.done&&(all||R.h>=q.h1)) resolveMission(q); }
+function resolveMission(q){
+  q.done=true; const a=byId(q.a), g=byId(q.g), n=PLACES[q.to].n, v=R.v[q.to], C=REGOLE.cura, T=REGOLE.tirannia; if(!a||!g) return; let s;
+  const chg=(k,r,o)=>{ G.karma+=k; if(v&&r) v.reb=clamp(v.reb+r,0,100); R.gold+=o; };
+  if(q.kind.startsWith('cura')){ const p=R.inf[q.to]; R.inf[q.to]=Math.round(p/20)*10; s=`${n}: punti mannari da ${p.toLocaleString('it-IT')} a ${R.inf[q.to].toLocaleString('it-IT')}`; if(q.kind==='curaGratis'){ chg(C.gratis.karma,C.gratis.ribelli,0); s+=`, karma ${signed(C.gratis.karma)}, ribelli ${signed(C.gratis.ribelli)}%`; } if(q.kind==='curaOri'){ chg(0,0,C.ori); s+=`, +${C.ori} ori`; } }
+  else if(q.kind==='tirRibelli'){ chg(T.ribelli.karma,T.ribelli.ribelli,0); s=`${n} si piega: ribelli al ${v.reb}%, karma ${signed(T.ribelli.karma)}`; }
+  else { chg(T.tassa.karma,0,T.tassa.ori); s=`${n} paga ${T.tassa.ori} ori, karma ${signed(T.tassa.karma)}`; }
+  const k=pairKey(a,g), add=affinity(a,g), was=R.coppie[k]||0; R.coppie[k]=was+add; s+=`. ${a.nome} e ${g.nome}: +${add} punti missione`;
+  if(!a.sposo&&was<REGOLE.missione.nozze&&R.coppie[k]>=REGOLE.missione.nozze) s+='. Chiedono il consenso per sposarsi';
+  R.log.unshift({d:R.day,n,msg:s.replace(n+': ','').replace(n+' ',''),bad:q.kind.startsWith('tir')}); R.log.length=Math.min(R.log.length,40); news(s,q.kind.startsWith('tir')); updateHUD(); save(); renderPanel();
+}
+// chiamata all'alba: raggi divisi fra le maghe al castello, coppie di ritorno, paura nei villaggi
+function dawnTeam(){
+  missionTick(true); const notes=[], rays=raysTonight()+(R.raggi||0), L=R.team.filter(m=>isMaga(m)&&m.liv<2&&m.stato==='castello'); R.raggi=0;
+  if(L.length) for(const m of L){ m.raggi=Math.min(REGOLE.raggi.maga,m.raggi+rays/L.length); if(m.raggi>=REGOLE.raggi.maga-.01){ m.raggi=REGOLE.raggi.maga; m.liv=2; notes.push(`${m.nome} è una maga di livello 2, segno: ${SEGNI[m.segno]}`); } }
+  for(const q of R.mis) for(const id of [q.a,q.g]){ const m=byId(id); if(m&&m.stato==='missione') m.stato='castello'; } R.mis=[]; return notes;
+}
+function fearNight(){ const L=VILLAGES.filter(v=>R.inf[v.i]>REGOLE.paura.oltre); for(const v of L) R.v[v.i].reb=clamp(R.v[v.i].reb+REGOLE.paura.ribelli,0,100); return L.length?`Troppi mannari: ribelli +${REGOLE.paura.ribelli}% ${L.length===1?'a '+L[0].n:`in ${L.length} villaggi`}`:''; }
+
+/* ---------- scelta della missione, sulla mappa ---------- */
+function renderMission(){
+  const box=$('missBox'), M=REGOLE.missione, pl=PLACES[sel]; box.replaceChildren(); box.classList.toggle('hidden',sel===HOME||(!R.team.some(isMaga)&&!R.mis.length)); if(sel===HOME) return;
+  box.append(el('h3','','Missione delle maghe')); const P1=t=>box.append(el('p','',t)), on=R.mis.find(q=>q.to===sel&&!q.done);
+  if(on) P1(`${byId(on.a)?.nome} e ${byId(on.g)?.nome} sono in cammino: arrivo alle ${fmtHour(on.h1)}.`);
+  if(R.loc!==HOME){ if(!on) P1('Le missioni si decidono dal trono.'); return; } if(on) return;
+  const inf=R.inf[sel], reb=pl.forest?0:R.v[sel].reb, canC=inf>M.puntiMin, canT=!pl.forest&&reb>=M.ribelliMin; if(!canC&&!canT){ P1(pl.forest?'Servono più di 5.000 punti mannari.':'Servono più di 5.000 punti mannari, oppure almeno il 75% di ribelli.'); return; }
+  const A=freeMages(); if(!A.length){ P1('Serve una maga di livello 2 al castello.'); return; } if(!A.some(m=>m.id===misA)) misA=A[0].id; const a=byId(misA), W=freeWar(a); if(!W.some(m=>m.id===misG)) misG=W[0]?.id??null; const g=byId(misG);
+  const chips=(L,cur,set)=>{ const d=el('div','chips'); d.append(...L.map(m=>{ const b=el('button','',m.nome+(m.liv>1?' '+GLIFI[m.segno]+'\uFE0E':'')); b.setAttribute('aria-pressed',m.id===cur); b.onclick=()=>{ set(m.id); renderPanel(); }; return b; })); box.append(d); };
+  P1('Maga'); chips(A,misA,i=>{ misA=i; }); P1('Guerriero'); if(!g){ P1('Nessun guerriero libero al castello.'); return; } chips(W,misG,i=>{ misG=i; });
+  const km=dKm(CASTLE,pl), h=R.h+km/M.v, late=h>=REGOLE.alba, poor=R.gold<M.costo, known=g.liv>1; P1(`${a.sposo?'Sposati. ':''}Punti missione: ${pairPts(a,g)} / ${M.nozze}, ${known?'+'+affinity(a,g):'+?'} al giorno.`); P1(late?'Troppo lontano: non arriverebbero prima dell\'alba.':`A piedi: ${km.toFixed(1).replace('.',',')} km, arrivo alle ${fmtHour(h)}. Costo: ${M.costo} ori.`); if(poor) P1(`Servono ${M.costo} ori.`);
+  const act=(k,t,d,bad)=>{ const b=el('button','act'+(bad?' bad':'')); b.append(el('b','',t),el('span','',d)); b.disabled=late||poor; b.onclick=()=>sendPair(k); box.append(b); };
+  if(canC){ if(pl.forest) act('curaBosco','Cura il bosco','Punti mannari dimezzati, nessun premio'); else { act('curaGratis','Cura gratis','Punti mannari dimezzati, karma +50, ribelli −10%'); act('curaOri','Cura per 10 ori','Punti mannari dimezzati'); } }
+  if(canT){ act('tirRibelli','Schiaccia i ribelli','Ribelli −75%, karma −500',true); act('tirTassa','Tassa estrema','+100 ori, karma −1000',true); }
+}
+function drawPairs(t){ for(const q of R.mis){ const b=PLACES[q.to], k=clamp((R.h-q.h0)/(q.h1-q.h0),0,1), x=lerp(CASTLE.x,b.x,k)+(k>=1?-24:0), y=lerp(CASTLE.y,b.y,k)+(k>=1?8:0), f=b.x>=CASTLE.x?1:-1; if(k<1){ ctx.strokeStyle='rgba(90,40,150,.8)'; ctx.lineWidth=2.4; ctx.setLineDash([2,7]); line(x,y,b.x,b.y); ctx.setLineDash([]); } glow(x,y-9,30,'190,150,255',.75); ctx.strokeStyle='#1a1630'; ctx.lineWidth=1; for(const [o,c,r] of [[-5,'#4a3a9a','#e4ecfb'],[6,'#8a4a34','#3a2418']]){ const s=k<1?Math.abs(Math.sin(t*7+o))*1.6:0; ctx.save(); ctx.translate(x+o*f,y-s); fillPoly([[-4.6,2],[-2.4,-10],[2.4,-10],[4.6,2]],c); ctx.stroke(); ctx.fillStyle='#e8c9b4'; ell(0,-13,2.9,3.2); ctx.fillStyle=r; ctx.beginPath(); ctx.arc(0,-14,3.4,Math.PI,TAU); ctx.fill(); ctx.restore(); } } }
+
+/* ---------- nozze ---------- */
+NAMES.maga=''; NAMES.sposo='';
+function pairInfo(m,d){ // nel pannello della compagnia
+  if(m.sposo){ const s=byId(m.sposo); if(s) d.append(el('p','segno',`Spos${m.f?'ata':'ato'} con ${s.nome}. Nessuno può separarli.`)); return; }
+  for(const o of R.team.filter(x=>isMaga(x)!==isMaga(m)&&!x.sposo)){ const a=isMaga(m)?m:o, g=isMaga(m)?o:m, n=pairPts(a,g); if(!n) continue; d.append(el('p','lab',`Con ${o.nome}: ${n} / ${REGOLE.missione.nozze} punti missione`));
+    if(n>=REGOLE.missione.nozze){ const b=el('button','main',`Acconsenti alle nozze con ${o.nome}`); b.disabled=a.stato!=='castello'||g.stato!=='castello'; b.onclick=()=>{ closeCrew(); runScene(wedding(a,g)); }; d.append(b); } } }
+function* wedding(a,g){
+  if(!G.seated) sitDown(); G.free=false; G.wed=[{m:a,x:2462},{m:g,x:2508}]; NAMES.maga=a.nome; NAMES.sposo=g.nome; seatUI(); yield wait(.7);
+  yield say('maga','Abbiamo camminato sulla stessa strada, notte dopo notte. Vi chiediamo il consenso.');
+  yield say('astra','Allora percorretela insieme fino in fondo. Avete il mio consenso.');
+  a.sposo=g.id; g.sposo=a.id; G.flash=.3; G.rings.push({x:2485,y:GY-140,r:14,v:260,t:0,d:.9,flat:1}); for(let i=0;i<70;i++) G.parts.push({x:2485+rnd(-70,70),y:GY-90-rnd(0,150),vx:rnd(-30,30),vy:rnd(-50,10),g:30,t:0,d:rnd(1.2,2.8),r:rnd(3,7),c:pick(['255,225,160','255,170,190','200,225,255']),a:.9});
+  yield say('sposo','Da oggi nessuno ci manderà più in viaggio da soli.');
+  news(`${a.nome} e ${g.nome} sono spos${a.f&&g.f?'e':'i'}`); G.wed=null; G.free=true; save(); seatUI();
+}
+const wedHead=w=>G.wed?[G.wed[w==='maga'?0:1].x,GY-78-134]:null;
+
+/* ---------- raggi di luna per il karma di Astra ---------- */
+const karmaRays=()=>raysTonight()*REGOLE.raggiAstra;
+function moonBtn(){ const show=!!(R&&R.on&&!R.done&&LOC===HALL&&G.karma<0&&!G.wed), n=show?karmaRays():0, done=show&&R.luna===R.day, b=$('moonBtn'); b.classList.toggle('hidden',!show); if(!show) return; const s=done?'Raggi già raccolti':n?`Raccogli i raggi: karma +${n}`:'Luna nuova: nessun raggio'; if(b.textContent!==s) b.textContent=s; b.disabled=done||!n; }
+function gatherRays(){ const n=karmaRays(); if(!R||!R.on||LOC!==HALL||G.mode!=='play'||mapOpen||talk||G.karma>=0||R.luna===R.day||!n) return; R.luna=R.day; G.beamT=2.4; for(let i=0;i<60;i++) G.parts.push({x:P.x+rnd(-60,60),y:P.y-rnd(150,420),vx:rnd(-12,12),vy:rnd(70,170),g:0,t:0,d:rnd(1,2.2),r:rnd(3,7),c:'205,225,255',a:.9}); addKarma(n,'La luna alleggerisce il cuore di Astra'); save(); }
+function drawMoonbeam(dt){ if(!(G.beamT>0)) return; G.beamT-=dt; const a=Math.sin(clamp(G.beamT/2.4,0,1)*Math.PI); ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.fillStyle=lin(0,P.y-560,0,P.y,`rgba(170,205,255,${.42*a})`,`rgba(170,205,255,${.08*a})`); fillPoly([[P.x-120,P.y-600],[P.x-20,P.y-600],[P.x+85,P.y+4],[P.x-75,P.y+4]]); ctx.restore(); glow(P.x,P.y-60,130,'180,210,255',.6*a); }
+$('moonBtn').onclick=()=>{ $('moonBtn').blur(); gatherRays(); };
+
