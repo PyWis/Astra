@@ -23,7 +23,7 @@ function sendPair(kind){
 function missionTick(all){ if(!R||!R.mis) return; for(const q of R.mis) if(!q.done&&(all||R.h>=q.h1)) resolveMission(q); }
 function resolveMission(q){
   q.done=true; const a=byId(q.a), g=byId(q.g), n=PLACES[q.to].n, v=R.v[q.to], C=REGOLE.cura, T=REGOLE.tirannia; if(!a||!g) return; let s;
-  const chg=(k,r,o)=>{ G.karma+=k; if(v&&r) v.reb=clamp(v.reb+r,0,100); R.gold+=o; };
+  const chg=(k,r,o)=>{ G.karma+=k; if(v&&r) addReb(q.to,r); R.gold+=o; };
   if(q.kind.startsWith('cura')){ const p=R.inf[q.to]; R.inf[q.to]=Math.round(p/20)*10; s=`${n}: punti mannari da ${p.toLocaleString('it-IT')} a ${R.inf[q.to].toLocaleString('it-IT')}`; if(q.kind==='curaGratis'){ chg(C.gratis.karma,C.gratis.ribelli,0); s+=`, karma ${signed(C.gratis.karma)}, ribelli ${signed(C.gratis.ribelli)}%`; } if(q.kind==='curaOri'){ chg(0,0,C.ori); s+=`, +${C.ori} ori`; } }
   else if(q.kind==='tirRibelli'){ chg(T.ribelli.karma,T.ribelli.ribelli,0); s=`${n} si piega: ribelli al ${v.reb}%, karma ${signed(T.ribelli.karma)}`; }
   else { chg(T.tassa.karma,0,T.tassa.ori); s=`${n} paga ${T.tassa.ori} ori, karma ${signed(T.tassa.karma)}`; }
@@ -37,7 +37,7 @@ function dawnTeam(){
   if(L.length) for(const m of L){ m.raggi=Math.min(REGOLE.raggi.maga,m.raggi+rays/L.length); if(m.raggi>=REGOLE.raggi.maga-.01){ m.raggi=REGOLE.raggi.maga; m.liv=2; notes.push(`${m.nome} è una maga di livello 2, segno: ${SEGNI[m.segno]}`); } }
   for(const q of R.mis) for(const id of [q.a,q.g]){ const m=byId(id); if(m&&m.stato==='missione') m.stato='castello'; } R.mis=[]; return notes;
 }
-function fearNight(){ const L=VILLAGES.filter(v=>R.inf[v.i]>REGOLE.paura.oltre); for(const v of L) R.v[v.i].reb=clamp(R.v[v.i].reb+REGOLE.paura.ribelli,0,100); return L.length?`Troppi mannari: ribelli +${REGOLE.paura.ribelli}% ${L.length===1?'a '+L[0].n:`in ${L.length} villaggi`}`:''; }
+function fearNight(){ const L=VILLAGES.filter(v=>R.inf[v.i]>REGOLE.paura.oltre&&!inLuna(v.i)); for(const v of L) addReb(v.i,REGOLE.paura.ribelli); return L.length?`Troppi mannari: ribelli +${REGOLE.paura.ribelli}% ${L.length===1?'a '+L[0].n:`in ${L.length} villaggi`}`:''; }
 
 /* ---------- scelta della missione, sulla mappa ---------- */
 function renderMission(){

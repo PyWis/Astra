@@ -10,25 +10,26 @@ Object.assign(REGOLE,{
   schivata:{durata:.22,velocita:900,ric:.9},
   parata:{finestra:.24,ric:.8,stordito:1.3,danno:60,ricarica:1.5},   // ricarica: secondi tolti alle magie
   sasso:{morso:[60,110],danno:140},
-  capobranco:{puntiMin:3000,costo:2000,vita:1700,morso:[90,180],onda:[70,130],ululato:10}});
+  capobranco:{puntiMin:3000,costo:2000,vita:3,morso:1.5,onda:[70,130],ululato:10}});
 const TIPI={
   ombra:{n:'Un\'ombra',vita:.65,avviso:'Un\'ombra: corre alle tue spalle. Schiva o voltati e para',tinta:'rgba(70,45,150,.42)',filo:'rgba(185,150,255,.9)'},
   lanciatore:{n:'Un lanciatore',vita:.8,avviso:'Un lanciatore: resta lontano e tira sassi. Una parata li rimanda indietro',tinta:'rgba(165,120,50,.42)',filo:'rgba(255,205,120,.9)'},
   capo:{vita:1,tinta:'rgba(205,215,235,.3)',filo:'rgba(255,235,205,1)'}};
 const CAPIBRANCO={N:'Fenrulf',NE:'Grimfang',E:'Eisenmaul',S:'Mangialuna',SO:'Sangrelobo',O:'Malebête'};
 const TIPO0=()=>{ const k=Math.random(), t=REGOLE.tipi; return k<t.ombra?'ombra':k<t.ombra+t.lanciatore?'lanciatore':''; };
-// il capobranco si mostra nel primo villaggio molto infestato della sua regione, e una volta sconfitto non torna
-const capoQui=(pl,pts)=>!!pl.r&&!(R.capi||{})[pl.r]&&pts>=REGOLE.capobranco.puntiMin;
+// il capobranco si mostra nei villaggi molto infestati della sua regione, se non è via per una luna.
+// vita e morso si moltiplicano rispetto a un mannaro di livello 2; senza collare sono normali
+const capoQui=(pl,pts)=>!!pl.r&&R.day>=((R.capi||{})[pl.r]||0)&&pts>=REGOLE.capobranco.puntiMin;
 function addCapo(foes,pl){
-  const C=REGOLE.capobranco, x=LOC.w-520; foes.push({l:2,tipo:'capo',nome:CAPIBRANCO[pl.r],reg:pl.r,costo:C.costo,x,home:x,hide:false,awake:false,y:GY,f:-1,vx:0,vy:0,hp:C.vita,max:C.vita,sp:150,s:1.5,st:'run',t:0,cd:.8,ulu:3,ph:0,hurt:0,seed:Math.random()});
+  const C=REGOLE.capobranco, x=LOC.w-520, libero=!!R.collari[pl.r], vita=Math.round(rint(...REGOLE.mannari[2].vita)*(libero?1:C.vita)); foes.push({l:2,tipo:'capo',nome:CAPIBRANCO[pl.r],reg:pl.r,costo:C.costo,x,home:x,hide:false,awake:false,y:GY,f:-1,vx:0,vy:0,hp:vita,max:vita,str:libero?1:C.morso,sp:150,s:1.5,st:'run',t:0,cd:.8,ulu:3,ph:0,hurt:0,seed:Math.random()});
 }
-const morsoDi=f=>f.tipo==='capo'?REGOLE.capobranco.morso:REGOLE.mannari[f.l].morso;
+const forza=(q,f)=>q.map(n=>Math.round(n*((f&&f.str)||1))), morsoDi=f=>forza(REGOLE.mannari[f.l].morso,f);
 function setSt(f,st,t){ f.st=st; f.t=f.t0=t; }
 function avvisa(f){ if(!f.tipo||(R.noti||(R.noti=[])).includes(f.tipo==='capo'?f.nome:f.tipo)) return; R.noti.push(f.tipo==='capo'?f.nome:f.tipo); news(f.tipo==='capo'?`${f.nome}, il capobranco delle ${REGIONS[f.reg].n}! Salta le onde che manda sul terreno`:TIPI[f.tipo].avviso,true); }
 
 // i comportamenti speciali. Restituisce true se ha già mosso il mannaro in questo istante
 function mossaSpeciale(f,dt,dx,ad,dir){
-  const F=FIELD; if(f.furia>0){ f.furia-=dt; if(f.furia<=0) f.sp/=1.35; }
+  const F=FIELD; if(f.tipo==='capo'&&mossaCapo(f,dt)) return true; if(f.furia>0){ f.furia-=dt; if(f.furia<=0) f.sp/=1.35; }
   if(f.st==='crouch'){ f.f=dir; if(f.t<=0){ if(f.tipo==='capo'){ f.st='slam'; f.vy=-800; f.vx=clamp(dx/.914,-560,560); } else { f.st='leap'; f.vy=-650; f.vx=clamp(f.oltre?(dx+dir*170)/.743:dx*1.35,-760,760); f.bit=false; } } return true; }
   if(f.tipo==='ombra'){
     if(f.st==='run'){
@@ -56,7 +57,7 @@ function updateTiri(dt){ // sassi e onde
   const F=FIELD;
   for(const o of F.sassi){ o.t+=dt; o.r+=dt*9;
     if(o.back){ const c=F.foes.includes(o.chi)?chest(o.chi):null; if(!c){ o.end=true; burst(o.x,o.y,6,.4); continue; } const dx=c.x-o.x, dy=c.y-o.y, d=Math.hypot(dx,dy)||1, st=1050*dt; trail(o.x,o.y,1); if(d<=st+18){ o.end=true; hit(o.chi,REGOLE.sasso.danno,Math.sign(dx)*220); } else { o.x+=dx/d*st; o.y+=dy/d*st; } continue; }
-    o.vy+=o.g*dt; o.x+=o.vx*dt; o.y+=o.vy*dt; if(Math.abs(o.x-P.x)<24&&o.y>P.y-118&&o.y<P.y){ const v=G.vita; bite(REGOLE.sasso.morso,o); if(o.back) continue; if(P.dash>0) o.bt=0; else if(G.vita<v||o.bt>0){ o.end=true; dust(o.x,o.y,6); } }
+    o.vy+=o.g*dt; o.x+=o.vx*dt; o.y+=o.vy*dt; if(Math.abs(o.x-P.x)<24&&o.y>P.y-118&&o.y<P.y){ const v=G.vita; bite(forza(REGOLE.sasso.morso,o.chi),o); if(o.back) continue; if(P.dash>0) o.bt=0; else if(G.vita<v||o.bt>0){ o.end=true; dust(o.x,o.y,6); } }
     if(o.y>=GY){ o.end=true; dust(o.x,GY,7); } }
   for(const o of F.onde){ o.t+=dt; o.x+=o.dir*470*dt; if(Math.random()<dt*40) dust(o.x,GY,2); if(!o.bt&&Math.abs(o.x-P.x)<26&&P.y>GY-34) bite(REGOLE.capobranco.onda,o); }
   F.sassi=F.sassi.filter(o=>!o.end&&o.t<4); F.onde=F.onde.filter(o=>o.t<1.25);

@@ -49,7 +49,7 @@ function drawMap(t){
   if(sel!==R.loc&&!R.trip){ ctx.strokeStyle='#1f4f86'; ctx.lineWidth=3; ctx.setLineDash([9,8]); ctx.lineDashOffset=-t*22; line(me.x,me.y,s.x,s.y); ctx.setLineDash([]); ctx.lineDashOffset=0; }
   // a sinistra i ribelli, a destra i punti mannari
   for(const v of VILLAGES){ const r=R.v[v.i].reb, w=33, y=v.y-31; ctx.save(); ctx.translate(-19,0); if(r>=75){ const f=.6+.4*Math.sin(t*6+v.i); glow(v.x,v.y-8,34,'255,90,30',(r>=90?.75:.4)*f); if(r>=90) for(let q=0;q<4;q++){ const z=(t*.5+q/4+v.i*.3)%1; glow(v.x+Math.sin(q*2+t)*7,v.y-14-z*30,5+z*9,'40,30,28',.5*(1-z),undefined,'source-over'); } }
-    ctx.fillStyle=rebCol(r); ctx.beginPath(); ctx.roundRect(v.x-w/2,y-8,w,16,3); ctx.fill(); ctx.strokeStyle='rgba(240,226,190,.8)'; ctx.lineWidth=.9; ctx.stroke(); ctx.fillStyle='#fff6e0'; ctx.font='700 13px "Cormorant Garamond",Georgia,serif'; ctx.fillText(r+'%',v.x,y+4.4); ctx.restore(); infBadge(v.x+18,y,R.inf[v.i]+(v.i===R.loc?leftPoints():0)); }
+    ctx.fillStyle=rebCol(r); ctx.beginPath(); ctx.roundRect(v.x-w/2,y-8,w,16,3); ctx.fill(); ctx.strokeStyle='rgba(240,226,190,.8)'; ctx.lineWidth=.9; ctx.stroke(); ctx.fillStyle='#fff6e0'; ctx.font='700 13px "Cormorant Garamond",Georgia,serif'; ctx.fillText(r+'%',v.x,y+4.4); ctx.restore(); infBadge(v.x+18,y,R.inf[v.i]+(v.i===R.loc?leftPoints():0)); if(R.lune[v.i]){ glow(v.x,y-19,20,'190,160,255',inLuna(v.i)?.9:.4); ctx.fillStyle='rgba(30,20,56,.9)'; ell(v.x,y-19,9,9); ctx.fillStyle=inLuna(v.i)?'#f3eaff':'#8f82ad'; crescent(v.x,y-19,5.6); } }
   FORESTS.forEach(([,x,y],i)=>infBadge(x,y-46,R.inf[28+i]+(28+i===R.loc?leftPoints():0)));
   for(const [a,b] of ROADS) if(a===s||b===s){ const x=(a.x+b.x)/2, y=(a.y+b.y)/2; ctx.fillStyle='#8a212c'; ctx.beginPath(); ctx.roundRect(x-23,y-8,46,16,8); ctx.fill(); ctx.fillStyle='#fff1d8'; ctx.font='700 12.5px "Cormorant Garamond",Georgia,serif'; ctx.fillText(dKm(a,b).toFixed(1).replace('.',',')+' km',x,y+4); }
   top3.forEach((i,k)=>{ const v=VILLAGES[i], y=v.y-53+Math.sin(t*3+k)*1.5; ctx.fillStyle='#5a22b8'; ctx.strokeStyle='#f0e4ff'; ctx.lineWidth=1.8; ctx.beginPath(); ctx.arc(v.x,y,11,0,7); ctx.fill(); ctx.stroke(); fillPoly([[v.x-5,y+10],[v.x+5,y+10],[v.x,y+16]],'#5a22b8'); ctx.fillStyle='#fff'; ctx.font='700 16px "Cormorant Garamond",Georgia,serif'; ctx.fillText(k+1,v.x,y+5.2); });
@@ -65,7 +65,7 @@ mc.addEventListener('click',e=>{ const r=mc.getBoundingClientRect(), x=(e.client
 /* ---------- pannello ---------- */
 const el=(t,c,x)=>{ const e=document.createElement(t); if(c) e.className=c; if(x!==undefined) e.textContent=x; return e; };
 function select(i,center){ sel=i; renderPanel(); if(center) centerOn(PLACES[i]); }
-function setTax(i,t){ if(i>27||R.loc!==HOME) return; R.v[i].tax=t; save(); renderPanel(); }
+function setTax(i,t){ if(i>27||inLuna(i)||R.loc!==HOME) return; R.v[i].tax=t; save(); renderPanel(); }
 function buildPanel(){
   $('taxes').append(...REGOLE.imposte.map((t,i)=>{ const b=el('button'), k=REGOLE.ribelli[t]; b.append(el('b','',t),el('span','',k?signed(k)+'%':'±0%')); b.setAttribute('aria-label',`${t} ori, ribelli ${k?signed(k)+' per cento':'stabili'}${REGOLE.karma[t]?', karma '+signed(REGOLE.karma[t]):''}`); b.onclick=()=>setTax(sel,t); return b; }));
   $('mounts').append(...Object.entries(REGOLE.cavalcature).map(([k,m])=>{ const b=el('button'); b.append(el('b','',m.n),el('span','',`${m.v} km/h`),el('span','',m.c===1?'1 oro al giorno':m.c+' ori al giorno'),el('span','',m.kg?'porta 500 kg':'')); b.onclick=()=>{ R.pick=k; renderPanel(); }; return b; }));
@@ -75,12 +75,12 @@ function renderPanel(){
   if(!mapOpen) return; const v=PLACES[sel], here=sel===R.loc, inf=sel===HOME?0:R.inf[sel]+(here?leftPoints():0);
   $('vName').textContent=v.n; const kmC=dKm(v,CASTLE).toFixed(1).replace('.',',');
   $('vReg').textContent=v.castle?'Il trono di Astra, al centro della valle':v.forest?`Bosco · ${kmC} km dal castello`:`${REGIONS[v.r].n}, a ${REGIONS[v.r].a} · ${kmC} km dal castello`;
-  $('vCapo').textContent=sel<28?`Capovillaggio: ${CAPI[sel][0]}`:sel<HOME&&(R.visti||[]).includes(sel-28)?`Qui vive ${SIGNORE[sel-28].un}.`:''; renderParty(); renderMission();
+  $('vCapo').textContent=sel<28?capoDi(sel):sel<HOME&&(R.visti||[]).includes(sel-28)?`Qui vive ${SIGNORE[sel-28].un}.`:''; $('vBranco').textContent=testoBranco(v); renderParty(); renderMission();
   $('infRow').classList.toggle('hidden',!!v.castle); $('vInf').textContent=inf.toLocaleString('it-IT');
   $('mounts').classList.toggle('hidden',R.loc!==HOME||here); Object.keys(REGOLE.cavalcature).forEach((k,i)=>$('mounts').children[i].setAttribute('aria-pressed',R.pick===k)); for(const b of $('mounts').children) b.disabled=!!R.trip;
   if(here){ $('goBtn').classList.add('hidden'); $('goTxt').textContent=v.castle?'Astra è qui. Scegli un villaggio o un bosco da raggiungere.':'Astra è qui.'; }
   else { const q=tripInfo(sel); $('goBtn').classList.remove('hidden'); $('goBtn').disabled=!!q.no||!!R.trip; $('goBtn').textContent=v.castle?'Torna al castello':`Parti per ${v.n}`; $('goTxt').textContent=`${R.loc===HOME?'':'Con '+(R.mount==='carrozza'?'la ':'il ')+q.m.d+': '}${q.km.toFixed(1).replace('.',',')} km, ${fmtDur(q.hours)}. `+(q.no||`Arrivo alle ${fmtHour(R.h+q.hours)}.`); }
-  $('taxBox').classList.toggle('hidden',sel>27); renderList(); if(sel>27) return;
+  const luna=sel<28&&inLuna(sel); $('taxBox').classList.toggle('hidden',sel>27||luna); $('lunaTxt').classList.toggle('hidden',!luna); if(luna) $('lunaTxt').textContent=`Regno della Luna: ribelli fissi allo 0%, tributo fisso di ${REGOLE.viceregno.tributo} ori il giorno ${sel+1} di ogni mese.`; renderList(); if(sel>27||luna) return;
   const q=R.v[sel], n=nights(sel), t=q.tax, p=pRefuse(q.reb), after=clamp(q.reb+REGOLE.ribelli[t],0,100);
   $('vReb').textContent=q.reb+'%'; $('vReb').style.color=q.reb>=75?'#ff8d78':q.reb>=40?'#f0c46c':'#9fd49a'; $('vRebBar').style.width=q.reb+'%'; $('vRebBar').style.background=rebCol(q.reb);
   $('vWhen').textContent=n===0?'L\'esattore arriva questa notte, a mezzanotte.':n===1?`L'esattore arriva domani notte, il ${fmtDate(R.day+1,false)}.`:`L'esattore arriva fra ${n} notti, il ${fmtDate(R.day+n,false)}.`;

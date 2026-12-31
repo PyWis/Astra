@@ -15,7 +15,7 @@ Modifiche decise e rimandate. Quando una è pronta, si toglie da qui.
 Servono nuove azioni per diminuire i ribelli **senza perdere karma**.
 
 - Perché servono: con 14 villaggi al 100% il castello viene invaso. In una simulazione con tasse a 5, senza compagnia né missioni, il castello cade verso il giorno 18 se non si libera nessun villaggio e verso il giorno 31 liberandone uno a notte.
-- Azioni che esistono già: imposta a 0 (−10%), rinuncia al compenso (−5%), cura gratuita delle maghe (−10%, karma +50). La tirannia toglie il 75% ma costa 500 karma.
+- Azioni che esistono già: imposta a 0 (−10%), rinuncia al compenso (−5%), cura gratuita delle maghe (−10%, karma +50). La tirannia toglie il 75% ma costa 500 karma. Un villaggio nel regno della Luna resta fisso allo 0%, ma costa 2500 karma più la maga.
 - Le regole vanno aggiunte a `REGOLE`; la soglia dell'invasione è `REGOLE.invasione`, in `js/rivolta.js`.
 
 ## 3. Musiche mancanti
@@ -51,6 +51,19 @@ Prima si misura la fluidità su telefoni veri. Si passa a WebGL per luci e parti
 
 - Effetti sonori: ululati, magie, colpi, passi. Musica che cresce con il pericolo.
 - Accessibilità: controller, tasti configurabili, difficoltà, grandezza del testo.
+
+---
+
+## Regole del capobranco (già nel gioco)
+
+- Uno per cultura. Si mostra nei villaggi della sua regione con almeno 3.000 punti mannari.
+- Vita tripla e morso per 1,5 rispetto a un mannaro di livello 2.
+- A metà vita si nasconde e non si può colpire. Quando resta l'ultimo torna e attacca Astra.
+- Una volta sconfitto, Astra sceglie:
+  1. **Ucciderlo**: non compare per 28 giorni, e per 28 giorni i mannari della regione hanno vita e morso dimezzati.
+  2. **Togliergli il collare**: karma +1000, una volta sola per cultura. Torna dopo 28 giorni e da allora ha vita e morso normali.
+  3. **Spostare il suo spirito in un guerriero del villaggio**: karma −2500. La prossima maga reclutata diventa viceregina e il villaggio entra nel regno della Luna: ribelli fissi allo 0% e tributo fisso di 25 ori al mese. Il capobranco può tornare subito.
+- I numeri sono in `REGOLE.capobranco` (`js/nemici.js`), `REGOLE.destino` e `REGOLE.viceregno` (`js/luna.js`).
 
 ---
 

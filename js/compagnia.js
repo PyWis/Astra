@@ -35,11 +35,12 @@ function* recruit(w){
   if(!w.length) return; const F=FIELD, C=REGOLE.recluta; if(G.view) G.view.g=.58;
   for(;;){
     F.names=true; const q=askOpts('Vuoi reclutare qualcuno? Puoi sceglierne uno solo.',[...w.map(s=>({t:s.nome,d:s.f?'Guerriera o maga':'Guerriero'})),{t:'Nessuno',d:'Tornano tutti a casa.'}]); yield q.done; const k=q.get(); if(k===w.length) break;
-    const s=w[k], g=C.guerriero, m=C.maga, fg=!roomFor('guerriero')&&'Il castello ospita già 8 guerrieri.', fm=!roomFor('maga')&&'Il castello ospita già 4 maghe.', no=R.gold<100&&`Hai solo ${R.gold} ori.`, W=s.f?'Guerriera':'Guerriero';
+    const s=w[k], g=C.guerriero, m=C.maga, fg=!roomFor('guerriero')&&'Il castello ospita già 8 guerrieri.', coda=inAttesa(), fm=coda<0&&!roomFor('maga')&&'Il castello ospita già 4 maghe.', no=R.gold<100&&`Hai solo ${R.gold} ori.`, W=s.f?'Guerriera':'Guerriero';
     const o=[{t:`${W}: ${g.ori} ori`,d:fg||no||`Ribelli +${g.ribelli}%`,no:fg||no,tipo:'guerriero',ori:g.ori,karma:0},{t:`${W}: ${g.karma} karma`,d:fg||`Karma −${g.karma}, ribelli +${g.ribelli}%`,no:fg,tipo:'guerriero',ori:0,karma:g.karma}];
-    if(s.f) o.push({t:`Maga: ${m.ori} ori e ${m.karma} karma`,d:fm||no||`Karma −${m.karma}, ribelli +${m.ribelli}%`,no:fm||no,tipo:'maga',ori:m.ori,karma:m.karma}); o.push({t:'Indietro',d:'Scegli qualcun altro.',back:true});
+    if(s.f) o.push({t:`Maga: ${m.ori} ori e ${m.karma} karma`,d:fm||no||`Karma −${m.karma}, ribelli +${m.ribelli}%`+(coda<0?'':`. Diventa viceregina di ${PLACES[coda].n}`),no:fm||no,tipo:'maga',ori:m.ori,karma:m.karma}); o.push({t:'Indietro',d:'Scegli qualcun altro.',back:true});
     const z=askOpts(`${s.nome}, ${POPOLO[s.r][s.f?1:0]} di ${s.v}`,o); yield z.done; const c=o[z.get()]; if(c.back) continue;
-    R.gold-=c.ori; const v=R.v[R.loc]; v.reb=clamp(v.reb+C[c.tipo].ribelli,0,100);
+    R.gold-=c.ori; addReb(R.loc,C[c.tipo].ribelli);
+    if(c.tipo==='maga'&&coda>=0){ incorona(coda,s); F.hired=k+1; F.toCart=false; addKarma(-c.karma,`${s.nome} è viceregina di ${PLACES[coda].n}`); news(`${PLACES[coda].n} entra nel regno della Luna: ribelli a 0% e ${REGOLE.viceregno.tributo} ori fissi`); updateHUD(); save(); break; }
     const mm={id:++R.idN,nome:s.nome,f:s.f,r:s.r,v:s.v,st:s,tipo:c.tipo,arma:null,liv:1,hp:0,max:0,ric:0,miss:{scudo:0,spada:0,arco:0},uccisi:0,raggi:0,segno:rint(0,11),stato:'viaggio',day:R.day+REGOLE.attesa,prep:false};
     const cart=R.mount==='carrozza'&&sumKg(aboard())+kgOf(mm)<=REGOLE.cavalcature.carrozza.kg; if(cart) mm.stato='carrozza'; R.team.push(mm); F.hired=k+1; F.toCart=cart;
     if(c.karma) addKarma(-c.karma,`${s.nome} si unisce a te`); news(cart?`${s.nome} sale sulla carrozza`:`${s.nome} si presenterà al castello il ${fmtDate(mm.day,false)}`); updateHUD(); save(); break;
@@ -57,7 +58,7 @@ function teamHome(){ for(const m of aboard()){ m.stato='castello'; if(spent(m)) 
 function rest(m){ m.stato='riposo'; m.day=R.day+REGOLE.riposo; m.prep=false; }
 
 /* ---------- in missione ---------- */
-const seenFoe=(f,x,r)=>!f.hide&&Math.abs(f.x-x)<r;
+const seenFoe=(f,x,r)=>!f.hide&&!f.rifugio&&Math.abs(f.x-x)<r;
 function makeMates(){ return aboard().filter(m=>m.arma&&!spent(m)).map((m,i)=>({m,x:MOUNT_X+70+i*34,y:GY,f:1,ph:i,go:false,cd:1,t:0,st:m.arma==='arco'?'torre':'segue'})); }
 function blocker(){ const a=FIELD.mates?FIELD.mates.filter(q=>q.st==='segue'&&(q.m.arma==='scudo'||q.m.arma==='spada')&&Math.abs(q.x-P.x)<260):[]; return a.length?pick(a):null; }
 // scudo e spada prendono i morsi al posto di Astra

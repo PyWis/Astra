@@ -44,7 +44,7 @@ const GATES=[3,11,21,25].map(i=>[CASTLE,VILLAGES[i]]);
 const PLACES=[...VILLAGES,...FORESTS.map(([n,x,y],i)=>({i:28+i,n,x,y,forest:true})),Object.assign(CASTLE,{i:34})], HOME=34;
 const rint=(a,b)=>Math.floor(rnd(a,b+1)), growth=()=>10*rint(REGOLE.infestazione[0]/10,REGOLE.infestazione[1]/10);
 let R=null, mapOpen=false, sel=0;
-function newReign(){ R={on:false,day:0,h:REGOLE.tramonto,look:{...LOOK0},team:[],idN:0,raggi:0,mis:[],coppie:{},luna:-1,poz:[0,0],capi:{},noti:[],trip:null,loc:HOME,mount:null,pick:'cavallo',due:null,inf:Array.from({length:34},growth),gold:REGOLE.tesoroIniziale,v:VILLAGES.map(v=>({reb:v.reb,tax:5,last:null})),log:[],flash:0,done:false}; }
+function newReign(){ R={on:false,day:0,h:REGOLE.tramonto,look:{...LOOK0},team:[],idN:0,raggi:0,mis:[],coppie:{},luna:-1,poz:[0,0],capi:{},deboli:{},collari:{},lune:{},noti:[],trip:null,loc:HOME,mount:null,pick:'cavallo',due:null,inf:Array.from({length:34},growth),gold:REGOLE.tesoroIniziale,v:VILLAGES.map(v=>({reb:v.reb,tax:5,last:null})),log:[],flash:0,done:false}; }
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const dateOf=n=>new Date(Date.UTC(1351,2,13+n));
 const fmtDate=(n,y=true)=>{ const d=dateOf(n); return `${d.getUTCDate()} ${MESI[d.getUTCMonth()]}${y?' '+d.getUTCFullYear():''}`; };
@@ -89,10 +89,10 @@ const nightOver=()=>R.loc===HOME||(!PLACES[R.loc].forest&&leftCount()===0);
 function sleep(){ if(!nightOver()||R.trip) return; closeMap(); newNight(); }
 function collect(){
   const g=today(); if(g>28) return;
-  const V=VILLAGES[g-1], v=R.v[g-1], t=v.tax, no=t>0&&Math.random()<pRefuse(v.reb), was=v.reb; let msg;
-  if(t===0) msg='nessuna imposta, l\'esattore riparte'; else if(no) msg=`rifiuta di pagare ${t} ori`; else { R.gold+=t; msg=`paga ${t} ori`; if(REGOLE.karma[t]){ G.karma+=REGOLE.karma[t]; msg+=`, karma ${signed(REGOLE.karma[t])}`; } }
-  v.reb=clamp(v.reb+REGOLE.ribelli[t],0,100); const dr=v.reb-was; if(dr) msg+=`, ribelli ${signed(dr)}%`; v.last=no?'no':t;
-  R.log.unshift({d:R.day,n:V.n,msg,bad:no}); R.log.length=Math.min(R.log.length,40); R.flash=3.2; R.fv={i:g-1,t:no?'Rifiuta!':t?`+${t} ori`:'0 ori',bad:no};
+  const V=VILLAGES[g-1], v=R.v[g-1], t=v.tax, luna=inLuna(g-1), no=!luna&&t>0&&Math.random()<pRefuse(v.reb), was=v.reb; let msg;
+  if(luna){ R.gold+=REGOLE.viceregno.tributo; msg=`tributo della Luna, ${REGOLE.viceregno.tributo} ori`; } else if(t===0) msg='nessuna imposta, l\'esattore riparte'; else if(no) msg=`rifiuta di pagare ${t} ori`; else { R.gold+=t; msg=`paga ${t} ori`; if(REGOLE.karma[t]){ G.karma+=REGOLE.karma[t]; msg+=`, karma ${signed(REGOLE.karma[t])}`; } }
+  addReb(g-1,REGOLE.ribelli[t]); const dr=v.reb-was; if(dr) msg+=`, ribelli ${signed(dr)}%`; v.last=no?'no':luna?REGOLE.viceregno.tributo:t;
+  R.log.unshift({d:R.day,n:V.n,msg,bad:no}); R.log.length=Math.min(R.log.length,40); R.flash=3.2; R.fv={i:g-1,t:no?'Rifiuta!':luna?`+${REGOLE.viceregno.tributo} ori`:t?`+${t} ori`:'0 ori',bad:no};
   news(`${V.n}: ${msg}`,no); updateHUD(); save(); renderPanel();
 }
 function pay(n){ const k=Math.min(n,R.gold); R.gold-=k; return k; }
@@ -100,16 +100,16 @@ let newsT=null; function news(m,bad){ const n=$('news'); n.textContent=m; n.clas
 function gameOver(){ endReign('morte'); }
 // come finisce il regno: 'morte', 'rivolta' o, dopo 366 giorni, 'anno'. Per ora sono tutti game over
 function endReign(come='anno'){ const dead=come==='morte'; const where=PLACES[R.loc].n; $('year').querySelector('h2').textContent='Game over'; R.done=true; G.dawn=0; $('news').classList.add('hidden'); $('skills').classList.add('hidden'); clearTimeout(newsT); closeMap(); save(); G.mode='end'; const riv=R.v.filter(v=>v.reb>=REGOLE.rischio).length; $('yTxt').textContent=`È il 13 marzo 1352: l'anno promesso al re è finito e il trono non è più di Astra. ${riv?`Nella valle ${riv===1?'un villaggio è':riv+' villaggi sono'} sull'orlo della rivolta.`:'Nessun villaggio è sull\'orlo della rivolta.'}`; if(dead) $('yTxt').textContent=`Astra è morta la notte del ${fmtDate(R.day)}: i mannari si sono presi ${where} e la valle non ha più nessuno che la difenda.`; if(come==='rivolta') $('yTxt').textContent=`La notte del ${fmtDate(R.day)}, ${villaggiPersi()} villaggi in rivolta hanno invaso il castello e portato via Astra. Il trono è di nuovo vuoto.`; $('yG').textContent=R.gold+' ori'; $('yK').textContent=signed(G.karma); $('yR').textContent=avgReb()+'%'; $('choice').classList.add('hidden'); choosing=null; for(const i of ['pots','moonBtn','crewBtn','lookBtn','hud','pauseBtn','mapBtn','help','touch']) $(i).classList.add('hidden'); $('year').classList.remove('hidden'); }
-const avgReb=()=>Math.round(R.v.reduce((a,v)=>a+v.reb,0)/28), forecast=()=>Math.round(R.v.reduce((a,v)=>a+v.tax*(1-pRefuse(v.reb)),0));
+const avgReb=()=>Math.round(R.v.reduce((a,v)=>a+v.reb,0)/28), forecast=()=>Math.round(R.v.reduce((a,v,i)=>a+(inLuna(i)?REGOLE.viceregno.tributo:v.tax*(1-pRefuse(v.reb))),0));
 
 /* ---------- salvataggio nel browser (comodità: il gioco funziona anche senza) ---------- */
 const SAVE='astra1351';
-function save(){ if(!R.on) return; try{ if(R.done) localStorage.removeItem(SAVE); else localStorage.setItem(SAVE,JSON.stringify({ver:1,vita:G.vita,karma:G.karma,scelta:G.scelta,day:R.day,h:R.trip?R.trip.h0:R.h,gold:R.gold,v:R.v,log:R.log,look:R.look,team:R.team,idN:R.idN,raggi:R.raggi,mis:R.mis,coppie:R.coppie,luna:R.luna,poz:R.poz,capi:R.capi,noti:R.noti,loc:R.loc,mount:R.mount,due:R.due,saved:R.saved||[],visti:R.visti||[],inf:R.inf.map((p,i)=>i===R.loc?p+leftPoints():p)})); }catch(_){} }
+function save(){ if(!R.on) return; try{ if(R.done) localStorage.removeItem(SAVE); else localStorage.setItem(SAVE,JSON.stringify({ver:1,vita:G.vita,karma:G.karma,scelta:G.scelta,day:R.day,h:R.trip?R.trip.h0:R.h,gold:R.gold,v:R.v,log:R.log,look:R.look,team:R.team,idN:R.idN,raggi:R.raggi,mis:R.mis,coppie:R.coppie,luna:R.luna,poz:R.poz,capi:R.capi,deboli:R.deboli,collari:R.collari,lune:R.lune,noti:R.noti,loc:R.loc,mount:R.mount,due:R.due,saved:R.saved||[],visti:R.visti||[],inf:R.inf.map((p,i)=>i===R.loc?p+leftPoints():p)})); }catch(_){} }
 function loadSave(){ try{ const s=JSON.parse(localStorage.getItem(SAVE)); return s&&s.ver===1&&s.v.length===28?s:null; }catch(_){ return null; } }
 
 /* ---------- dal trono alla mappa ---------- */
 function beginReign(s){
-  if(s){ start(true); runScene(null); G.free=true; G.king=null; G.crown=null; G.scelta=s.scelta; G.vita=s.vita; G.karma=s.karma; G.broken=s.scelta==='attesa'; R.look={...LOOK0,...s.look}; onThrone(); Object.assign(R,{day:s.day,h:s.h,gold:s.gold,v:s.v,log:s.log,mount:s.mount||null,due:s.due||null,saved:s.saved||[],visti:s.visti||[],team:s.team||[],idN:s.idN||0,raggi:s.raggi||0,mis:s.mis||[],coppie:s.coppie||{},luna:s.luna??-1,poz:s.poz||[0,0],capi:s.capi||{},noti:s.noti||[]}); if(s.inf) R.inf=s.inf; R.loc=s.loc??HOME; }
+  if(s){ start(true); runScene(null); G.free=true; G.king=null; G.crown=null; G.scelta=s.scelta; G.vita=s.vita; G.karma=s.karma; G.broken=s.scelta==='attesa'; R.look={...LOOK0,...s.look}; onThrone(); Object.assign(R,{day:s.day,h:s.h,gold:s.gold,v:s.v,log:s.log,mount:s.mount||null,due:s.due||null,saved:s.saved||[],visti:s.visti||[],team:s.team||[],idN:s.idN||0,raggi:s.raggi||0,mis:s.mis||[],coppie:s.coppie||{},luna:s.luna??-1,poz:s.poz||[0,0],capi:s.capi||{},deboli:s.deboli||{},collari:s.collari||{},lune:s.lune||{},noti:s.noti||[]}); if(s.inf) R.inf=s.inf; R.loc=s.loc??HOME; }
   R.on=true; G.mode='play'; G.free=true; G.eyes=1; G.view={x:THRONE_X,z:1,g:.8}; for(const g of G.guards) g.tgt=KING.stand,g.fear=0;
   $('end').classList.add('hidden'); for(const i of ['hud','pauseBtn']) $(i).classList.remove('hidden'); $('touch').classList.toggle('hidden',!IS_TOUCH); $('help').classList.add('hidden');
   sel=today()<=28?today()-1:0; if(R.loc!==HOME) enterPlace(); seatUI(); updateHUD(); save(); document.activeElement?.blur();

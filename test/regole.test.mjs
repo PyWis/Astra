@@ -21,9 +21,35 @@ test('il giorno 366 è game over',()=>{
 test('i punti mannari di un luogo non cambiano, con e senza capobranco',()=>{
   const g=nuovoGioco(); for(const p of [0,10,990,2990,3000,7770,20000]) for(let i=0;i<20;i++) ok(g(`R.capi={}; inCampo(${i},${p}); leftPoints()`),p);
 });
-test('un solo capobranco per regione, che dopo la sconfitta non torna',()=>{
-  const g=nuovoGioco(), n="FIELD.foes.filter(f=>f.tipo==='capo').length"; ok(g(`inCampo(0,5000); ${n}`),1); ok(g(`inCampo(28,9000); ${n}`),0);
-  g("inCampo(0,5000); freeFoe(FIELD.foes.find(f=>f.tipo==='capo')); save()"); ok(g('loadSave().capi.N'),1); ok(g(`inCampo(1,9000); ${n}`),0); ok(g(`inCampo(9,9000); ${n}`),1);
+const capo="FIELD.foes.find(f=>f.tipo==='capo')", scontro=`inCampo(0,5000); FIELD.beasts=[]; var c=${capo}; c.awake=true; c.x=P.x+300;`;
+const scegli=n=>`FIELD.foes=[c]; c.meta=true; hit(c,1e5); for(let i=0;i<400&&!choosing;i++){ update(1/60); if(talk) nextBubble(); } choosing(${n}); update(1/60);`;
+test('capobranco: vita tripla e morso per 1,5; senza collare normali',()=>{
+  const g=nuovoGioco(); for(let i=0;i<30;i++){ g(scontro); const v=g('c.max'); ok(v>=1500&&v<=3000&&v%3===0,true); } ok(g('morsoDi(c).join()'),'90,270');
+  for(let i=0;i<30;i++){ g(`R.collari={N:1}; ${scontro}`); const v=g('c.max'); ok(v>=500&&v<=1000,true); } ok(g('morsoDi(c).join()'),'60,180');
+});
+test('a metà vita si nasconde, è intoccabile e torna quando resta l\'ultimo',()=>{
+  const g=nuovoGioco(); g(`${scontro} for(const f of FIELD.foes) if(f!==c) f.x=f.home=LOC.w-100; G.vita=1e6; hit(c,c.max*.9)`); ok(g('c.st'),'ritirata'); ok(g('c.hp>c.max/4'),true);
+  g('var h=c.hp; hit(c,500); for(let i=0;i<300;i++) update(1/60)'); ok(g('c.st'),'nascosto'); ok(g('c.hp===h&&c.hide'),true);
+  g('FIELD.foes=[c]; update(1/60)'); ok(g('c.hide'),false); ok(g('Math.abs(c.x-P.x)<500'),true); g('hit(c,10)'); ok(g('c.hp===h-10'),true);
+});
+test('se è già solo a metà vita non si nasconde',()=>{ const g=nuovoGioco(); g(`${scontro} FIELD.foes=[c]; hit(c,Math.ceil(c.max*.6))`); ok(g('!!c.rifugio'),false); });
+test('ucciderlo: 28 giorni senza capobranco e mannari dimezzati solo nella sua regione',()=>{
+  const g=nuovoGioco(); g(scontro+scegli(0)); ok(g('leftCount()'),0); ok(g('R.due'),5000); ok(g('G.karma'),0);
+  g('inCampo(1,9000)'); ok(g(`!!${capo}`),false); ok(g('FIELD.foes.filter(f=>f.l===2).every(f=>f.max<=500&&morsoDi(f).join()==="30,90")'),true); g('inCampo(9,9000)'); ok(g(`!!${capo}&&FIELD.foes[0].str===1`),true);
+  g('R.day=27; inCampo(1,9000)'); ok(g(`!!${capo}`),false); g('R.day=28; inCampo(1,9000)'); ok(g(`!!${capo}&&${capo}.str===1.5&&FIELD.foes[0].str===1`),true);
+});
+test('il collare: karma +1000 una volta sola, poi torna dopo una luna',()=>{
+  const g=nuovoGioco(); g(scontro+scegli(1)); ok(g('G.karma'),1000); g('R.day=27; inCampo(0,5000)'); ok(g(`!!${capo}`),false); g('R.day=28; '+scontro); ok(g('opzioniCapo(c).map(o=>!!o.no).join()'),'false,true,false');
+  g(scegli(1)); ok(g('G.karma'),1000); ok(g('!!choosing'),true);
+});
+test('lo spirito: con la prossima maga il villaggio entra nel regno della Luna',()=>{
+  const g=nuovoGioco(); g('R.v[0].reb=60; '+scontro+scegli(2)); ok(g('G.karma'),-2500); ok(g('inAttesa()'),0); ok(g('inLuna(0)'),false);
+  g('inCampo(1,5000)'); ok(g(`!!${capo}`),true);
+  g(`FIELD.foes=[]; FIELD.party=[]; R.gold=100; R.team=Array.from({length:4},(_,i)=>({id:i,nome:'x'+i,tipo:'maga',stato:'castello',liv:1,raggi:0})); var w=[nameWarrior(newWarrior('woman'))]; runScene(recruit(w)); for(const n of [0,2]){ for(let i=0;i<9&&!choosing;i++) stepScene(1); choosing(n); stepScene(1); }`);
+  ok(g('inLuna(0)'),true); ok(g('R.team.length'),4); ok(g('R.v[0].reb'),0); ok(g('G.karma'),-3000); ok(g('R.gold'),0);
+  g("R.day=19; R.h=20; R.v[0].tax=20; R.inf[0]=50000; addReb(0,50); fearNight(); collect()"); ok(g('dateOf(19).getUTCDate()'),1); ok(g('R.gold'),25); ok(g('R.v[0].reb'),0); ok(g('G.karma'),-3000);
+  g('R.loc=HOME; onThrone(); save(); beginReign(loadSave())'); ok(g('inLuna(0)'),true); assert.match(g('capoDi(0)'),/Viceregina/);
+  g(`R.due=null; inCampo(0,300); FIELD.foes=[]; R.saved=[]; R.due=300; runScene(meeting()); for(let i=0;i<2000&&!choosing;i++){ update(1/60); if(i%40===0) render(i/60); if(talk) nextBubble(); }`); ok(g('!!choosing&&FIELD.party.length===2'),true);
 });
 test('la schivata evita il morso',()=>{
   const g=nuovoGioco(); g("inCampo(0,3000); var f=nemico('',P.x+60); schiva(); bite([50,50],f)"); ok(g('G.vita'),1000); g('P.dash=0; f.bt=0; bite([50,50],f)'); ok(g('G.vita'),950);

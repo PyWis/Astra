@@ -39,14 +39,14 @@ const lastDlg=[-1,-1,-1,-1];
 const newWarrior=k=>({f:k==='woman',o:rint(0,5),h:rint(0,4),c:rint(0,4),s:rint(0,3),p:Math.random()<.4,b:Math.random()});
 function* meeting(){
   const F=FIELD, v=R.v[R.loc], n=PLACES[R.loc].n, i=fascia(v.reb), B=FASCE[i], w=(R.saved||[]).slice(0,5);
-  F.meet=true; for(const b of F.beasts) if(b.k==='man'||b.k==='woman') b.gone=b.gone||.01; NAMES.capo=`${CAPI[R.loc][0]}, capovillaggio`; G.free=false; G.talked=true; keys={}; mouse.down=false; P.inv=99; seatUI(); $('skills').classList.add('hidden');
+  F.meet=true; for(const b of F.beasts) if(b.k==='man'||b.k==='woman') b.gone=b.gone||.01; const luna=inLuna(R.loc)?R.lune[R.loc]:null; NAMES.capo=luna?`${luna.m.nome}, viceregina`:`${CAPI[R.loc][0]}, capovillaggio`; G.free=false; G.talked=true; keys={}; mouse.down=false; P.inv=99; seatUI(); $('skills').classList.add('hidden');
   yield ()=>P.ground;
   const dir=P.x<LOC.w-900?1:-1, x0=P.x+dir*(halfW()+90); P.f=dir; P.vx=0;
   const mk=(kind,q,st)=>({kind,st,x:x0+dir*q*58,tx:P.x+dir*(kind==='capo'?138:205+(q-1)*50),f:-dir,ph:q*1.3,go:true,umore:'',seed:hash(q,R.loc)});
-  F.party=[mk('capo',0,{f:!!CAPI[R.loc][1],c:R.loc}),...w.map((s,q)=>mk('giovane',q+1,s))]; G.view={x:P.x+dir*175,z:1,g:G.cam.g>.75?.8:.7};
+  F.party=[mk('capo',0,{f:!!CAPI[R.loc][1],c:R.loc}),...w.map((s,q)=>mk('giovane',q+1,s))]; if(luna){ Object.assign(F.party[0],{maga:true,st:luna.m}); F.party.push(Object.assign(mk('giovane',w.length+1,luna.g),{lupo:true})); } G.view={x:P.x+dir*175,z:1,g:G.cam.g>.75?.8:.7};
   yield ()=>F.party.every(q=>!q.go);
-  F.party.forEach(q=>q.umore=B.umore); yield wait(.45);
-  let k; do k=rint(0,4); while(k===lastDlg[i]); lastDlg[i]=k; const D=B.capo[k].map(s=>s.replaceAll('{v}',n));
+  F.party.forEach(q=>q.umore=q.maga||q.lupo?'':B.umore); yield wait(.45);
+  let k; do k=rint(0,4); while(k===lastDlg[i]); lastDlg[i]=k; const D=(luna?pick(DIALOGHI_LUNA):B.capo[k]).map(s=>s.replaceAll('{v}',n));
   yield say('capo',D[0]); yield say('capo',D[1]);
   if(w.length){ F.speaker=1+rint(0,w.length-1); const g=F.party[F.speaker]; NAMES.giovane=`${g.st.nome}, ${g.st.f?'guerriera':'guerriero'}`; yield say('giovane',pick(B.giovani).replaceAll('{o}',g.st.f?'a':'o')); }
   yield say('astra',D[2]);
@@ -101,7 +101,7 @@ function paintChief(st,p,staff){
   ctx.fillStyle=S[1]; ctx.beginPath(); ctx.moveTo(-6.4,-2.6); ctx.quadraticCurveTo(-7,-9.4,-.5,-9.4); ctx.quadraticCurveTo(5,-9,5,-3.6); ctx.closePath(); ctx.fill(); ctx.fillStyle='#6d6052'; ctx.beginPath(); ctx.roundRect(-7.2,-4.6,13,2.9,1.4); ctx.fill(); ctx.restore(); arm(A1,false);
 }
 function drawParty(t){ const F=FIELD; if(!F.party) return; const rim=(S,fn)=>rimmed(0,0,74,150,74,12,'rgba(180,215,255,.75)',clamp(DPR*SC*ZMAX,.6,2),()=>{ ctx.scale(S,S); fn(); });
-  for(const q of F.party.slice().reverse()){ if(Math.abs(q.x-G.cam.x)>halfW()+120) continue; ctx.fillStyle='rgba(0,0,0,.42)'; ell(q.x,GY+3,24,5); ctx.save(); ctx.globalAlpha=clamp(1-(q.gone||0),0,1); const n=q.go?Math.floor(((q.ph/TAU)%1)*8):-1, capo=q.kind==='capo'; let u=q.umore; if(u==='odia'&&!capo) u=q.seed>.4?'pugno':'ostile'; const shakeY=q.umore==='odia'?-Math.abs(Math.sin(t*7+q.seed*9))*2.5:0; ctx.translate(q.x,GY+1+shakeY); ctx.scale(q.f,1); const pose=n>=0?walkPose(n/8*TAU):UMORE[u];
+  for(const q of F.party.slice().reverse()){ if(Math.abs(q.x-G.cam.x)>halfW()+120) continue; ctx.fillStyle='rgba(0,0,0,.42)'; ell(q.x,GY+3,24,5); if(q.maga||q.lupo){ const m=q.go?Math.floor(((q.ph/TAU)%1)*8):-1; ctx.save(); ctx.globalAlpha=clamp(1-(q.gone||0),0,1); q.maga?drawMember(comeMaga(q.st),q.x,GY,q.f,m,false):drawLupo(q.st,q.x,q.f,m); ctx.restore(); continue; } ctx.save(); ctx.globalAlpha=clamp(1-(q.gone||0),0,1); const n=q.go?Math.floor(((q.ph/TAU)%1)*8):-1, capo=q.kind==='capo'; let u=q.umore; if(u==='odia'&&!capo) u=q.seed>.4?'pugno':'ostile'; const shakeY=q.umore==='odia'?-Math.abs(Math.sin(t*7+q.seed*9))*2.5:0; ctx.translate(q.x,GY+1+shakeY); ctx.scale(q.f,1); const pose=n>=0?walkPose(n/8*TAU):UMORE[u];
     if(capo) sprite(`capo${n}${u}`,0,0,152,166,76,152,()=>rim(1.7,()=>paintChief(q.st,pose,u!=='ringrazia'))); else sprite(`g${styleKey(q.st)}${n}${u}`,0,0,152,166,76,152,()=>rim(1.72,()=>paintWarrior(q.st,pose))); ctx.restore();
     if(F.names&&!capo){ ctx.textAlign='center'; ctx.font='700 15px "Cormorant Garamond",Georgia,serif'; ctx.lineWidth=3.4; ctx.strokeStyle='rgba(6,8,16,.85)'; const y=GY-138-(F.party.indexOf(q)%2)*18; ctx.strokeText(q.st.nome,q.x,y); ctx.fillStyle='#f3e3b4'; ctx.fillText(q.st.nome,q.x,y); } } }
 const styleKey=w=>`${+w.f}${w.o}${w.h}${w.c}${w.s}${+w.p}${Math.floor(w.b*9)}`;
