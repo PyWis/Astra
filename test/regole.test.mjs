@@ -78,3 +78,8 @@ test('ogni brano ha battute intere e note valide',()=>{
     ok(g(`Musica.componi('${id}').E.every(e=>Number.isFinite(e.t+e.d+e.f+e.g))`),true,id); }
   for(const r of ['N','NE','E','S','SO','O','castello','bosco']) ok(g(`!!BRANI['${r}']`),true);
 });
+test('al colpo mortale Astra beve da sola, prima la pozione e poi l\'elisir, anche con karma sotto −1000',()=>{
+  const g=nuovoGioco(); g("inCampo(0,3000); G.karma=-3000; R.poz=[1,1]; var f=nemico('',P.x+60), colpo=d=>{ P.inv=0; f.bt=0; bite([d,d],f); }; colpo(999)"); ok(g('G.vita+"|"+R.poz'),'1|1,1');
+  g('colpo(50)'); ok(g('G.vita+"|"+R.poz'),'1000|0,1'); ok(g('P.inv>1'),true); ok(g('loadSave().poz.join()'),'0,1');
+  g('colpo(1000)'); ok(g('G.vita+"|"+R.poz'),'2500|0,0'); ok(g('!!P.down'),false); g('colpo(2500)'); ok(g('G.vita'),0); ok(g('P.down'),true); ok(g('G.karma'),-3000);
+});
