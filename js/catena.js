@@ -4,11 +4,11 @@
    0 · dopo due notti una signora dei boschi porta al castello un elisir per Fenrir, che sta male
    1 · con l'anello Astra lo porta a Fenrir, ferito alle braccia da un samurai; arriva Diana e spiega come liberarlo
    2 · una moneta del karma a ognuna delle sei signore, nel suo bosco, in cambio di un anello della catena
-       (R.fenrir.anelli = boschi già fatti); poi tre fabbri li uniscono, come un'opera dell'officina
+       (R.fenrir.anelli = boschi già fatti); poi tre fabbri li uniscono con l'acciaio invisibile, come un'opera dell'officina
    3 · con la catena Astra torna da Fenrir e gli mette la mano in bocca. Karma negativo: game over. Da 0 in su: è libero
    4 · al castello Diana celebra le nozze · 5 · sposati: il regno continua verso la fase 4
    ========================================================= */
-Object.assign(REGOLE,{catena:{notti:2,anelli:6}});
+Object.assign(REGOLE,{catena:{notti:2,anelli:6,acciaio:20}});
 NAMES.fenrir='Fenrir';
 const passoFenrir=()=>missione2()?R.fenrir.passo:-1, anelliCatena=()=>R.fenrir.anelli.length;
 const manca=()=>REGOLE.catena.anelli-anelliCatena(), catenaInLavoro=()=>OP().lavori.find(l=>l.k==='catena');
@@ -20,7 +20,7 @@ function controllaCatena(){
 }
 function statoCatena(){
   const p=passoFenrir(), l=catenaInLavoro(); return p<0?'':p===0?' Fenrir, missione 2: libera il tuo amore dal dominio di Ecate.':p===1?' Fenrir, missione 2: portagli l\'elisir con l\'anello.'
-    :p===2?` Fenrir, missione 2: ${l?`tre fabbri uniscono la catena invisibile, pronta il ${fmtDate(l.fine,false)}.`:manca()?`anelli della catena ${anelliCatena()} su ${REGOLE.catena.anelli}. Porta una moneta del karma alle signore dei boschi segnati.`:'hai tutti gli anelli. In un villaggio liberato, falli unire da tre fabbri.'}`
+    :p===2?` Fenrir, missione 2: ${l?`tre fabbri uniscono la catena invisibile, pronta il ${fmtDate(l.fine,false)}.`:manca()?`anelli della catena ${anelliCatena()} su ${REGOLE.catena.anelli}. Porta una moneta del karma alle signore dei boschi segnati.`:'hai tutti gli anelli. In un villaggio liberato, falli unire da tre fabbri con '+REGOLE.catena.acciaio+' kg di acciaio invisibile.'}`
     :p===3?' Fenrir, missione 2: la catena è pronta. Usa l\'anello e vai a liberarlo.':' Astra e Fenrir sono sposati: la storia continua verso la fase 4.';
 }
 
@@ -37,7 +37,7 @@ function* donoElisir(){
 }
 
 /* ---------- Fenrir in scena ---------- */
-// F = {x, y, f, nome: la posa, posa: quella di adesso, ferito, uomo: dopo le nozze è un guerriero, catena: 'ecate' | 'astra' | null, k: quanto si vede la catena di Astra, cuori}
+// F = {x, y, f, nome: la posa, posa: quella di adesso, ferito, uomo: dopo le nozze con Astra è un guerriero, catena: 'ecate' | 'astra' | null, k: quanto si vede la catena di Astra, cuori}
 const POSE_FENRIR={seduto:POSA_FENRIR,
   china:{lean:.95,hip:-19,neck:1.5,jaw:.06,L:[[1.2,-1.05,.5],[1.5,-.85,.7]],A:[[.1,.15],[.35,.1]]},
   bocca:{lean:.95,hip:-19,neck:1.62,jaw:.85,L:[[1.2,-1.05,.5],[1.5,-.85,.7]],A:[[.1,.15],[.35,.1]]},
@@ -57,7 +57,7 @@ const SF=CS*1.75, puntoFenrir=(F,x,y)=>({x:F.x+F.f*x*SF,y:F.y+y*SF});
 const boccaFenrir=F=>{ const h=ossaFenrir(F.posa).h; return puntoFenrir(F,h.x+10,h.y+4); };
 const fenrirInScena=()=>G.oscuro?.fen||G.sposo, fenrirTesta=()=>{ const F=fenrirInScena(); if(!F) return null; if(F.uomo) return [F.x+F.f*6,F.y-ALTO*74]; const h=ossaFenrir(F.posa).h, q=puntoFenrir(F,h.x+2,h.y-17); return [q.x,q.y]; };
 
-// dalle nozze in poi: un guerriero dai capelli grigio ferro, 1,3 volte Astra e più alto di tutti gli altri
+// dalle nozze con Astra in poi (con Ecate resta lupo): un guerriero dai capelli grigio ferro, 1,3 volte Astra e più alto di tutti gli altri
 const ALTO=CS*1.3, FENRIR_UOMO={f:false,o:1,h:1,c:5,s:0,p:false,b:.5}, POSA_UOMO={lean:.01,hip:-30.7,L:[[-.16,.08],[.2,.12]],A:[[-.1,.3],[.34,.55]]};
 function paintFenrirUomo(catena){
   const p=POSA_UOMO, s=skel(p), at=s.at; blob([at(19,3),at(19,-5),at(6,-8),[-13,-8],[-15,-1],[-4,-2],at(2,-2)],'#5a1f2c'); paintWarrior(FENRIR_UOMO,p);
@@ -139,7 +139,7 @@ function* manoPersa(F){
   yield say('ecate','Sorella. Cercavo giusto una testimone.');
   yield say('ecate','Fenrir, prometti di restare dove ti metto?'); yield say('fenrir','Prometto. Almeno tu non fingi di essere la luce.');
   O.tgt=ASTRA.raise; suono('tuono'); lampo(2700,.7); yield say('ecate','Allora, davanti alla Luna nera, siamo marito e moglie.');
-  diventaUomo(F); festa(2540,['120,255,170','200,120,255','120,255,170']); yield wait(1); O.tgt=ASTRA.guard; yield say('ecate','Non applaudi? Ah, già. La mano.'); yield wait(.6); endReign('fenrir');
+  festa(2540,['120,255,170','200,120,255','120,255,170']); yield wait(1); O.tgt=ASTRA.guard; yield say('ecate','Non applaudi? Ah, già. La mano.'); yield wait(.6); endReign('fenrir');
 }
 function festa(x,colori){ G.flash=.35; G.rings.push({x,y:GY-150,r:14,v:260,t:0,d:.9,flat:1}); for(let i=0;i<90;i++) G.parts.push({x:x+rnd(-130,130),y:GY-90-rnd(0,190),vx:rnd(-30,30),vy:rnd(-50,10),g:30,t:0,d:rnd(1.2,3),r:rnd(3,7),c:pick(colori),a:.9}); }
 

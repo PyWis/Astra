@@ -97,8 +97,8 @@ A mezzanotte l'esattore passa in un villaggio diverso, dal giorno 1 al 28 del me
 Parte dopo il primo matrimonio, quando la prima missione è finita. Accanto al trono appare **Diana**, la madre di Astra: lo stesso volto, i capelli bianchi, una falce di luna sulla fronte e un arco. Le chiede quando si sposerà sua figlia, e Astra risponde che prima deve liberare il suo amore dal dominio della sorella.
 
 1. **L'elisir.** Due notti dopo, una signora dei boschi porta al castello un elisir: Fenrir sta male. Con l'anello Astra glielo porta. Ecate lo fa combattere nei villaggi del mondo, e un samurai lo ha ferito alle braccia.
-2. **La catena invisibile.** Arriva Diana, capisce chi ama sua figlia e spiega come liberarlo. Ogni signora dei boschi, nel suo bosco liberato, dà un anello della catena in cambio di una moneta del karma. I boschi che mancano sono segnati sulla mappa.
-3. **I tre fabbri.** Con i sei anelli, in un villaggio liberato, tre fabbri li uniscono: 30 ori e 3 giorni, senza acciaio.
+2. **La catena invisibile.** Arriva Diana, capisce chi ama sua figlia e spiega come liberarlo. Ogni signora dei boschi, nel suo bosco liberato, dà un anello della catena in cambio di una moneta del karma: l'anello prende il posto del karma. I boschi che mancano sono segnati sulla mappa.
+3. **I tre fabbri.** Con i sei anelli, in un villaggio liberato, tre fabbri li uniscono: 30 ori, 20 kg di acciaio invisibile e 3 giorni.
 4. **La mano.** Astra toglie a Fenrir la catena di Ecate, ma lui non vuole venire. Allora gli mette la mano in bocca: la sua catena è la fiducia. Prima della scelta si può ancora tornare al castello.
 
 | Karma | Che cosa succede |
@@ -106,7 +106,7 @@ Parte dopo il primo matrimonio, quando la prima missione è finita. Accanto al t
 | negativo | Fenrir ringhia. Se Astra insiste, perde la mano, Fenrir sposa Ecate ed è **game over** |
 | da 0 in su | Fenrir è libero. Al castello Diana celebra le nozze e il regno continua verso la fase 4 |
 
-Dalle nozze in poi Fenrir è un guerriero, alto 1,3 volte Astra, e sta accanto al trono.
+Dalle nozze con Astra in poi Fenrir è un guerriero, alto 1,3 volte Astra, e sta accanto al trono. Con Ecate, invece, resta lupo.
 
 ### Karma, ori e ribelli
 

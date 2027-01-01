@@ -27,13 +27,13 @@ function bottoniOpere(libero){
 }
 
 /* ---------- i fabbri: una scelta del reclutamento ---------- */
-// la catena di Fenrir non è un'opera d'acciaio: bastano i sei anelli e i tre fabbri (catena.js)
-const CATENA={n:'Catena invisibile',acciaio:0}, operaDi=k=>k==='catena'?CATENA:REGOLE.opere[k];
-const opereUtili=()=>catenaDaUnire()||R.acciaio.kg>=REGOLE.opere.moneta.acciaio;
+// la catena di Fenrir chiede i sei anelli, oltre all'acciaio (catena.js)
+const CATENA={n:'Catena invisibile',get acciaio(){ return REGOLE.catena.acciaio; }}, operaDi=k=>k==='catena'?CATENA:REGOLE.opere[k];
+const opereUtili=()=>R.acciaio.kg>=REGOLE.opere.moneta.acciaio;
 function opzioneFabbri(n){ const F=REGOLE.officina; return {t:`Offrite lavoro come fabbri: ${F.ori} ori`,fabbri:true,d:`Tre guerrieri lavorano l'acciaio invisibile per ${F.giorni} giorni.${lunaFissa(R.loc)?'':` Ribelli −${-F.ribelli}% qui`}`,no:n<F.fabbri?`Servono almeno ${F.fabbri} guerrieri liberati.`:R.gold<F.ori?`Servono ${F.ori} ori: ne hai ${R.gold}.`:!opereUtili()?`Servono almeno ${REGOLE.opere.moneta.acciaio} kg di acciaio invisibile: ne hai ${R.acciaio.kg}.`:''}; }
 const CHE_FA={catena:'I fabbri uniscono i sei anelli delle signore dei boschi. Serve a liberare Fenrir.',moneta:'Una signora dei boschi la cambia con karma +1000.',obelisco:'In un villaggio, per 7 giorni: fino a 5000 punti mannari in meno al giorno.',armatura:'Astra è invulnerabile per una notte.',zodiaco:'Cambia il segno di una maga.'};
 function* scegliOpera(){
-  const L=[...(catenaDaUnire()?[['catena',CATENA]]:[]),...Object.entries(REGOLE.opere)], q=askOpts(`Che cosa devono costruire? Acciaio invisibile: ${R.acciaio.kg} kg`,[...L.map(([k,X])=>({t:X.acciaio?`${X.n}: ${X.acciaio} kg`:X.n,d:CHE_FA[k],no:R.acciaio.kg<X.acciaio})),{t:'Indietro',d:'Scegli qualcos\'altro.'}]); yield q.done; const k=L[q.get()]?.[0]; return k?avviaLavoro(k):false;
+  const L=[...(catenaDaUnire()?[['catena',CATENA]]:[]),...Object.entries(REGOLE.opere)], q=askOpts(`Che cosa devono costruire? Acciaio invisibile: ${R.acciaio.kg} kg`,[...L.map(([k,X])=>({t:`${X.n}: ${X.acciaio} kg`,d:CHE_FA[k],no:R.acciaio.kg<X.acciaio})),{t:'Indietro',d:'Scegli qualcos\'altro.'}]); yield q.done; const k=L[q.get()]?.[0]; return k?avviaLavoro(k):false;
 }
 function avviaLavoro(k){
   const F=REGOLE.officina, X=operaDi(k), n=PLACES[R.loc].n, fine=R.day+F.giorni; if(R.gold<F.ori||R.acciaio.kg<X.acciaio) return false;

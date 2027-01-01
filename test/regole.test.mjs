@@ -401,8 +401,8 @@ test('due notti dopo Diana una fata porta l\'elisir; Fenrir racconta del samurai
 test('catena: una moneta a ogni signora, una volta sola, poi tre fabbri e tre giorni',()=>{
   const g=conCatena(2); g("var bosco=(i,m)=>{ OP().carico.moneta=m; R.loc=28+i; R.inf[28+i]=300; enterPlace(); libera(); runScene(anelloDellaSignora(i,SIGNORE[i])); fino(()=>choosing||!scene); if(choosing){ choosing(0); fino(()=>!scene); } }");
   g('bosco(0,0)'); ok(g('R.fenrir.anelli.length'),0); g('bosco(0,2)'); ok(g('R.fenrir.anelli.length+"|"+OP().carico.moneta+"|"+G.karma'),'1|1|100'); g('bosco(0,1)'); ok(g('R.fenrir.anelli.length+"|"+OP().carico.moneta'),'1|1'); g('R.acciaio.kg=0'); ok(g('catenaDaUnire()||opereUtili()'),false);
-  g('for(let i=1;i<6;i++) bosco(i,1)'); ok(g('R.fenrir.anelli.length+"|"+catenaDaUnire()'),'6|true'); g('R.gold=100; R.acciaio.kg=0'); ok(g("opzioneFabbri(3).no+'|'+/Servono almeno 3/.test(opzioneFabbri(2).no)"),'|true');
-  g("R.loc=2; runScene((function*(){ var fatto=yield* scegliOpera(); })()); fino(()=>choosing); scegli(/Catena/); fino(()=>!scene)"); ok(g("catenaInLavoro().fine-R.day+'|'+R.gold+'|'+catenaDaUnire()"),'3|70|false'); g('save(); beginReign(loadSave())'); ok(g('R.fenrir.anelli.length+"|"+!!catenaInLavoro()'),'6|true');
+  g('for(let i=1;i<6;i++) bosco(i,1)'); ok(g('R.fenrir.anelli.length+"|"+catenaDaUnire()'),'6|true'); g('R.gold=100; R.acciaio.kg=19'); assert.match(g('opzioneFabbri(3).no'),/20 kg di acciaio/); g('R.acciaio.kg=25'); ok(g("opzioneFabbri(3).no+'|'+/Servono almeno 3/.test(opzioneFabbri(2).no)"),'|true');
+  g("R.loc=2; runScene((function*(){ var fatto=yield* scegliOpera(); })()); fino(()=>choosing); scegli(/Catena/); fino(()=>!scene)"); ok(g("catenaInLavoro().fine-R.day+'|'+R.gold+'|'+R.acciaio.kg+'|'+catenaDaUnire()"),'3|70|5|false'); g('save(); beginReign(loadSave())'); ok(g('R.fenrir.anelli.length+"|"+!!catenaInLavoro()'),'6|true');
   g('R.loc=HOME; onThrone(); R.inf.fill(100); R.v.forEach(v=>v.reb=10); newNight(); newNight()'); ok(g('R.fenrir.passo'),2); g('newNight()'); ok(g("R.fenrir.passo+'|'+OP().lavori.length+'|'+OP().opere.catena"),'3|0|undefined');
 });
 test('la mano con il karma da 0 in su: Fenrir è libero, Diana celebra le nozze e il regno continua',()=>{
@@ -411,7 +411,7 @@ test('la mano con il karma da 0 in su: Fenrir è libero, Diana celebra le nozze 
 });
 test('la mano con il karma negativo: Fenrir ringhia, si può rinunciare; altrimenti è game over, e l\'accesso dev riparte dal trono',()=>{
   const g=conCatena(3); g('DEV=true; G.karma=-1; usaAnello(); cammina(); fino(()=>choosing)'); assert.match(g("$('choice').firstElementChild.textContent"),/ringhia/); g('choosing(1); fino(()=>!scene&&!G.oscuro)'); ok(g("R.fenrir.passo+'|'+G.mode+'|'+G.seated"),'3|play|true');
-  g("usaAnello(); cammina(); fino(()=>choosing); choosing(0); fino(()=>G.mode==='end')"); ok(g("R.done+'|'+$('devCont').classList.contains('hidden')+'|'+detti.some(d=>/ecate: .*marito e moglie/.test(d))"),'true|false|true'); assert.match(g("$('yTxt').textContent"),/ha sposato Ecate/); ok(g('loadSave()'),null);
+  g("usaAnello(); cammina(); fino(()=>choosing); choosing(0); fino(()=>G.mode==='end')"); ok(g('!!G.oscuro.fen.uomo'),false); ok(g("R.done+'|'+$('devCont').classList.contains('hidden')+'|'+detti.some(d=>/ecate: .*marito e moglie/.test(d))"),'true|false|true'); assert.match(g("$('yTxt').textContent"),/ha sposato Ecate/); ok(g('loadSave()'),null);
   g('devContinua(); passi(1)'); ok(g("[G.mode,R.done,G.seated,G.free,!!G.oscuro,R.fenrir.passo,G.karma,R.day].join('|')"),'play|false|true|true|false|3|-1|30'); g('G.karma=5; usaAnello(); cammina(); fino(()=>choosing)'); ok(g('!!choosing'),true);
   const h=conCatena(3); h("G.karma=-1; usaAnello(); cammina(); fino(()=>choosing); choosing(0); fino(()=>G.mode==='end'); devContinua()"); ok(h("G.mode+'|'+$('devCont').classList.contains('hidden')"),'end|true');
 });
