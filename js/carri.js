@@ -20,10 +20,10 @@ const MISSIONI_SPECIALI=4;
 const nuoviCarri=()=>({avuti:[],attiva:null,attende:false,chiedi:true,luna:-99,cocchiera:null,galoppo:-1});
 const portaKg=k=>REGOLE.cavalcature[k]?.kg||0, haCavalcatura=k=>k==='guerra'?!R.carri.avuti.includes('babieca'):!REGOLE.cavalcature[k].speciale||R.carri.avuti.includes(k);
 // il carro di Freya è più lento se porta qualcuno
-const carico=()=>R.loc===HOME?R.team.some(m=>m.prep&&ready(m)):aboard().length>0;
+const carico=()=>R.loc===HOME?R.team.some(m=>m.prep&&ready(m))||materiale(R.pick)>0:aboard().length>0||materiale(R.mount)>0;
 const velocita=k=>{ const m=REGOLE.cavalcature[k]; return m.vCarico&&carico()?m.vCarico:m.vPoi&&R.carri.galoppo===R.day?m.vPoi:m.v; };
 // chi non ci sta più, cambiando cavalcatura, resta al castello
-function alleggerisci(){ const L=R.team.filter(m=>m.prep&&ready(m)); while(L.length&&L.reduce((s,m)=>s+kgPair(m),0)>portaKg(R.pick)) L.pop().prep=false; }
+function alleggerisci(){ const L=R.team.filter(m=>m.prep&&ready(m)); while(L.length&&L.reduce((s,m)=>s+kgPair(m),0)>stiva(R.pick)) L.pop().prep=false; }
 
 /* ---------- quando si propone, quando è compiuta ---------- */
 const missioneDi=k=>R.carri.attiva?.k===k?R.carri.attiva:null, lunaPiena=()=>moonName()==='luna piena';
@@ -35,7 +35,7 @@ function controllaCarri(){
   if(LOC!==HALL){ const F=FIELD; if(!compiuta()||!F||R.trip||scene||talk||choosing||mapOpen||F.meet||F.after>0||R.due||P.down||leftCount()||G.mode!=='play'||(C.attiva.k==='freya'&&!PLACES[R.loc].forest)) return false; }
   else if(!sulTrono()||G.dawn>0) return false;
   if(compiuta()){ runScene(C.attiva.k==='freya'?donoDelleSignore():nuovaCocchiera()); return true; }
-  if(LOC!==HALL||C.attiva||C.avuti.length>=MISSIONI_SPECIALI||!C.chiedi||(C.avuti.length&&!C.attende)||collariMancanti().length) return false;
+  if(LOC!==HALL||C.attiva||inMissioneFenrir()||C.avuti.length>=MISSIONI_SPECIALI||!C.chiedi||(C.avuti.length&&!C.attende)||collariMancanti().length) return false;
   const m=proponente(); if(!m) return false; runScene(proposta(m)); return true;
 }
 // il villaggio con meno ribelli; il regno della Luna non conta, perché lì sono sempre a zero
@@ -146,7 +146,7 @@ function* scambio(){ // dentro l'incontro con il capovillaggio, prima del compen
 }
 
 function statoCarri(){
-  const C=R.carri, a=C.attiva; if(!a) return C.attende&&C.proposto?' Una maga aspetta al castello una risposta.':'';
+  const C=R.carri, a=C.attiva; if(inMissioneFenrir()) return statoFenrir(); if(!a) return C.attende&&C.proposto?' Una maga aspetta al castello una risposta.':'';
   return a.k==='freya'?` Carro di Freya: boschi liberati ${a.boschi.length} su ${REGOLE.carri.freya.boschi}.`:a.k==='dagda'?` Carro del Dagda: mannari in catene ${a.presi} su ${REGOLE.carri.dagda.lupi}.`:a.k==='babieca'?` Babieca: libera ${PLACES[a.loc].n} da sola, sul cavallo da guerra, con almeno ${REGOLE.carri.babieca.punti.toLocaleString('it-IT')} punti mannari.`:` Carro di Apollo: libera ${PLACES[a.loc].n}.`;
 }
 

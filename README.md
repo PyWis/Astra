@@ -19,6 +19,7 @@ Scarica il progetto e apri `index.html` con un doppio clic. Non c'è nulla da in
 | Parare | S o ↓ |
 | Azione del luogo (mappa, locanda) | M, E o X |
 | Compagnia, Aspetto (al castello) | G, C |
+| Usare l'anello (dal trono, dopo la missione di Fenrir) | F |
 | Musica, Suoni, Pausa | N, B, P o Esc |
 
 Il Tiro parte dritto dalla parte in cui guarda Astra; la posizione del mouse non conta.
@@ -60,6 +61,23 @@ Con i sei collari, l'ultima maga di livello 1 arrivata al castello propone un ca
 Con Freya e Apollo la maga passa subito al livello 2. Con il Dagda diventa la cocchiera e libera un posto fra le quattro maghe. I carri non costano nulla al giorno.
 
 Dopo almeno un carro, la maga può proporre anche **Babieca**, che prende il posto del cavallo da guerra ed è gratuita: 45 km/h al primo viaggio di ogni notte, 15 km/h ai successivi. La maga sceglie un villaggio con almeno 5000 punti mannari; Astra lo libera da sola, arrivandoci con il cavallo da guerra, e il capovillaggio scambia i due cavalli.
+
+### La prima missione di Fenrir (fase 3)
+
+Con almeno un carro speciale (Babieca non basta) e nessun'altra missione speciale in corso:
+
+1. **L'ordine.** La signora del bosco con più punti mannari appare al castello e ordina ad Astra di liberarlo, arrivando con un carro speciale senza nessuno a bordo.
+2. **Il carico.** Nel bosco libero, fra lampi e tuoni, Astra riceve 500 kg di respiro di pesce e rumore di zampe di gatto. Li porta, con un carro speciale, nel villaggio segnato sulla mappa: lontano e con pochi ribelli.
+3. **L'anello.** Liberato il villaggio, il capovillaggio consegna un anello magico con il volto di un lupo.
+4. **Il castello oscuro.** Al ritorno Astra trova Fenrir al guinzaglio e, sul trono, sua sorella Ecate, che le offre del vino. Con il karma negativo perde 1000 punti karma e torna a casa con l'anello. Altrimenti Ecate la caccia.
+
+Da quel momento, dal trono, il pulsante «Usa l'anello» (tasto F) riporta nel castello oscuro:
+
+| Ecate ha già cacciato Astra? | Karma | Che cosa succede |
+|---|---|---|
+| sì | qualsiasi | la ricaccia: un giorno perso e karma +500 |
+| no | negativo | altro vino: karma −1000 |
+| no | da 0 in su | la caccia |
 
 A mezzanotte l'esattore passa in un villaggio diverso, dal giorno 1 al 28 del mese.
 
@@ -142,6 +160,7 @@ I file in `js/` sono script normali che condividono le stesse variabili: l'ordin
 | `alba.js` | battaglia sospesa all'alba, ospitalità, rifugio dai boschi |
 | `bacheca.js` | bacheca dei sei collari nella sala del trono |
 | `carri.js` | fase 3: i carri di Freya, di Apollo e del Dagda, e Babieca |
+| `fenrir.js` | fase 3: la prima missione di Fenrir, il castello oscuro ed Ecate |
 | `luna.js`, `rivolta.js`, `finale.js` | destino dei capibranco, regno della Luna, invasione, finale dei collari |
 | `figure.js` | disegno dei personaggi |
 | `musica.js`, `suoni.js` | musica ed effetti sonori generati dal codice |

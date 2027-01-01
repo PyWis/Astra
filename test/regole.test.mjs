@@ -223,7 +223,7 @@ test('Dagda: la maga incatena sei mannari di livello 2, che non tornano umani, e
   ok(g('R.carri.avuti.join()+"|"+R.team.length+"|"+R.carri.cocchiera.nome+"|"+R.mount+"|"+(G.karma<=-5000)'),'dagda|0|M1|dagda|true'); ok(g('velocita("dagda")+"|"+portaKg("dagda")'),'25|500');
 });
 test('dopo il primo carro, gli altri due e Babieca arrivano solo con la luna piena',()=>{
-  const g=conSquadra(); g("membro(1,'maga'); R.carri.avuti=['freya']; R.carri.chiedi=false; fino(()=>scene,2)"); ok(g('!!scene'),false); g('while(!lunaPiena()) newNight(); fino(()=>choosing)'); ok(g("[...$('choice').lastElementChild.children].map(b=>b.children[0].textContent.replace(/^.*· /,'')).join()"),'Il carro di Apollo,Il carro del Dagda,Babieca,Aspetta, non ora'); g('scegli(/non ora/); fino(()=>!scene); newNight(); fino(()=>scene,2)'); ok(g('!!scene'),false);
+  const g=conSquadra(); g("membro(1,'maga'); R.carri.avuti=['freya']; R.fenrir.fase=5; R.carri.chiedi=false; fino(()=>scene,2)"); ok(g('!!scene'),false); g('while(!lunaPiena()) newNight(); fino(()=>choosing)'); ok(g("[...$('choice').lastElementChild.children].map(b=>b.children[0].textContent.replace(/^.*· /,'')).join()"),'Il carro di Apollo,Il carro del Dagda,Babieca,Aspetta, non ora'); g('scegli(/non ora/); fino(()=>!scene); newNight(); fino(()=>scene,2)'); ok(g('!!scene'),false);
 });
 test('Babieca: dopo un carro, da sola sul cavallo da guerra in un villaggio da 5000 punti; 45 km/h e poi 15',()=>{
   const g=conSquadra(); g("var m=membro(1,'maga'); R.inf.fill(100)"); ok(g("opzioniCarri().some(o=>o.k==='babieca')"),false); g("R.carri.avuti=['freya']; R.carri.attende=true"); ok(g("!!opzioniCarri().find(o=>o.k==='babieca').no"),true); g('R.inf[4]=9000; R.inf[6]=5200; scegli(/Babieca/); fino(()=>!scene)'); ok(g('R.carri.attiva.k+R.carri.attiva.loc'),'babieca6');
@@ -236,4 +236,27 @@ test('il Tiro va dove guarda Astra, anche con il mouse dalla parte opposta',()=>
     const g=nuovoGioco(); g(`inCampo(0,3000); P.inv=99; P.x=1500; P.y=GY; P.f=${f}; var davanti=nemico('',1500+${f}*300), dietro={...davanti,x:1500-(${f})*300}; if('${tipo}'){ davanti.k=dietro.k=true; } FIELD.foes=[davanti,dietro]; var v0=davanti.hp, d0=dietro.hp; mouse.seen=true; mouse.x=${f>0?0:9999}; mouse.y=0; FIELD.cd&&FIELD.cd.fill?.(0); cast(2)`);
     ok(g('P.f+"|"+FIELD.ray.dx+"|"+FIELD.ray.dy'),`${f}|${f}|0`); ok(g('dietro.hp===d0&&(davanti.hp<v0||!FIELD.foes.includes(davanti))'),true);
   }
+});
+/* ---------- fase 3: Fenrir ---------- */
+const conFenrir=(carro='apollo')=>{ const g=conSquadra(); g(`R.carri.avuti=['${carro}']; R.carri.chiedi=false; var detti=[]; { const s0=say; say=(w,t)=>{ detti.push(w+': '+t); return s0(w,t); }; }
+  var cammina=()=>{ fino(()=>G.oscuro&&G.free); for(let i=0;i<3600&&G.oscuro&&G.free;i++){ keys.R=true; cuori=Math.max(cuori,G.oscuro.cuori.length); updateReign(1/60); update(1/60); updateCam(1/60); } keys={}; fino(()=>!scene&&!G.oscuro); }, cuori=0;`); return g; };
+test('Fenrir: dopo il primo carro la signora del bosco più invaso ordina di liberarlo; vale solo un carro speciale vuoto',()=>{
+  const g=conFenrir(); g('R.carri.avuti=["babieca"]; fino(()=>scene,2)'); ok(g('!!scene'),false); g('R.carri.avuti=["apollo"]; for(let i=28;i<34;i++) R.inf[i]=300; R.inf[31]=900; fino(()=>scene,2); fino(()=>!scene)'); ok(g('R.fenrir.fase+"|"+R.fenrir.bosco'),'1|31');
+  g("R.mount='cavallo'; R.loc=31; enterPlace(); libera(); fino(()=>choosing); choosing(nChoice-1); fino(()=>!scene)"); ok(g('R.fenrir.fase'),1);
+  g("var w=membro(5,'guerriero','spada'); w.stato='carrozza'; R.mount='apollo'; R.inf[31]=300; enterPlace(); libera(); fino(()=>choosing); choosing(nChoice-1); fino(()=>!scene)"); ok(g('R.fenrir.fase'),1);
+  g("w.stato='castello'; R.v.forEach(v=>v.reb=40); R.v[2].reb=20; R.v[18].reb=10; R.v[9].reb=25; R.inf[31]=300; enterPlace(); libera(); fino(()=>R.fenrir.fase===2)"); g('fino(()=>!scene)'); const lontano=g('[2,18,9].sort((a,b)=>dKm(PLACES[b],PLACES[31])-dKm(PLACES[a],PLACES[31]))[0]'); ok(g('R.fenrir.villaggio'),lontano); ok(g(`detti.some(d=>d.includes('Porta tutto a '+PLACES[${lontano}].n))`),true);
+  ok(g('stiva("apollo")+"|"+stiva("carrozza")'),'500|500'); g('save(); beginReign(loadSave())'); ok(g('R.fenrir.fase+"|"+R.fenrir.villaggio'),`2|${lontano}`);
+});
+test('Fenrir: il carico pesa 500 kg e nel villaggio, liberato con il carro, diventa un anello',()=>{
+  const g=conFenrir('freya'); g("R.fenrir={fase:2,bosco:28,villaggio:5,cacciata:false}; R.pick='freya'"); ok(g('velocita("freya")'),10); g("R.mount='cavallo'; R.loc=5; R.inf[5]=500; enterPlace(); libera(); R.due=null; fino(()=>scene,4)"); ok(g('R.fenrir.fase+"|"+!!scene'),'2|false');
+  g("R.mount='freya'; R.inf[5]=500; enterPlace(); libera(); fino(()=>choosing); choosing(0); R.saved=[]; fino(()=>R.fenrir.fase===3)"); ok(g('R.fenrir.fase'),3); ok(g("detti.at(-1)"),'capo: È il momento di andare.'); g('fino(()=>!scene)'); ok(g('!FIELD.meet&&G.free&&!FIELD.anello'),true);
+});
+const daEcate=(karma,f)=>{ const g=conFenrir(); g(`R.fenrir={fase:3,bosco:30,villaggio:5,cacciata:false,...${JSON.stringify(f||{})}}; G.karma=${karma}; R.day=30`); return g; };
+test('castello oscuro: con il karma negativo il vino costa 1000 punti, poi Astra torna con l\'anello; Fenrir fa un cuoricino',()=>{
+  const g=daEcate(-200); const h=g('R.h'); g('cammina()'); ok(g('G.karma+"|"+R.fenrir.cacciata+"|"+cuori'),'-1200|false|1'); g('fino(()=>R.fenrir.fase===5&&!scene)'); ok(g('R.fenrir.fase+"|"+R.day+"|"+G.seated+"|"+G.free+"|"+LOC.tables.length'),'5|30|true|true|2'); ok(g("detti.some(d=>/spirito: .*lato luminoso/.test(d))"),true); ok(g('R.h')-h<.1,true);
+  g('usaAnello(); cammina()'); ok(g('G.karma+"|"+R.day'),'-2200|30'); g('G.karma=50; usaAnello(); cammina()'); ok(g('R.fenrir.cacciata+"|"+G.karma+"|"+R.day'),'true|50|30');
+  g('G.karma=-3000; usaAnello(); cammina()'); ok(g('G.karma+"|"+R.day+"|"+R.loc'),'-2500|31|34'); g('save(); beginReign(loadSave())'); ok(g('R.fenrir.fase+"|"+R.fenrir.cacciata'),'5|true');
+});
+test('castello oscuro: con il karma positivo Ecate caccia Astra, senza altri prezzi; da caricamento si ricomincia dalla porta',()=>{
+  const g=daEcate(300); g('fino(()=>G.oscuro); save(); beginReign(loadSave())'); ok(g('!G.oscuro&&!G.fata'),true); g('cammina()'); ok(g('G.karma+"|"+R.fenrir.cacciata+"|"+R.day+"|"+R.fenrir.fase'),'300|true|30|4'); g('fino(()=>R.fenrir.fase===5&&!scene); usaAnello(); cammina()'); ok(g('G.karma+"|"+R.day'),'800|31');
 });
