@@ -169,3 +169,12 @@ test('da un bosco, se è troppo tardi per ogni villaggio, si va sempre a dormire
   const g=nuovoGioco(); for(let b=28;b<34;b++){ g(`R.due=null; inCampo(${b},3000); R.gold=20; R.h=20`); ok(g('rifugio()'),-1); g('R.h=29.8; var v=rifugio(), d0=R.day'); ok(g('v>=0&&v<28'),true); ok(g('tripInfo(v).no'),''); ok(g('!!tripInfo((v+9)%28).no'),true);
     g('sleep(); for(let i=0;i<600&&R.trip;i++) updateReign(1/30)'); ok(g('R.loc===v&&R.day===d0+1&&R.h===18&&!R.trip'),true); }
 });
+test('il guerriero senza più vita si ritira nella carrozza e combatte di nuovo solo in un altro luogo',()=>{
+  for(const arma of ['spada','scudo']){
+    const g=nuovoGioco(); g(`R.day=3; R.gold=50; R.team=[{id:1,nome:'Ivar',tipo:'guerriero',stato:'carrozza',liv:1,miss:{scudo:0,spada:0,arco:0},uccisi:0,raggi:0,segno:0}]; var m=R.team[0]; equip(m,'${arma}'); var arrivo=i=>{ R.loc=i; R.mount='carrozza'; R.inf[i]=3000; enterPlace(); return FIELD.mates.length; }; arrivo(0)`); ok(g('m.ric'),4);
+    g("var q=FIELD.mates[0]; takeBite(q,5000,{x:0})"); ok(g('m.hp+"|"+m.ric+"|"+q.st'),'0|4|fugge'); g('G.vita=1e6; for(let i=0;i<300;i++) update(1/60)'); ok(g('m.hp+"|"+blocker()'),'0|null');
+    g('newNight()'); ok(g('R.loc+"|"+FIELD.mates.length+"|"+m.hp'),'0|0|0'); g('save(); beginReign(loadSave()); m=R.team[0]'); ok(g('FIELD.mates.length'),0);
+    for(let k=3;k>=0;k--){ ok(g(`arrivo(${4-k})`),1); ok(g('m.hp===m.max&&m.ric'),k); g('takeBite(FIELD.mates[0],5000,{x:0})'); }
+    ok(g('arrivo(6)'),0); g('teamHome()'); ok(g('m.stato'),'riposo'); g('R.day+=3; teamNight()'); ok(g('m.stato+"|"+(m.hp===m.max)+"|"+m.ric'),'castello|true|4');
+  }
+});
