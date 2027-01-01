@@ -92,6 +92,8 @@ A mezzanotte l'esattore passa in un villaggio diverso, dal giorno 1 al 28 del me
 | Imposta a 0 | −10% quando passa l'esattore | nessuna entrata |
 | Nessun compenso dopo la liberazione | −5% | gli ori del compenso (il karma sale) |
 | Ascoltare i ribelli (missione delle maghe) | −5% | 2 ori per la missione |
+| Offrire lavoro a tre fabbri | −10% | 30 ori e l'acciaio invisibile dell'opera |
+| Obelisco della luna | −1% o −2% al giorno, per 7 giorni | un obelisco |
 | Cura gratuita delle maghe | −10% | 5 ori per la missione (karma +50) |
 | **Raccontare la storia di Astra** | per ogni guerriero: −10% nel villaggio appena liberato e −50% in un villaggio oltre il 70% | 50 ori in tutto |
 | Schiacciare i ribelli | −75% | 5 ori e karma −500 |
@@ -102,6 +104,19 @@ A mezzanotte l'esattore passa in un villaggio diverso, dal giorno 1 al 28 del me
 ### Gira per i boschi
 
 È una missione delle maghe che si sceglie selezionando un bosco. La maga trova da 2 a 10 kg di acciaio invisibile e li lascia lì; costa 5 ori, come le altre missioni. Astra deve andare nel bosco a prenderlo: ogni recupero vale karma +10. L'acciaio aspetta, e più missioni nello stesso bosco si sommano.
+
+### L'officina
+
+Con l'acciaio invisibile si costruiscono quattro opere. Dopo la liberazione di un villaggio, se ci sono almeno 3 guerrieri liberati, Astra può offrire loro lavoro come fabbri invece di reclutarne uno: costa 30 ori e lì i ribelli scendono del 10%. L'acciaio si consuma subito e dopo 3 giorni l'opera è pronta al castello.
+
+| Opera | Acciaio | Peso | Che cosa fa |
+|---|---|---|---|
+| Moneta del karma | 20 kg | 100 kg | una signora dei boschi la cambia con karma +1000: una moneta ogni 2000 punti mannari abbattuti in quel bosco |
+| Obelisco della luna | 50 kg | 500 kg | si installa in un villaggio e dura 7 giorni: ogni alba toglie fino a 5000 punti mannari e ne restituisce l'1% in karma. Ribelli −1%, o −2% se restano meno di 1000 punti |
+| Armatura invisibile | 100 kg | – | Astra la indossa al castello ed è invulnerabile per tutta la notte successiva |
+| Legge dello zodiaco | 100 kg | – | cambia il segno di una maga di livello 2 |
+
+Monete e obelischi si caricano dal pannello della mappa, sulla carrozza o su un carro. L'armatura e la legge si usano dal trono, con il pulsante «Officina».
 
 ### Luce e ombra
 
@@ -170,6 +185,7 @@ I file in `js/` sono script normali che condividono le stesse variabili: l'ordin
 | `carri.js` | fase 3: i carri di Freya, di Apollo e del Dagda, e Babieca |
 | `fenrir.js` | fase 3: la prima missione di Fenrir, il castello oscuro ed Ecate |
 | `acciaio.js` | acciaio invisibile dei boschi |
+| `officina.js` | fabbri, monete del karma, obelischi, armatura, legge dello zodiaco |
 | `luna.js`, `rivolta.js`, `finale.js` | destino dei capibranco, regno della Luna, invasione, finale dei collari |
 | `figure.js` | disegno dei personaggi |
 | `musica.js`, `suoni.js` | musica ed effetti sonori generati dal codice |

@@ -3,7 +3,7 @@
    Con tutti e sei i collari, appena Astra è sul trono, parte la scena: una volta sola per regno.
    Dopo si può continuare a regnare. R.finale = già visto
    ========================================================= */
-const DIETRO=['news','mapBtn','moonBtn','fataBtn','ringBtn','crewBtn','lookBtn','pauseBtn','touch'];
+const DIETRO=['news','mapBtn','moonBtn','fataBtn','ringBtn','opereBtn','crewBtn','lookBtn','pauseBtn','touch'];
 function controllaFinale(){ if(!sulTrono()||G.dawn>0||R.finale||collariMancanti().length) return false; runScene(finaleCollari()); return true; }
 function* finaleCollari(){
   yield* fataAlCastello(rint(0,5),function*(){

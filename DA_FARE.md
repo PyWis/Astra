@@ -10,9 +10,14 @@ Modifiche decise e rimandate. Quando una è pronta, si toglie da qui.
 - La fase 3 conterrà anche gli **eventi narrativi**: il ritorno del re, i processi, la peste, i tradimenti, le richieste dei villaggi, e più peso alla scelta iniziale nella sala del trono.
 - Nel codice la fine del regno passa tutta da `endReign('anno' | 'morte' | 'rivolta')`, in `js/regno.js`.
 
-### Da decidere: l'acciaio invisibile
+### Già nel gioco: l'officina (`js/officina.js`)
 
-Le maghe lo trovano nei boschi e Astra lo recupera (`js/acciaio.js`). Il gioco ne conta i chili in `R.acciaio.kg`, ma per ora non serve a nulla: manca che cosa farne.
+Le regole sono nel README. Scelte fatte durante lo sviluppo, da cambiare se non convincono:
+
+- Ogni gruppo di tre fabbri costruisce una sola opera. Più gruppi possono lavorare insieme. I fabbri non entrano nella compagnia e non occupano posti.
+- Le monete si cambiano in rapporto ai punti abbattuti in quella visita: una ogni 2000. Lo scambio avviene quando appare la signora del bosco.
+- L'obelisco si installa anche con i mannari in giro, uno per villaggio. Comincia dall'alba successiva e dopo 7 albe si spegne.
+- L'armatura vale dalla notte dopo quella in cui Astra la indossa. I guerrieri della compagnia si feriscono lo stesso.
 
 ### Già nel gioco: i tre carri (`js/carri.js`)
 

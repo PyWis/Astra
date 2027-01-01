@@ -73,7 +73,7 @@ function freeFoe(f,destino){
   if(!leftCount()&&!F.done){ F.done=true; F.after=1.6; R.due=PLACES[R.loc].forest?null:F.start; G.flash=.5; shake(8); G.rings.push({x:P.x,y:GY-20,r:40,v:1100,t:0,d:.9,flat:.4}); missionDone(); suono('vittoria'); news(`${PLACES[R.loc].n} è liber${PLACES[R.loc].forest&&/^Bosco/.test(PLACES[R.loc].n)?'o':PLACES[R.loc].forest?'a':'o'} dai mannari${boscoLiberato()}`); save(); }
 }
 function bite(range,by,scale=0){ // ogni mannaro ha il suo conto: un morso al secondo ciascuno
-  if(P.inv>0||by.bt>0||P.down||G.mode!=='play'||evitato(by)) return; by.bt=REGOLE.morsoOgni-.02; const d=rint(...range), shieldman=blocker(); if(shieldman){ takeBite(shieldman,d,by); return; } P.hitT=.35; suono('ferita'); G.vita=Math.max(0,G.vita-d); P.vx=clamp(P.vx+(P.x<by.x?-1:1)*(60+scale*30),-260,260); float(P.x,P.y-130,'−'+d,'#ff8a76'); shake(5+scale*4); for(let i=0;i<9;i++) G.parts.push({x:P.x,y:P.y-60,vx:rnd(-160,160),vy:rnd(-160,40),g:500,t:0,d:.5,r:rnd(3,6),c:'255,90,70',a:.8}); updateHUD(); if(G.vita<=0&&!salvavita()) die(); else rifletti(by,d); }
+  if(P.inv>0||by.bt>0||P.down||G.mode!=='play'||evitato(by)) return; by.bt=REGOLE.morsoOgni-.02; const d=rint(...range), shieldman=blocker(); if(shieldman){ takeBite(shieldman,d,by); return; } if(invulnerabile()){ float(P.x,P.y-130,'Invulnerabile','#d6ecff'); return; } P.hitT=.35; suono('ferita'); G.vita=Math.max(0,G.vita-d); P.vx=clamp(P.vx+(P.x<by.x?-1:1)*(60+scale*30),-260,260); float(P.x,P.y-130,'−'+d,'#ff8a76'); shake(5+scale*4); for(let i=0;i<9;i++) G.parts.push({x:P.x,y:P.y-60,vx:rnd(-160,160),vy:rnd(-160,40),g:500,t:0,d:.5,r:rnd(3,6),c:'255,90,70',a:.8}); updateHUD(); if(G.vita<=0&&!salvavita()) die(); else rifletti(by,d); }
 function die(){ suono('caduta'); FIELD.carica=null; P.down=true; P.over=ASTRA.kneel; P.castT=9; FIELD.after=0; FIELD.faint=1.8; keys={}; mouse.down=false; }
 // abitanti in fuga: corrono di casa in casa finché resta un mannaro
 function farDoor(x){ const far=LOC.houses.filter(h=>Math.abs(h.door-x)>480); return pick(far.length?far:LOC.houses).door; }
@@ -93,7 +93,7 @@ function updateField(dt){
   if(P.over){ P.castT-=dt; if(P.castT<=0&&!P.down) P.over=null; } if(mouse.down) cast(0,true);
   if(F.faint){ F.faint-=dt; if(F.faint<=0){ F.faint=0; gameOver(); return; } }
   if(F.after>0&&!P.down){ F.after-=dt; if(F.after<=0){ if(R.due) runScene(furtoQui()?furto():meeting()); else if(LOC.kind==='forest'){ if(!(missioneDi('freya')&&compiuta())&&!(R.loc===metaFenrir()&&carroGiusto())) runScene(spiritMeeting()); } else callMount(); } }
-  updateParty(dt); updateMates(dt); updateMount(dt); updateAcciaio();
+  updateParty(dt); updateMates(dt); updateMount(dt); updateAcciaio(); opereBtn();
   if(G.circle){ const c=G.circle; c.t+=dt; c.k=clamp(c.t/.16,0,1); c.a=clamp(1-(c.t-.35)/.5,0,1); if(c.a<=0) G.circle=null; }
   if(F.ray&&(F.ray.t+=dt)>.42) F.ray=null;
   updateTiri(dt); updateMagie(dt);

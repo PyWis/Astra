@@ -53,6 +53,7 @@ function* spiritMeeting(){
   let k; if(G.karma>=500&&Math.random()<.6) k=3; else if(G.karma<=-500&&Math.random()<.75) k=4; else do k=rint(0,2); while(k===lastSig[i]); lastSig[i]=k; const D=Z.d[k];
   yield say('spirito',D[0]); yield say('spirito',D[1]); yield say('astra',D[2]);
   if(ricordoDovuto()||(R.day>=REGOLE.capobranco.dalGiorno-1&&collariMancanti().length&&Math.random()<.35)) yield* parlaCollari();
+  yield* scambiaMonete(Z);
   yield* shop(Z);
   R.visti=R.visti||[]; if(!R.visti.includes(i)) R.visti.push(i); save();
   yield tween(1.1,q=>{ s.a=1-q; if(Math.random()<.7) G.parts.push({x:s.x+rnd(-40,40),y:GY-rnd(10,190),vx:rnd(-20,20),vy:rnd(-110,-40),g:0,t:0,d:rnd(.8,1.6),r:rnd(3,8),c:Z.glow,a:.9}); });

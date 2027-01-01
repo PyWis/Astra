@@ -284,3 +284,33 @@ test('gira per i boschi: da 2 a 10 kg che restano nel bosco finché Astra non li
   g("G.karma=0; R.loc=30; R.inf[30]=0; enterPlace(); passi(.2)"); ok(g('R.acciaio.kg'),0); g('P.x=acciaioX(); passi(.5)'); ok(g('[R.acciaio.kg,acciaioA(30),G.karma].join("|")'),`${tot}|0|10`); g('passi(1)'); ok(g('G.karma'),10);
   g('{ const s=JSON.parse(localStorage.getItem(SAVE)); ok1=s.acciaio.kg; delete s.acciaio; beginReign(s); }'); ok(g('ok1+"|"+R.acciaio.kg'),`${tot}|0`);
 });
+/* ---------- officina ---------- */
+const conOfficina=(pre='')=>{ const g=conSquadra(); g(`R.gold=100; R.acciaio.kg=300; ${pre} var villa=(i,p)=>{ R.loc=i; R.mount=R.mount||'carrozza'; R.inf[i]=p; enterPlace(); P.inv=99; }, notte=()=>{ R.h=18; newNight(); };`); return g; };
+test('officina: tre guerrieri liberati lavorano come fabbri, 30 ori, ribelli −10%, e dopo tre giorni l\'opera è al castello',()=>{
+  const fai=(n,extra='')=>{ const g=conOfficina(extra); g(`R.v[3].reb=40; villa(3,0); var gente=Array.from({length:${n}},()=>nameWarrior(newWarrior('man'))); runScene(recruit(gente,${n})); passi(.1);`); return g; };
+  let g=fai(3); g('scegli(/fabbri/); passi(.1); scegli(/Obelisco/); passi(.1)'); ok(g('[R.gold,R.acciaio.kg,R.v[3].reb,OP().lavori.length,R.team.length].join()'),'70,250,30,1,0');
+  g('R.loc=HOME; onThrone(); notte(); notte()'); ok(g('OP().opere.obelisco'),0); g('save(); beginReign(loadSave()); notte()'); ok(g('OP().opere.obelisco+"|"+OP().lavori.length'),'1|0');
+  for(const [n,e] of [[2,''],[3,'R.gold=20;'],[3,'R.acciaio.kg=19;']]){ g=fai(n,e); ok(g("!!opzioneFabbri(gente.length).no"),true); }
+  g=fai(3,'R.acciaio.kg=20;'); g('scegli(/fabbri/); passi(.1)'); ok(g("[...$('choice').lastElementChild.children].map(b=>+!!b.disabled).join('')"),'01110');
+});
+test('monete del karma: 100 kg l\'una sulla carrozza, e una ogni 2000 punti abbattuti nel bosco',()=>{
+  const g=conOfficina(); g("OP().opere.moneta=7; R.pick='carrozza'; OP().prep.moneta=7; limitaOpere('carrozza')"); ok(g('OP().prep.moneta+"|"+stiva("carrozza")'),'5|0'); g("OP().prep.moneta=3; sel=30; R.h=18; depart()"); ok(g('[OP().carico.moneta,OP().opere.moneta,stiva("carrozza"),kgOpere("cavallo")].join()').endsWith(',0'),true); ok(g('OP().carico.moneta+"|"+OP().opere.moneta'),'3|4');
+  const bosco=(p)=>g(`R.trip=null; villa(30,${p}); G.karma=0; var n0=OP().carico.moneta; runScene(scambiaMonete(SIGNORE[2])); passi(.1)`); bosco(1990); ok(g('!!choosing+"|"+OP().carico.moneta'),'false|3'); g('passi(2)');
+  bosco(4100); ok(g('nChoice'),3); g('scegli(/Cambia 2/); passi(1)'); ok(g('G.karma+"|"+OP().carico.moneta'),'2000|1'); bosco(9000); ok(g('nChoice'),2); g('scegli(/Tieni/); passi(1)'); ok(g('G.karma+"|"+OP().carico.moneta'),'0|1');
+  g('R.loc=HOME; teamHome()'); ok(g('OP().opere.moneta+"|"+OP().carico.moneta'),'5|0');
+});
+test('obelisco: 500 kg, sette giorni, fino a 5000 punti al giorno con l\'1% in karma, ribelli −1% o −2%',()=>{
+  const g=conOfficina("Math.random=()=>.5;"); g("OP().carico.obelisco=1; R.v[3].reb=50; villa(3,300); FIELD.meet=false; installa()"); ok(g('OP().carico.obelisco+"|"+OP().obelischi[3].fine'),`0|${g('R.day')+7}`); g('installa(); R.loc=HOME; R.mount=null; onThrone(); FIELD=null; G.karma=0; R.inf[3]=12000; R.battaglia=null'); const cresce=g('growth()'); g('notte()');
+  ok(g('R.inf[3]'),12000+cresce-5000); ok(g('G.karma+"|"+R.v[3].reb'),'50|'+(50-1+5*(g('R.inf[3]')>10000))); g('R.v[3].reb=50; R.inf[3]=0; notte()'); ok(g('R.inf[3]+"|"+R.v[3].reb'),'0|48'); g('for(let i=0;i<4;i++) notte()'); ok(g('!!OP().obelischi[3]'),true); g('notte()'); ok(g('!!OP().obelischi[3]'),false); g('notte()'); ok(g('R.inf[3]>0'),true);
+});
+test('obelisco: se la battaglia è sospesa, i mannari che toglie non tornano',()=>{
+  const g=conOfficina(); g("villa(3,3000); OP().obelischi[3]={fine:R.day+7,x:500}; notte()"); ok(g('leftCount()+"|"+R.loc'),'0|3'); g("villa(3,9000); notte()"); ok(g('leftPoints()<=4760&&leftPoints()>=3900'),true);
+});
+test('armatura: invulnerabile per tutta la notte successiva, e solo quella; zodiaco: cambia il segno di una maga',()=>{
+  const g=conOfficina(); g("OP().opere.armatura=1; indossa()"); const morso="inCampo(0,3000); G.vita=900; var f=nemico('',P.x+60); P.inv=0; f.bt=0; bite([50,50],f);"; g(morso); ok(g('G.vita'),850); ok(g('indossa()'),false);
+  g('R.loc=HOME; FIELD=null; R.mount=null; onThrone(); notte(); save(); beginReign(loadSave())'); g(morso); ok(g('G.vita'),900); g('R.loc=HOME; FIELD=null; R.mount=null; onThrone(); notte()'); g(morso); ok(g('G.vita'),850);
+  g("R.loc=HOME; FIELD=null; onThrone(); OP().opere.zodiaco=1; var a=membro(5,'maga',null,2); G.seated=true; runScene(officina()); passi(.1); scegli(/zodiaco/); passi(.1); scegli(/M5/); passi(.1); scegli(/Leone/); passi(.1)"); ok(g('SEGNI[a.segno]+"|"+OP().opere.zodiaco+"|"+!!choosing+"|"+G.free'),'Leone|0|false|true');
+});
+test('i salvataggi senza officina si caricano, e il carro vuoto di Fenrir non porta opere',()=>{
+  const g=conOfficina(); g("{ save(); const s=JSON.parse(localStorage.getItem(SAVE)); delete s.officina; beginReign(s); }"); ok(g('OP().lavori.length+"|"+OP().armatura'),'0|-1'); g("R.fenrir.fase=1; R.loc=31; R.mount='apollo'"); ok(g('carroGiusto()'),true); g('OP().carico.moneta=1'); ok(g('carroGiusto()'),false);
+});
