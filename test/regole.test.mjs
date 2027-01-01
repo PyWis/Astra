@@ -178,3 +178,6 @@ test('il guerriero senza più vita si ritira nella carrozza e combatte di nuovo 
     ok(g('arrivo(6)'),0); g('teamHome()'); ok(g('m.stato'),'riposo'); g('R.day+=3; teamNight()'); ok(g('m.stato+"|"+(m.hp===m.max)+"|"+m.ric'),'castello|true|4');
   }
 });
+test('la spada restituisce 60 danni a ogni morso',()=>{
+  const g=nuovoGioco(); g("R.team=[{id:1,nome:'Ivar',tipo:'guerriero',stato:'carrozza',liv:1,miss:{scudo:0,spada:0,arco:0}}]; equip(R.team[0],'spada'); inCampo(0,3000); var f=nemico('',600); takeBite(FIELD.mates[0],10,f)"); ok(g('f.hp'),840); ok(g('R.team[0].hp'),240);
+});
