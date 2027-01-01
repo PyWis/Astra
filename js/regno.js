@@ -11,7 +11,7 @@ const REGOLE={
   // un minuto di gioco dura un secondo reale; sulla mappa il tempo è fermo
   minutiAlSecondo:1,
   // punti mannari che si aggiungono ogni notte in ogni villaggio e in ogni bosco
-  infestazione:[150,1500],
+  infestazione:[80,750],
   mannari:{0:{costo:10,vita:[1,1],morso:[0,0]},1:{costo:200,vita:[50,150],morso:[40,80]},2:{costo:1000,vita:[500,1000],morso:[60,180]}},
   lupo:{probabilita:.5,vita:40,morso:[10,25],karma:-10,resa:20},   // un mannaro di livello 1 diventa lupo o cane; dopo 20 s il lupo si arrende
   donne:.2, morsoOgni:1,                            // ogni mannaro morde una volta al secondo

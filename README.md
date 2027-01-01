@@ -99,7 +99,7 @@ node tools/componi.mjs
 Simulare un anno di regno con un giocatore automatico (stile, numero di regni, primo seme, regole da provare):
 
 ```bash
-node tools/simula.mjs normale 3 1 "REGOLE.infestazione=[80,750]"
+node tools/simula.mjs normale 3 1 "REGOLE.paura.ribelli=3"
 ```
 
 Gli stili sono in `STILI`, in `tools/simula.mjs`. Un anno intero può richiedere più di un minuto.

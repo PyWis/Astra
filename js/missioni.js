@@ -7,7 +7,7 @@ Object.assign(REGOLE,{
   missione:{v:3,costo:5,puntiMin:5000,ribelliMin:75,nozze:100,punti:{segno:3,elemento:2,altro:1}},
   cura:{gratis:{karma:50,ribelli:-10},ori:10},
   tirannia:{ribelli:{ribelli:-75,karma:-500},tassa:{ori:100,karma:-1000}},
-  paura:{oltre:10000,ribelli:10},                    // villaggi troppo infestati: ribelli in più ogni giorno
+  paura:{oltre:10000,ribelli:5},                     // villaggi troppo infestati: ribelli in più ogni giorno
   curaMin:-1000,                                    // sotto questo karma Astra non può curarsi
   raggiAstra:4});                                   // i raggi per il karma valgono 4 volte quelli delle maghe
 const ELEMENTI=['fuoco','terra','aria','acqua'], byId=id=>R.team.find(m=>m.id===id), pairKey=(a,g)=>a.id+'-'+g.id, pairPts=(a,g)=>R.coppie[pairKey(a,g)]||0;

@@ -149,3 +149,7 @@ test('con tutti e sei i collari arriva il finale, una volta sola, e il regno puÃ
   g("$('fCont').onclick(); R.v.forEach(v=>v.reb=0); passi(10)"); ok(g('G.mode'),'play'); ok(g('G.fata'),false); g('beginReign(loadSave()); passi(10)'); ok(g('G.mode'),'play');
   g('R.day=365; R.h=20; newNight()'); ok(g('R.done'),true); assert.match(g("$('yTxt').textContent"),/sei collari/);
 });
+test('crescita dei mannari tra 80 e 750 a notte, e paura al 5% oltre 10.000 punti',()=>{
+  const g=nuovoGioco(); ok(g('Array.from({length:3000},growth).every(n=>n>=80&&n<=750&&n%10===0)'),true);
+  g('R.inf.fill(0); R.inf[0]=10000; R.inf[1]=10010; R.v[0].reb=R.v[1].reb=20; fearNight()'); ok(g('R.v[0].reb+"|"+R.v[1].reb'),'20|25'); ok(readFileSync(new URL('../index.html',import.meta.url),'utf8').includes(`aumentano del ${g('REGOLE.paura.ribelli')}% al giorno`),true);
+});

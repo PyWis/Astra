@@ -64,6 +64,8 @@ Prima si misura la fluidità su telefoni veri. Si passa a WebGL per luci e parti
 
 ## Proposte non ancora decise
 
+- Collari più distanziati: nelle simulazioni Astra li ottiene quasi sempre tutti tra il giorno 9 e il 17. Un'idea è un capobranco nuovo ogni due settimane.
+- Karma basso: nelle simulazioni chi chiede sempre il compenso muore di solito verso il giorno 70, perché sotto −1000 non può curarsi. Una Cura d'ombra potrebbe aiutare.
 - Musica che cresce con il pericolo.
 - Accessibilità: controller, tasti configurabili, difficoltà, grandezza del testo.
 
@@ -82,6 +84,11 @@ Prima si misura la fluidità su telefoni veri. Si passa a WebGL per luci e parti
 - I numeri sono in `REGOLE.capobranco` (`js/nemici.js`), `REGOLE.destino` e `REGOLE.viceregno` (`js/luna.js`).
 
 ---
+
+## Equilibrio dell'anno (già nel gioco)
+
+- Ogni notte ogni villaggio e ogni bosco guadagna da 80 a 750 punti mannari (`REGOLE.infestazione`, `js/regno.js`). Oltre i 10.000 punti un villaggio prende +5% di ribelli al giorno (`REGOLE.paura`, `js/missioni.js`).
+- Con `tools/simula.mjs`: chi resta al castello cade verso il giorno 37; un giocatore normale è arrivato a fine anno 3 volte su 4. Con i valori di prima (150–1500 e +10%) cadeva verso il giorno 37.
 
 ## Il racconto dei guerrieri (già nel gioco)
 
