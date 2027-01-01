@@ -28,6 +28,7 @@ button:focus-visible{outline:2px solid var(--azure);outline-offset:2px}
 .card .sub{color:var(--azure);font-style:italic;font-size:19px;margin:4px 0 10px}
 .card p{font-size:19px;line-height:1.4;margin:0 0 12px}
 .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button.dev{display:block;margin:12px 0 0 auto;padding:6px 8px;background:none;border-color:transparent;box-shadow:none;font-size:14px;opacity:.45} button.dev:hover,button.dev:focus-visible{opacity:1} button.dev.hidden{display:none}
 kbd{font-family:inherit;border:1px solid var(--line);padding:0 6px;border-radius:2px;background:rgba(255,255,255,.06)}
 .keys{color:var(--dim);font-size:17px!important}
 #intro,#end{justify-content:flex-start;padding-left:max(5vw,16px)}
