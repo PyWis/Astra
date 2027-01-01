@@ -20,10 +20,20 @@ Le regole sono nel README. Scelte fatte durante lo sviluppo, da cambiare se non 
 - Babieca: arriva con le proposte della luna piena. La maga sceglie, fra i villaggi con almeno 5000 punti, quello che ne ha meno; se scende sotto i 5000, all'alba ne indica un altro. La maga non sale di livello. Dopo lo scambio restano il compenso e il reclutamento.
 - Dagda: un mannaro di livello 2 sconfitto finisce in catene invece di tornare umano. I capibranco e i boschi non contano.
 
+### Già nel gioco: la prima missione di Fenrir (`js/fenrir.js`)
+
+Le regole sono nel README. Scelte fatte durante lo sviluppo, da cambiare se non convincono:
+
+- La missione parte da sola appena Astra ha un carro speciale e non ha altre missioni speciali in corso. Finché dura, le maghe non propongono altri carri. L'ordine non si può rifiutare.
+- Il villaggio dell'anello è il più lontano dal bosco fra quelli con al massimo il 25% di ribelli, esclusi quelli del regno della Luna.
+- Il carico occupa 500 kg sul carro: Freya va a 10 km/h e sul carro del Dagda non resta posto.
+- Il karma a 0 conta come positivo, come nella storia della mano. Nel castello oscuro il tempo è fermo.
+
 ### Storia decisa
 
 - Astra è una maga che viene dalla Luna. È nata insieme a sua sorella mentre la Luna era nel segno dei Gemelli.
 - Astra è quella buona, o quasi. La sorella è la cattiva: è lei che invia i lupi mannari.
+- La sorella si chiama Ecate e regna nel castello oscuro, dall'altro lato della valle. Ci si arriva con l'anello.
 - Entrambe amano Fenrir, un guerriero metà lupo e metà umano. Ora è al guinzaglio della sorella e Astra cerca di liberarlo.
 - Il vero guinzaglio non è la catena ma la fiducia. Astra gli mette la mano nella bocca per dimostrarlo.
 - **Karma da 0 in su:** Fenrir si fida, è libero e da quel momento combatte con Astra.
@@ -40,7 +50,7 @@ Le regole sono nel README. Scelte fatte durante lo sviluppo, da cambiare se non 
 
 ### Da decidere
 
-- Il nome della sorella.
+- Come si arriva dalla visita al castello oscuro alla scena della mano nella bocca di Fenrir.
 - Il capobranco norreno si chiama Fenrulf, molto simile a Fenrir: cambiarlo o farne un indizio.
 
 ## 2. Musiche mancanti

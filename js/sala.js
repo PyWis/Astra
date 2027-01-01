@@ -23,9 +23,9 @@ function paintValley(w){
 const extX=()=>G.cam.x-(G.cam.x-WORLD/2)*.12;
 function drawOutside(t,vw){
   const x=extX(), w=1900;
-  sprite('sky',x-w/2,-40,w,480,0,0,()=>paintSky(w,480)); { const h=R?R.h:19; drawMoon(x-24+(h-19)*44,188+((h-24)/6)**2*62,.92); } 
+  salaSprite('sky',x-w/2,-40,w,480,0,0,()=>paintSky(w,480)); { const h=R?R.h:19; G?.oscuro?drawEclissi(x-24,200):drawMoon(x-24+(h-19)*44,188+((h-24)/6)**2*62,.92); } 
   for(let i=0;i<4;i++){ const cx=x-w/2+((hash(i,30)*w+t*6)%w); glow(cx,170+hash(i,32)*120,190,'120,145,190',.22,22,'source-over'); }
-  sprite('valley',x-w/2,0,w,500,0,0,()=>paintValley(w));
+  salaSprite('valley',x-w/2,0,w,500,0,0,()=>paintValley(w));
   if(G.eyes) for(let i=0;i<22;i++){ const a=clamp(G.eyes*2-hash(i,61),0,1)*(Math.sin(t*1.3+i*2.1)>-.86?1:0), ex=x-700+hash(i,62)*1400, ey=398+hash(i,63)*26; ctx.fillStyle=`rgba(255,80,50,${a})`; for(const q of [-3.4,3.4]) ell(ex+q,ey,1.7,1.2); glow(ex,ey,13,'255,60,30',.6*a); }
 }
 function masonry(x,y,w,h,seed,bw,bh,a){
@@ -114,27 +114,28 @@ function flame(x,y,s,t,ph){ // fiamma: arancio, o azzurra quando agisce la magia
   const b=G?G.blue:0, f=1+.16*Math.sin(t*11+ph)*Math.sin(t*7.3+ph), sw=Math.sin(t*9+ph)*1.6*s, o=1-b;
   const shape=k=>{ ctx.beginPath(); ctx.moveTo(x-4*s*k,y); ctx.quadraticCurveTo(x-5.5*s*k,y-8*s*k,x+sw*k,y-18*s*f*k); ctx.quadraticCurveTo(x+5.5*s*k,y-7*s*k,x+4*s*k,y); ctx.quadraticCurveTo(x,y+4*s*k,x-4*s*k,y); ctx.fill(); };
   if(o>0){ glow(x,y-6*s,62*s,'255,150,70',.42*f*o); ctx.globalAlpha=o; ctx.fillStyle='#ff9a3e'; shape(1); ctx.fillStyle='#ffe7a8'; shape(.55); ctx.globalAlpha=1; }
-  if(b>0){ glow(x,y-6*s,74*s,'80,170,255',.6*f*b); ctx.globalAlpha=b; ctx.fillStyle='#57b4ff'; shape(1.15); ctx.fillStyle='#eaf7ff'; shape(.6); ctx.globalAlpha=1; }
+  if(b>0){ glow(x,y-6*s,74*s,LUCE_MAGICA(),.6*f*b); ctx.globalAlpha=b; ctx.fillStyle=G.oscuro?'#4fe08a':'#57b4ff'; shape(1.15); ctx.fillStyle='#eaf7ff'; shape(.6); ctx.globalAlpha=1; }
 }
+const LUCE_MAGICA=()=>G?.oscuro?'100,255,150':'80,165,255';   // nel castello oscuro il fuoco è verde
 function drawHall(t){
   const h=halfW()+60, x0=G.cam.x-h, x1=G.cam.x+h, vis=(x,w)=>x+w>x0&&x-w<x1;
   drawOutside(t);
-  for(let i=0;i<8;i++){ const x=i*400; if(!vis(x+200,200)) continue; const k=i===0?'doorL':i===6?'throne':i===7?'doorR':'win'; sprite('bay'+k,x,0,402,FL-TOP+2,0,-TOP,()=>paintBay(k)); }
+  for(let i=0;i<8;i++){ const x=i*400; if(!vis(x+200,200)) continue; const k=i===0?'doorL':i===6?'throne':i===7?'doorR':'win'; salaSprite('bay'+k,x,0,402,FL-TOP+2,0,-TOP,()=>paintBay(k)); }
   // porta di servizio, a destra del trono
-  if(vis(DOOR_X,80)){ const w=130*(1-G.door*.82); if(G.door<1) { ctx.save(); lancet(DOOR_X-65,FL-210,130,210); ctx.clip(); ctx.translate(DOOR_X+65,0); ctx.scale(w/130,1); ctx.translate(-DOOR_X-65,0); sprite('door',0,0,130,211,-(DOOR_X-65),-(FL-210),()=>paintDoor(DOOR_X,130,210)); ctx.restore(); } glow(DOOR_X,FL-60,80,'255,160,80',.35*G.door,110); }
-  for(const x of WINDOWS) if(vis(x,90)){ const br=x===WIN_X&&G.broken; sprite('glass'+br,x,WY,WW+4,WH+2,WW/2+2,1,()=>paintGlass(br)); }
-  for(let i=1;i<8;i++) if(vis(i*400,60)){ sprite('col',i*400,-200,108,FL+212,54,200,paintColumn); sprite('ban',i*400,96,68,206,34,8,paintBanner); }
-  for(let x=Math.floor(x0/400)*400;x<x1;x+=400) sprite('floor',x,FL,402,620,0,0,paintFloor);
-  if(vis(BACHECA.x,80)) drawBacheca(t);
+  if(vis(DOOR_X,80)){ const w=130*(1-G.door*.82); if(G.door<1) { ctx.save(); lancet(DOOR_X-65,FL-210,130,210); ctx.clip(); ctx.translate(DOOR_X+65,0); ctx.scale(w/130,1); ctx.translate(-DOOR_X-65,0); salaSprite('door',0,0,130,211,-(DOOR_X-65),-(FL-210),()=>paintDoor(DOOR_X,130,210)); ctx.restore(); } glow(DOOR_X,FL-60,80,'255,160,80',.35*G.door,110); }
+  for(const x of WINDOWS) if(vis(x,90)){ const br=x===WIN_X&&G.broken; salaSprite('glass'+br,x,WY,WW+4,WH+2,WW/2+2,1,()=>paintGlass(br)); }
+  for(let i=1;i<8;i++) if(vis(i*400,60)){ salaSprite('col',i*400,-200,108,FL+212,54,200,paintColumn); salaSprite('ban',i*400,96,68,206,34,8,paintBanner); }
+  for(let x=Math.floor(x0/400)*400;x<x1;x+=400) salaSprite('floor',x,FL,402,620,0,0,paintFloor);
+  if(!G.oscuro&&vis(BACHECA.x,80)) drawBacheca(t);
   // luce della luna dalle vetrate
-  ctx.save(); ctx.globalCompositeOperation='lighter'; for(const x of WINDOWS) if(vis(x,260)){ const a=.17+.02*Math.sin(t*.7+x); ctx.fillStyle=lin(0,WY,0,GY+30,`rgba(135,180,245,${a})`,`rgba(120,165,235,${a*.18})`); fillPoly([[x-WW/2,WY+90],[x+WW/2,WY+90],[x+WW/2+100,GY+34],[x-WW/2+30,GY+34]]); glow(x+65,GY+10,150,'140,185,245',.3,24); } ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation='lighter'; for(const x of WINDOWS) if(vis(x,260)){ const a=.17+.02*Math.sin(t*.7+x); ctx.fillStyle=lin(0,WY,0,GY+30,`rgba(${G.oscuro?'200,90,165':'135,180,245'},${a})`,`rgba(${G.oscuro?'190,80,160':'120,165,235'},${a*.18})`); fillPoly([[x-WW/2,WY+90],[x+WW/2,WY+90],[x+WW/2+100,GY+34],[x-WW/2+30,GY+34]]); glow(x+65,GY+10,150,G.oscuro?'200,90,165':'140,185,245',.3,24); } ctx.restore();
   // lampadari
-  for(const x of [800,1600,2400]) if(vis(x,110)){ const sw=Math.sin(t*.8+x)*.012+(G.shake>1?Math.sin(t*14)*G.shake*.004:0); ctx.save(); ctx.translate(x,-260); ctx.rotate(sw); ctx.strokeStyle='#0a0d15'; ctx.lineWidth=4; line(0,-600,0,250); line(0,235,-78,300); line(0,235,78,300); ctx.lineWidth=9; ctx.beginPath(); ctx.ellipse(0,304,82,13,0,0,7); ctx.stroke(); ctx.strokeStyle='#4d5a72'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.ellipse(0,300,82,13,0,Math.PI,TAU); ctx.stroke(); for(const [q,y] of [[-78,300],[-42,312],[0,316],[42,312],[78,300]]){ ctx.fillStyle='#e6dfcc'; ctx.fillRect(q-3,y-18,6,15); flame(q,y-19,.5,t,q+x); } glow(0,300,190,G.blue>.5?'80,160,255':'255,160,80',.2,120); ctx.restore(); }
+  for(const x of [800,1600,2400]) if(vis(x,110)){ const sw=Math.sin(t*.8+x)*.012+(G.shake>1?Math.sin(t*14)*G.shake*.004:0); ctx.save(); ctx.translate(x,-260); ctx.rotate(sw); ctx.strokeStyle='#0a0d15'; ctx.lineWidth=4; line(0,-600,0,250); line(0,235,-78,300); line(0,235,78,300); ctx.lineWidth=9; ctx.beginPath(); ctx.ellipse(0,304,82,13,0,0,7); ctx.stroke(); ctx.strokeStyle='#4d5a72'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.ellipse(0,300,82,13,0,Math.PI,TAU); ctx.stroke(); for(const [q,y] of [[-78,300],[-42,312],[0,316],[42,312],[78,300]]){ ctx.fillStyle='#e6dfcc'; ctx.fillRect(q-3,y-18,6,15); flame(q,y-19,.5,t,q+x); } glow(0,300,190,G.blue>.5?LUCE_MAGICA():'255,160,80',.2,120); ctx.restore(); }
   // torce sulle colonne
-  for(let i=1;i<8;i++) if(vis(i*400,170)){ const x=i*400,y=372; ctx.fillStyle='#0a0c12'; fillPoly([[x-9,y],[x+9,y],[x+3,y+34],[x-3,y+34]]); ctx.fillRect(x-12,y-3,24,5); flame(x,y-3,1.35,t,i*3); glow(x,y,190,'255,150,75',.17*(1-G.blue)); glow(x,y,200,'80,160,255',.24*G.blue); glow(x,GY+6,120,G.blue>.5?'90,170,255':'255,160,85',.17,20); }
-  if(vis(2592,330)) sprite('dais',2310,GY,585,140,10,86,paintDais);
-  if(vis(THRONE_X,80)) sprite('throne',THRONE_X,GY-78,150,262,75,250,paintThrone);
-  for(const T of TABLES) if(vis(T.x+T.w/2,T.w)){ sprite('tb',T.x,GY-T.h,T.w+40,T.h+110,20,92,()=>{ paintTable(T); paintDishes(T); }); for(const q of [-20,0,20]) flame(T.x+T.w/2+q,GY-T.h-64,.5,t,q+T.x); glow(T.x+T.w/2,GY-T.h-60,150,'255,165,85',.2*(1-G.blue)); }
+  for(let i=1;i<8;i++) if(vis(i*400,170)){ const x=i*400,y=372; ctx.fillStyle='#0a0c12'; fillPoly([[x-9,y],[x+9,y],[x+3,y+34],[x-3,y+34]]); ctx.fillRect(x-12,y-3,24,5); flame(x,y-3,1.35,t,i*3); glow(x,y,190,'255,150,75',.17*(1-G.blue)); glow(x,y,200,LUCE_MAGICA(),.24*G.blue); glow(x,GY+6,120,G.blue>.5?LUCE_MAGICA():'255,160,85',.17,20); }
+  if(vis(2592,330)) salaSprite('dais',2310,GY,585,140,10,86,paintDais);
+  if(vis(THRONE_X,80)) salaSprite('throne',THRONE_X,GY-78,150,262,75,250,paintThrone);
+  for(const T of LOC.tables) if(vis(T.x+T.w/2,T.w)){ salaSprite('tb',T.x,GY-T.h,T.w+40,T.h+110,20,92,()=>{ paintTable(T); paintDishes(T); }); for(const q of [-20,0,20]) flame(T.x+T.w/2+q,GY-T.h-64,.5,t,q+T.x); glow(T.x+T.w/2,GY-T.h-60,150,'255,165,85',.2*(1-G.blue)); }
 }
 function drawCircle(t){ // cerchio magico sul pavimento
   const c=G.circle; if(!c||c.k<=0) return; const R=(c.R||205)*c.k, a=c.a; ctx.save(); ctx.translate(c.x,GY+10); ctx.scale(1,.2); ctx.globalCompositeOperation='lighter';

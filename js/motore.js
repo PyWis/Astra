@@ -56,7 +56,7 @@ const TABLES=[{x:760,w:290,h:74},{x:1440,w:290,h:74}];
 const STEPS=[[2310,2875,26],[2345,2840,52],[2380,2805,78]];   // pedana del trono
 const WINDOWS=[600,1000,1400,1800,2200];
 // il luogo in cui si trova Astra: la sala, un villaggio o un bosco
-const HALL={kind:'hall',w:WORLD,min:150,max:3010,steps:STEPS,tables:TABLES};
+const HALL={kind:'hall',w:WORLD,min:150,max:3010,steps:STEPS,get tables(){ return G?.oscuro?[]:TABLES; }};   // nel castello oscuro i tavoli non ci sono
 let LOC=HALL;
 const floorH=x=>LOC.steps.reduce((h,s)=>x>s[0]&&x<s[1]?s[2]:h,0);
 let W,H,DPR,SC,ZMAX,VIG;
@@ -107,6 +107,7 @@ function press(code){
   if(LOC!==HALL&&!talk&&!choosing){ if(/^Shift/.test(code)){ schiva(); return; } if(code==='KeyS'||code==='ArrowDown'){ para(); return; } }
   if(G.fata&&(code==='KeyC'||code==='KeyG')) return;
   if(code==='KeyC'){ openLook(); return; }
+  if(code==='KeyF'){ if(!talk) usaAnello(); return; }
   if(code==='KeyG'){ openCrew(); return; }
   if(choosing){ const n=/^(?:Digit|Numpad)([1-9])$/.exec(code); if(n&&n[1]<=nChoice) choosing(n[1]-1); return; }
   if(talk){ if(['Enter','Space','ArrowRight','KeyX'].includes(code)) nextBubble(); return; }
