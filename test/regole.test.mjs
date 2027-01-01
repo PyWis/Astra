@@ -260,3 +260,14 @@ test('castello oscuro: con il karma negativo il vino costa 1000 punti, poi Astra
 test('castello oscuro: con il karma positivo Ecate caccia Astra, senza altri prezzi; da caricamento si ricomincia dalla porta',()=>{
   const g=daEcate(300); g('fino(()=>G.oscuro); save(); beginReign(loadSave())'); ok(g('!G.oscuro&&!G.fata'),true); g('cammina()'); ok(g('G.karma+"|"+R.fenrir.cacciata+"|"+R.day+"|"+R.fenrir.fase'),'300|true|30|4'); g('fino(()=>R.fenrir.fase===5&&!scene); usaAnello(); cammina()'); ok(g('G.karma+"|"+R.day'),'800|31');
 });
+/* ---------- accesso dev ---------- */
+const muore="inCampo(0,3000); var w=membro(5,'guerriero','spada'); w.stato='carrozza'; G.vita=0; die(); passi(4);";
+test('accesso dev: dopo la morte la stessa partita continua dal castello con 1000 punti vita',()=>{
+  const g=conSquadra(); g(`DEV=true; R.day=40; R.gold=77; G.karma=-300; G.scelta='cerchio'; ${muore}`); ok(g("G.mode+'|'+R.done+'|'+$('devCont').classList.contains('hidden')"),'end|true|false'); const inf=g('R.inf[0]+leftPoints()');
+  g("devContinua(); passi(1)"); ok(g("[G.mode,R.done,G.vita,R.loc===HOME,LOC===HALL,G.seated,P.down,R.day,R.gold,G.karma,w.stato,$('year').classList.contains('hidden')].join('|')"),'play|false|1000|true|true|true|false|40|77|-300|castello|true'); ok(g('R.inf[0]'),inf);
+  g('beginReign(loadSave())'); ok(g('DEV+"|"+G.vita+"|"+R.day'),'true|1000|40'); g(muore); ok(g('G.mode'),'end'); g('devContinua()'); ok(g('G.mode+"|"+G.vita'),'play|1000');
+});
+test('accesso dev: senza, o con la rivolta e la fine dell\'anno, il game over resta definitivo',()=>{
+  let g=conSquadra(); g(muore); ok(g("$('devCont').classList.contains('hidden')"),true); g('devContinua()'); ok(g('G.mode'),'end'); ok(g('loadSave()'),null);
+  for(const come of ['rivolta','anno']){ g=conSquadra(); g(`DEV=true; endReign('${come}'); devContinua()`); ok(g("G.mode+'|'+$('devCont').classList.contains('hidden')"),'end|true'); }
+});

@@ -138,6 +138,8 @@ Creare `dist/astra-1351.html`, il gioco in un solo file da condividere:
 node tools/componi.mjs
 ```
 
+Provare il gioco senza ricominciare: nella copertina c'è il pulsante poco visibile «Accesso dev». La partita è normale, ma se Astra muore lo stesso pulsante compare nel game over e la riporta nel castello con 1000 punti vita, nella stessa notte e con lo stesso regno. Non vale per la rivolta e per la fine dell'anno.
+
 Simulare un anno di regno con un giocatore automatico (stile, numero di regni, primo seme, regole da provare):
 
 ```bash
@@ -157,6 +159,7 @@ I file in `js/` sono script normali che condividono le stesse variabili: l'ordin
 | `luoghi.js`, `villaggi.js`, `boschi.js` | luoghi, capivillaggio, signore dei boschi |
 | `compagnia.js`, `missioni.js` | reclutamento, racconto, armi, missioni, nozze |
 | `magie.js` | magie di luce e d'ombra, aure, fate al castello, ricordo dei collari |
+| `dev.js` | accesso dev: continuare la stessa partita dopo la morte |
 | `alba.js` | battaglia sospesa all'alba, ospitalità, rifugio dai boschi |
 | `bacheca.js` | bacheca dei sei collari nella sala del trono |
 | `carri.js` | fase 3: i carri di Freya, di Apollo e del Dagda, e Babieca |

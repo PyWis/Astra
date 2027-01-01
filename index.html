@@ -57,6 +57,7 @@
   <p>Raggiungilo nella sala del trono e avvertilo.</p>
   <p class="keys" id="keysTxt"><kbd>←</kbd> <kbd>→</kbd> muoviti &nbsp; <kbd>↑</kbd> salta. Nei villaggi: clic per la sfera, <kbd>2</kbd> cerchio, <kbd>3</kbd> tiro, <kbd>4</kbd> cura, <kbd>Maiusc</kbd> schiva, <kbd>S</kbd> para. <kbd>N</kbd> musica, <kbd>B</kbd> suoni</p>
   <div class="btns"><button id="startBtn" class="main">Entra nel castello</button><button id="contBtn" class="hidden">Continua il regno</button><button class="musicaBtn"></button><button class="suoniBtn"></button></div>
+  <button id="devBtn" class="dev">Accesso dev</button>
 </div></div>
 <div id="pause" class="overlay hidden"><div class="card"><h2>Pausa</h2><div class="sub">I lupi, purtroppo, non aspettano.</div><div class="btns"><button id="resumeBtn" class="main">Riprendi</button><button class="musicaBtn"></button><button class="suoniBtn"></button></div></div></div>
 <div id="sure" class="overlay hidden" role="alertdialog" aria-labelledby="sureTit" aria-describedby="sureTxt"><div class="card"><h2 id="sureTit">Iniziare da capo?</h2><p id="sureTxt"></p><div class="btns"><button id="sureCont" class="main">Continua il regno</button><button id="sureSi">Nuova partita</button><button id="sureNo">Annulla</button></div></div></div>
@@ -72,7 +73,7 @@
 <div id="finale" class="overlay hidden" role="dialog" aria-labelledby="fTit"><div class="card"><h2 id="fTit">I sei collari sono di Astra</h2><div class="sub">Finale provvisorio: la storia continuerà</div><p id="fTxt"></p>
   <dl><dt>Giorni di regno</dt><dd id="fG"></dd><dt>Karma</dt><dd id="fK"></dd><dt>Ribelli in media</dt><dd id="fR"></dd></dl>
   <div class="btns"><button id="fCont" class="main">Continua il regno</button><button id="fNuova">Nuova partita</button></div></div></div>
-<div id="year" class="overlay hidden"><div class="card"><h2>Game over</h2><p id="yTxt" style="margin-top:10px"></p><dl><dt>Tesoro reale</dt><dd id="yG"></dd><dt>Karma</dt><dd id="yK"></dd><dt>Ribelli in media</dt><dd id="yR"></dd></dl><div class="btns"><button id="yBtn" class="main">Ricomincia</button></div></div></div>
+<div id="year" class="overlay hidden"><div class="card"><h2>Game over</h2><p id="yTxt" style="margin-top:10px"></p><dl><dt>Tesoro reale</dt><dd id="yG"></dd><dt>Karma</dt><dd id="yK"></dd><dt>Ribelli in media</dt><dd id="yR"></dd></dl><div class="btns"><button id="yBtn" class="main">Ricomincia</button></div><button id="devCont" class="dev hidden">Accesso dev</button></div></div>
 <script src="js/motore.js"></script>
 <script src="js/regia.js"></script>
 <script src="js/sala.js"></script>
@@ -94,6 +95,7 @@
 <script src="js/finale.js"></script>
 <script src="js/carri.js"></script>
 <script src="js/fenrir.js"></script>
+<script src="js/dev.js"></script>
 <script src="js/rivolta.js"></script>
 <script src="js/musica.js"></script>
 <script src="js/suoni.js"></script>
