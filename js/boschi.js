@@ -43,19 +43,22 @@ const SIGNORE=[
 NAMES.spirito='';
 const lastSig=[-1,-1,-1,-1,-1,-1];
 
+const spirito=()=>LOC===HALL?G.spirito:FIELD&&FIELD.spirit;
+function scintille(s){ const y=GY-floorH(s.x); for(let k=0;k<46;k++) G.parts.push({x:s.x+rnd(-60,60),y:y-rnd(0,190),vx:rnd(-25,25),vy:rnd(-60,-10),g:0,t:0,d:rnd(.7,1.7),r:rnd(3,8),c:s.Z.glow,a:.9}); G.rings.push({x:s.x,y,r:10,v:150,t:0,d:.8,flat:.22}); }
 function* spiritMeeting(){
   const F=FIELD, i=R.loc-28, Z=SIGNORE[i]; F.meet=true; G.free=false; G.talked=true; keys={}; mouse.down=false; P.inv=99; seatUI(); $('skills').classList.add('hidden');
   yield ()=>P.ground; P.vx=0; const dir=P.x<LOC.w-700?1:-1; P.f=dir; NAMES.spirito=`${Z.n}, dalle ${Z.da}`; G.view={x:P.x+dir*85,z:1,g:.8}; yield wait(.5);
-  const s=F.spirit={Z,x:P.x+dir*178,f:-dir,a:0,t:0}; for(let k=0;k<46;k++) G.parts.push({x:s.x+rnd(-60,60),y:GY-rnd(0,190),vx:rnd(-25,25),vy:rnd(-60,-10),g:0,t:0,d:rnd(.7,1.7),r:rnd(3,8),c:Z.glow,a:.9}); G.rings.push({x:s.x,y:GY,r:10,v:150,t:0,d:.8,flat:.22});
+  const s=F.spirit={Z,x:P.x+dir*178,f:-dir,a:0,t:0}; scintille(s); suono('fata');
   yield tween(1,k=>{ s.a=k; }); yield wait(.25);
   let k; if(G.karma>=500&&Math.random()<.6) k=3; else if(G.karma<=-500&&Math.random()<.75) k=4; else do k=rint(0,2); while(k===lastSig[i]); lastSig[i]=k; const D=Z.d[k];
   yield say('spirito',D[0]); yield say('spirito',D[1]); yield say('astra',D[2]);
+  if(ricordoDovuto()||(R.day>=REGOLE.capobranco.dalGiorno-1&&collariMancanti().length&&Math.random()<.35)) yield* parlaCollari();
   yield* shop(Z);
   R.visti=R.visti||[]; if(!R.visti.includes(i)) R.visti.push(i); save();
   yield tween(1.1,q=>{ s.a=1-q; if(Math.random()<.7) G.parts.push({x:s.x+rnd(-40,40),y:GY-rnd(10,190),vx:rnd(-20,20),vy:rnd(-110,-40),g:0,t:0,d:rnd(.8,1.6),r:rnd(3,8),c:Z.glow,a:.9}); });
   F.spirit=null; F.meet=false; P.inv=1; G.free=true; G.view=null; $('skills').classList.remove('hidden'); callMount(); seatUI();
 }
-const spiritHead=()=>FIELD&&FIELD.spirit?[FIELD.spirit.x,GY-158]:null;
+const spiritHead=()=>{ const s=spirito(); return s?[s.x,GY-floorH(s.x)-158]:null; };
 
 /* ---------- aspetto: ognuna ha veste, capelli e un segno della sua leggenda ---------- */
 const VESTI={huldra:{g:['#4d7a44','#27431f'],h:'#dcb75e',s:'#ecccb2',orlo:'#c9a25a'},sidhe:{g:['#8fd0c0','#3a7a78'],h:'#c2452a',s:'#eef0ea',orlo:'#e8f8f0'},perchta:{g:['#d5dcea','#7f8ba6'],h:'#f2f3f6',s:'#cdb8a6',orlo:'#f8fbff'},dama:{g:['#f2f5fc','#a9b7d2'],h:'#dfe5f0',s:'#e6e9f0',orlo:'#ffffff'},laume:{g:['#b98a3c','#6f4a1c'],h:'#ecd79a',s:'#edcfae',orlo:'#ffd98a'},janara:{g:['#4a2f52','#221428'],h:'#17131a',s:'#bd8f6c',orlo:'#8a5a96'}};
@@ -92,6 +95,6 @@ function paintSpirit(Z,t){
   if(old){ ctx.strokeStyle='#8a6a48'; ctx.lineWidth=1.8; line(H.x+1,H.y+22,H.x+1,H.y-20); ctx.fillStyle='#f2efe4'; blob([[H.x-3,H.y-16],[H.x+1,H.y-28],[H.x+5,H.y-16],[H.x+1,H.y-11]]); }
   if(id==='dama'||id==='sidhe'||id==='laume'||id==='huldra'){ const c=Z.glow; ctx.fillStyle=`rgba(${c},.95)`; id==='laume'?blob([[H.x,H.y-8],[H.x+5,H.y-6],[H.x+5,H.y-1],[H.x+1,H.y+1],[H.x-2,H.y-3]]):star(H.x+3,H.y-5,4.4+Math.sin(t*3)); }
 }
-function drawSpirit(t){ const s=FIELD&&FIELD.spirit; if(!s) return; const y=GY+(s.Z.id==='dama'||s.Z.id==='sidhe'?-9+Math.sin(t*1.7)*4:0), k=DPR*S2(); glow(s.x,GY-70,150,s.Z.glow,.42*s.a,130); glow(s.x,GY+4,90,s.Z.glow,.35*s.a,18); ctx.save(); ctx.globalAlpha=s.a*(s.Z.id==='dama'?.86:1); rimmed(s.x,y,110,190,90,30,`rgba(${s.Z.glow},.9)`,k,()=>{ ctx.translate(s.x,y); ctx.scale(s.f*1.95,1.95); paintSpirit(s.Z,t); }); ctx.restore();
+function drawSpirit(t){ const s=spirito(); if(!s) return; const g0=GY-floorH(s.x), y=g0+(s.Z.id==='dama'||s.Z.id==='sidhe'?-9+Math.sin(t*1.7)*4:0), k=DPR*S2(); glow(s.x,g0-70,150,s.Z.glow,.42*s.a,130); glow(s.x,g0+4,90,s.Z.glow,.35*s.a,18); ctx.save(); ctx.globalAlpha=s.a*(s.Z.id==='dama'?.86:1); rimmed(s.x,y,110,190,90,30,`rgba(${s.Z.glow},.9)`,k,()=>{ ctx.translate(s.x,y); ctx.scale(s.f*1.95,1.95); paintSpirit(s.Z,t); }); ctx.restore();
   for(let i=0;i<9;i++){ const q=(t*.22+i/9)%1; glow(s.x+Math.sin(i*2.3+t)*55,GY-10-q*190,4.5,s.Z.glow,.9*s.a*Math.sin(q*Math.PI)); } }
 

@@ -6,7 +6,7 @@ Modifiche decise e rimandate. Quando una è pronta, si toglie da qui.
 
 **Dobbiamo realizzare la fase 3 del gioco.** Le fasi attuali sono la sala del trono e il regno.
 
-- Oggi i 366 giorni, dal 13 marzo 1351 al 13 marzo 1352, finiscono con un **game over**. La fase 3 dovrà decidere che cosa succede dopo, o come si evita quella fine.
+- Oggi i 366 giorni, dal 13 marzo 1351 al 13 marzo 1352, finiscono con un **game over**, o con una chiusura positiva se Astra ha tutti e sei i collari. La fase 3 dovrà decidere che cosa succede dopo, o come si evita quella fine.
 - La fase 3 conterrà anche gli **eventi narrativi**: il ritorno del re, i processi, la peste, i tradimenti, le richieste dei villaggi, e più peso alla scelta iniziale nella sala del trono.
 - Nel codice la fine del regno passa tutta da `endReign('anno' | 'morte' | 'rivolta')`, in `js/regno.js`.
 
@@ -33,15 +33,7 @@ Modifiche decise e rimandate. Quando una è pronta, si toglie da qui.
 - Il nome della sorella.
 - Il capobranco norreno si chiama Fenrulf, molto simile a Fenrir: cambiarlo o farne un indizio.
 
-## 2. Far scendere i ribelli senza perdere karma
-
-Servono nuove azioni per diminuire i ribelli **senza perdere karma**.
-
-- Perché servono: con 14 villaggi al 100% il castello viene invaso. In una simulazione con tasse a 5, senza compagnia né missioni, il castello cade verso il giorno 18 se non si libera nessun villaggio e verso il giorno 31 liberandone uno a notte.
-- Azioni che esistono già: imposta a 0 (−10%), rinuncia al compenso (−5%), cura gratuita delle maghe (−10%, karma +50). La tirannia toglie il 75% ma costa 500 karma. Un villaggio nel regno della Luna resta fisso allo 0%, ma costa 2500 karma più la maga.
-- Le regole vanno aggiunte a `REGOLE`; la soglia dell'invasione è `REGOLE.invasione`, in `js/rivolta.js`.
-
-## 3. Musiche mancanti
+## 2. Musiche mancanti
 
 Il piano è di 3 brani per il castello, 2 per ogni cultura e 2 per i boschi: 17 in tutto. Ora ce n'è uno per luogo.
 
@@ -58,40 +50,51 @@ Il piano è di 3 brani per il castello, 2 per ogni cultura e 2 per i boschi: 17 
 
 I brani sono in `BRANI`, in `js/musica.js`. Con più brani per luogo, `daSuonare()` dovrà sceglierne uno; l'introduzione deve tenere sempre `castello`.
 
-## 4. Progressione delle magie
+## 3. Progressione delle magie
 
-Potenziamenti delle quattro magie (Sfera, Cerchio, Tiro, Cura) legati al karma, così luce e ombra diventano due modi diversi di giocare.
+Sfera, Cerchio e Tiro cambiano già con il karma (`js/magie.js`, spiegate nel README). Restano senza una versione propria la Cura e, con karma positivo, la Sfera.
 
-## 5. Nota: telefono in verticale
+## 4. Nota: telefono in verticale
 
 Su telefono in verticale i personaggi sono minuscoli e i mannari finiscono dietro i pulsanti delle pozioni. Serve un'inquadratura più vicina e una nuova posizione per le pozioni.
 
-## 6. Grafica WebGL, solo dopo le misure
+## 5. Grafica WebGL, solo dopo le misure
 
 Prima si misura la fluidità su telefoni veri. Si passa a WebGL per luci e particelle solo se il gioco scende sotto i 60 fotogrammi al secondo.
 
 ## Proposte non ancora decise
 
-- Effetti sonori: ululati, magie, colpi, passi. Musica che cresce con il pericolo.
+- Collari più distanziati: nelle simulazioni Astra li ottiene quasi sempre tutti tra il giorno 9 e il 17. Un'idea è un capobranco nuovo ogni due settimane.
+- Karma basso: nelle simulazioni chi chiede sempre il compenso muore di solito verso il giorno 70, perché sotto −1000 non può curarsi. Una Cura d'ombra potrebbe aiutare.
+- Musica che cresce con il pericolo.
 - Accessibilità: controller, tasti configurabili, difficoltà, grandezza del testo.
 
 ---
 
 ## Regole del capobranco (già nel gioco)
 
-- Uno per cultura. Si mostra nei villaggi della sua regione con almeno 3.000 punti mannari.
+- Uno per cultura, dal settimo giorno di regno. Si mostra nei villaggi della sua regione con almeno 3.000 punti mannari.
 - Vita tripla e morso per 1,5 rispetto a un mannaro di livello 2.
 - A metà vita si nasconde e non si può colpire. Quando resta l'ultimo torna e attacca Astra.
 - Una volta sconfitto, Astra sceglie:
   1. **Ucciderlo**: non compare per 28 giorni, e per 28 giorni i mannari della regione hanno vita e morso dimezzati.
   2. **Togliergli il collare**: karma +1000, una volta sola per cultura. Torna dopo 28 giorni e da allora ha vita e morso normali.
   3. **Spostare il suo spirito in un guerriero del villaggio**: karma −2500. La prossima maga reclutata diventa viceregina e il villaggio entra nel regno della Luna: ribelli fissi allo 0% e tributo fisso di 25 ori al mese. Il capobranco può tornare subito.
+- Dal settimo giorno, finché mancano collari, una fata lo ricorda: al castello ogni 7 giorni e a volte nei boschi. Con tutti e sei i collari c'è un finale provvisorio (`js/finale.js`), da sostituire con la fase 3.
 - I numeri sono in `REGOLE.capobranco` (`js/nemici.js`), `REGOLE.destino` e `REGOLE.viceregno` (`js/luna.js`).
 
 ---
 
-## Com'è fatto il progetto
+## Equilibrio dell'anno (già nel gioco)
 
-- `index.html` apre il gioco con un doppio clic. Il codice è in `js/`, lo stile in `css/`.
-- `node --test` controlla le regole. Non serve installare altro oltre a Node.
-- `node tools/componi.mjs` crea `dist/astra-1351.html`, il gioco in un solo file da condividere.
+- Ogni notte ogni villaggio e ogni bosco guadagna da 80 a 750 punti mannari (`REGOLE.infestazione`, `js/regno.js`). Oltre i 10.000 punti un villaggio prende +5% di ribelli al giorno (`REGOLE.paura`, `js/missioni.js`).
+- Con `tools/simula.mjs`: chi resta al castello cade verso il giorno 37; un giocatore normale è arrivato a fine anno 3 volte su 4. Con i valori di prima (150–1500 e +10%) cadeva verso il giorno 37.
+
+## Il racconto dei guerrieri (già nel gioco)
+
+- Dopo la liberazione di un villaggio, invece di reclutare, Astra può mandare tutti i guerrieri liberati a raccontare la sua storia. Costa 50 ori in tutto e non tocca il karma.
+- Per ogni guerriero: ribelli −10% nel villaggio appena liberato e −50% in un altro villaggio oltre il 70%.
+- I villaggi li sceglie il gioco: uno diverso per guerriero, dal più ribelle; a parità, dal più vicino. Se i guerrieri sono più dei villaggi oltre il 70%, partono tutti lo stesso e il −10% vale anche per chi avanza.
+- I numeri sono in `REGOLE.racconto` (`js/compagnia.js`).
+
+Com'è fatto il progetto, come si prova e come si condivide: vedi il [README](README.md).

@@ -5,6 +5,7 @@
 Object.assign(REGOLE,{
   castello:{guerrieri:8,maghe:4}, attesa:7, riposo:3,
   recluta:{guerriero:{ori:100,karma:500,ribelli:20,kg:250},maga:{ori:100,karma:500,ribelli:50,kg:100}},
+  racconto:{ori:50,qui:-10,oltre:70,altrove:-50},     // per ogni guerriero inviato: ribelli in meno qui e in un villaggio oltre il 70%
   arma:{scudo:{n:'Scudo',vita:1000,missioni:25},spada:{n:'Spada',vita:250,danno:20,ricariche:4,missioni:50},arco:{n:'Arco',danno:10,ogni:2,gittata:950,missioni:100},pugnale:{n:'Pugnale',uccisioni:50}},
   raggi:{piena:40,vicina:20,maga:500}});
 const NOMI={
@@ -29,12 +30,28 @@ function equip(m,a){ if(m.arma) return; m.vite=m.vite||{}; if(m.arma) m.vite[m.a
 function levelUp(m){ if(m.liv>1) return; m.liv=2; news(`${m.nome} passa al livello 2 e rivela il suo segno: ${SEGNI[m.segno]}`); }
 function checkLevel(m){ const g=goalOf(m); if(g&&g[0]>=g[1]) levelUp(m); }
 
-/* ---------- reclutamento: uno solo per visita ---------- */
+/* ---------- raccontare la storia di Astra: partono tutti i guerrieri liberati, il karma non cambia ---------- */
+// ogni guerriero va in un villaggio diverso, dal più ribelle; a parità, dal più vicino
+const meteRacconto=n=>VILLAGES.filter(v=>v.i!==R.loc&&!inLuna(v.i)&&R.v[v.i].reb>REGOLE.racconto.oltre).sort((a,b)=>R.v[b.i].reb-R.v[a.i].reb||dKm(a,PLACES[R.loc])-dKm(b,PLACES[R.loc])).slice(0,n);
+const raccontoUtile=L=>L.length>0||R.v[R.loc].reb>0;
+function opzioneRacconto(n){
+  const C=REGOLE.racconto, L=meteRacconto(n), no=!raccontoUtile(L)?`Qui non ci sono ribelli e nessun altro villaggio è oltre il ${C.oltre}%.`:R.gold<C.ori?`Servono ${C.ori} ori: ne hai ${R.gold}.`:'';
+  return {t:`Andate a raccontare la storia di Astra: ${C.ori} ori`,d:no||`${n===1?'Parte l\'unico guerriero':`Partono tutti e ${n}`}. ${inLuna(R.loc)?'':`Ribelli −${-C.qui*n}% qui`}${L.length?`${inLuna(R.loc)?'Ribelli':','} −${-C.altrove}% a ${L.map(v=>v.n).join(', ')}`:''}.`,no,racconto:true};
+}
+function racconta(n){
+  const C=REGOLE.racconto, L=meteRacconto(n), qui=PLACES[R.loc].n; if(!raccontoUtile(L)||R.gold<C.ori) return false;
+  R.gold-=C.ori; addReb(R.loc,C.qui*n); for(const v of L) addReb(v.i,C.altrove);
+  const esito=[PLACES[R.loc],...L].map(v=>`${v.n} ${R.v[v.i].reb}%`).join(', '); R.log.unshift({d:R.day,n:qui,msg:`${n===1?'un guerriero racconta':n+' guerrieri raccontano'} la storia di Astra. Ribelli: ${esito}`,bad:false}); R.log.length=Math.min(R.log.length,40);
+  news(`La storia di Astra corre per la valle: ribelli in calo a ${qui}${!L.length?'':L.length===1?` e ${L[0].n}`:` e in altri ${L.length} villaggi`}`); updateHUD(); save(); return true;
+}
+
+/* ---------- reclutamento: uno solo per visita, oppure tutti a raccontare ---------- */
 const askOpts=(title,opts)=>{ let n=null; fillChoice(title,opts); [...$('choice').lastElementChild.children].forEach((b,i)=>b.disabled=!!opts[i].no); $('choice').classList.remove('hidden'); $('skills').classList.add('hidden'); choosing=i=>{ if(opts[i].no) return; n=i; choosing=null; $('choice').classList.add('hidden'); }; return {done:()=>n!==null,get:()=>n}; };
-function* recruit(w){
+// w: i guerrieri che si presentano (al massimo 5); liberati: quanti sono in tutto
+function* recruit(w,liberati=w.length){
   if(!w.length) return; const F=FIELD, C=REGOLE.recluta; if(G.view) G.view.g=.58;
   for(;;){
-    F.names=true; const q=askOpts('Vuoi reclutare qualcuno? Puoi sceglierne uno solo.',[...w.map(s=>({t:s.nome,d:s.f?'Guerriera o maga':'Guerriero'})),{t:'Nessuno',d:'Tornano tutti a casa.'}]); yield q.done; const k=q.get(); if(k===w.length) break;
+    F.names=true; const chi=[...w.map(s=>({t:s.nome,d:s.f?'Guerriera o maga':'Guerriero'})),opzioneRacconto(liberati),{t:'Nessuno',d:'Tornano tutti a casa.'}], q=askOpts('Vuoi reclutare qualcuno? Puoi sceglierne uno solo, oppure mandarli tutti a raccontare.',chi); yield q.done; const k=q.get(); if(chi[k].racconto){ racconta(liberati); break; } if(k>=w.length) break;
     const s=w[k], g=C.guerriero, m=C.maga, fg=!roomFor('guerriero')&&'Il castello ospita già 8 guerrieri.', coda=inAttesa(), fm=coda<0&&!roomFor('maga')&&'Il castello ospita già 4 maghe.', no=R.gold<100&&`Hai solo ${R.gold} ori.`, W=s.f?'Guerriera':'Guerriero';
     const o=[{t:`${W}: ${g.ori} ori`,d:fg||no||`Ribelli +${g.ribelli}%`,no:fg||no,tipo:'guerriero',ori:g.ori,karma:0},{t:`${W}: ${g.karma} karma`,d:fg||`Karma −${g.karma}, ribelli +${g.ribelli}%`,no:fg,tipo:'guerriero',ori:0,karma:g.karma}];
     if(s.f) o.push({t:`Maga: ${m.ori} ori e ${m.karma} karma`,d:fm||no||`Karma −${m.karma}, ribelli +${m.ribelli}%`+(coda<0?'':`. Diventa viceregina di ${PLACES[coda].n}`),no:fm||no,tipo:'maga',ori:m.ori,karma:m.karma}); o.push({t:'Indietro',d:'Scegli qualcun altro.',back:true});

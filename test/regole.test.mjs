@@ -1,6 +1,7 @@
 // node --test
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync,readdirSync} from 'node:fs';
 import {nuovoGioco} from './gioco.mjs';
 const ok=assert.equal;
 
@@ -21,7 +22,7 @@ test('il giorno 366 è game over',()=>{
 test('i punti mannari di un luogo non cambiano, con e senza capobranco',()=>{
   const g=nuovoGioco(); for(const p of [0,10,990,2990,3000,7770,20000]) for(let i=0;i<20;i++) ok(g(`R.capi={}; inCampo(${i},${p}); leftPoints()`),p);
 });
-const capo="FIELD.foes.find(f=>f.tipo==='capo')", scontro=`inCampo(0,5000); FIELD.beasts=[]; var c=${capo}; c.awake=true; c.x=P.x+300;`;
+const capo="FIELD.foes.find(f=>f.tipo==='capo')", scontro=`R.day=Math.max(R.day,6); inCampo(0,5000); FIELD.beasts=[]; var c=${capo}; c.awake=true; c.x=P.x+300;`;
 const scegli=n=>`FIELD.foes=[c]; c.meta=true; hit(c,1e5); for(let i=0;i<400&&!choosing;i++){ update(1/60); if(talk) nextBubble(); } choosing(${n}); update(1/60);`;
 test('capobranco: vita tripla e morso per 1,5; senza collare normali',()=>{
   const g=nuovoGioco(); for(let i=0;i<30;i++){ g(scontro); const v=g('c.max'); ok(v>=1500&&v<=3000&&v%3===0,true); } ok(g('morsoDi(c).join()'),'90,270');
@@ -36,10 +37,10 @@ test('se è già solo a metà vita non si nasconde',()=>{ const g=nuovoGioco(); 
 test('ucciderlo: 28 giorni senza capobranco e mannari dimezzati solo nella sua regione',()=>{
   const g=nuovoGioco(); g(scontro+scegli(0)); ok(g('leftCount()'),0); ok(g('R.due'),5000); ok(g('G.karma'),0);
   g('inCampo(1,9000)'); ok(g(`!!${capo}`),false); ok(g('FIELD.foes.filter(f=>f.l===2).every(f=>f.max<=500&&morsoDi(f).join()==="30,90")'),true); g('inCampo(9,9000)'); ok(g(`!!${capo}&&FIELD.foes[0].str===1`),true);
-  g('R.day=27; inCampo(1,9000)'); ok(g(`!!${capo}`),false); g('R.day=28; inCampo(1,9000)'); ok(g(`!!${capo}&&${capo}.str===1.5&&FIELD.foes[0].str===1`),true);
+  g('R.day=33; inCampo(1,9000)'); ok(g(`!!${capo}`),false); g('R.day=34; inCampo(1,9000)'); ok(g(`!!${capo}&&${capo}.str===1.5&&FIELD.foes[0].str===1`),true);
 });
 test('il collare: karma +1000 una volta sola, poi torna dopo una luna',()=>{
-  const g=nuovoGioco(); g(scontro+scegli(1)); ok(g('G.karma'),1000); g('R.day=27; inCampo(0,5000)'); ok(g(`!!${capo}`),false); g('R.day=28; '+scontro); ok(g('opzioniCapo(c).map(o=>!!o.no).join()'),'false,true,false');
+  const g=nuovoGioco(); g(scontro+scegli(1)); ok(g('G.karma'),1000); g('R.day=33; inCampo(0,5000)'); ok(g(`!!${capo}`),false); g('R.day=34; '+scontro); ok(g('opzioniCapo(c).map(o=>!!o.no).join()'),'false,true,false');
   g(scegli(1)); ok(g('G.karma'),1000); ok(g('!!choosing'),true);
 });
 test('lo spirito: con la prossima maga il villaggio entra nel regno della Luna',()=>{
@@ -86,4 +87,69 @@ test('al colpo mortale Astra beve da sola, prima la pozione e poi l\'elisir, anc
 test('si portano al massimo 3 pozioni e 1 elisir',()=>{
   const g=nuovoGioco(); g("inCampo(28,0); R.gold=500; R.poz=[0,0]; runScene(shop(SIGNORE[0])); for(const n of [0,0,0,0,0,1,1]){ for(let i=0;i<5&&!choosing;i++) stepScene(1); choosing(n); stepScene(1); }");
   ok(g('R.poz.join()'),'3,1'); ok(g('R.gold'),420);
+});
+const liberati=(n,altro='')=>`runScene(null); inCampo(0,0); FIELD.foes=[]; FIELD.party=[]; R.saved=[]; for(let i=0;i<${n};i++) R.saved.push(nameWarrior(newWarrior('man'))); R.v.forEach(v=>v.reb=10); R.v[0].reb=20; R.gold=60; ${altro} runScene(recruit(R.saved.slice(0,5),R.saved.length)); for(let i=0;i<9&&!choosing;i++) stepScene(1);`;
+test('il racconto: 50 ori, −10% qui per guerriero, −50% ai villaggi più ribelli, karma fermo',()=>{
+  const g=nuovoGioco(); g(liberati(3,'R.v[0].reb=45; R.v[5].reb=100; R.v[6].reb=71; R.v[7].reb=90; R.v[8].reb=80; R.v[9].reb=70;')+' choosing(3); stepScene(1)');
+  ok(g('R.gold'),10); ok(g('G.karma'),0); ok(g('R.v[0].reb'),15); ok(g('[5,6,7,8,9].map(i=>R.v[i].reb).join()'),'50,71,40,30,70'); ok(g('R.team.length'),0); ok(g('loadSave().v[5].reb'),50);
+});
+test('il racconto manda tutti i liberati, anche oltre i cinque che si presentano, e non fa mai salire i ribelli',()=>{
+  const g=nuovoGioco(); g(liberati(7,'R.v[0].reb=90; for(let i=5;i<13;i++) R.v[i].reb=100;')+' var prima=R.v.map(v=>v.reb); choosing(5); stepScene(1)'); ok(g('R.v[0].reb'),20); ok(g('R.v.filter(v=>v.reb===50).length'),7); ok(g('R.v.filter(v=>v.reb===100).length'),1); ok(g('R.v.every((v,i)=>v.reb<=prima[i])'),true);
+});
+test('il racconto vale anche solo per il villaggio liberato, ma non senza ori o senza ribelli da calmare',()=>{
+  const g=nuovoGioco(); g(liberati(2)+' choosing(2); stepScene(1)'); ok(g('R.v[0].reb'),0); ok(g('R.gold'),10);
+  for(const altro of ['R.v[5].reb=100; R.gold=49;','R.v[0].reb=0; R.v[5].reb=70;']){ g(liberati(2,altro)); const prima=g('R.gold+"|"+R.v.map(v=>v.reb)'); g('choosing(2); stepScene(1)'); ok(g('!!choosing'),true); ok(g('R.gold+"|"+R.v.map(v=>v.reb)'),prima); }
+});
+test('i capibranco compaiono solo dal settimo giorno',()=>{
+  const g=nuovoGioco(); g('R.day=5; inCampo(0,9000)'); ok(g(`!!${capo}`),false); assert.match(g('testoBranco(PLACES[0])'),/si mostrerà dal 19 marzo/); g('R.day=6; inCampo(0,9000)'); ok(g(`!!${capo}`),true);
+});
+test('dal settimo giorno una fata ricorda i collari, ogni sette giorni, finché mancano',()=>{
+  const g=nuovoGioco(); g('G.dawn=0; R.day=5; passi(2)'); ok(g('R.ricordo'),undefined); g('R.day=6; updateReign(1/60); update(1/60)'); ok(g('!!G.fata'),true); g('passi(20)'); ok(g('R.ricordo'),6); ok(g('!!G.fata'),false); ok(g('G.karma'),0); ok(g('loadSave().ricordo'),6);
+  g('R.day=12; updateReign(1/60); update(1/60)'); ok(g('!!G.fata'),false); g('R.finale=true; R.collari={N:1,NE:1,E:1,S:1,SO:1,O:1}; R.day=13; updateReign(1/60); update(1/60)'); ok(g('!!G.fata'),false);
+});
+const tieni=(i,s)=>`FIELD.cd=[0,0,0,0]; premi(${i}); for(let k=0;k<${Math.round(s*60)};k++) updateMagie(1/60); lascia(${i});`;
+const campo='inCampo(0,0); FIELD.beasts=[]; P.x=1500; P.f=1; G.vita=1000;';
+test('sfera oscura: due bersagli al 60%, solo sotto −1000',()=>{
+  const g=nuovoGioco(); g(campo+"var a=nemico('',1700), b=nemico('',1800); FIELD.foes=[a,b]; G.karma=-1000; cast(0)"); ok(g('FIELD.orbs.length'),1);
+  g("FIELD.orbs=[]; FIELD.cd=[0,0,0,0]; G.karma=-1001; cast(0)"); ok(g('FIELD.orbs.length'),2); ok(g('new Set(FIELD.orbs.map(o=>o.g)).size'),2);
+  g('for(const f of FIELD.foes) f.st="stun",f.t=9; for(let i=0;i<60;i++) updateField(1/60)'); ok(g('[a,b].every(f=>900-f.hp>=18&&900-f.hp<=30)'),true);
+});
+test('raggio oscuro: un secondo di carica per il triplo dei danni; con la luce ×1,25 senza carica',()=>{
+  const g=nuovoGioco(), danno=(k,s)=>g(campo+`mouse.seen=false; G.karma=${k}; var f=nemico('',1700); ${tieni(2,s)} 900-f.hp`);
+  ok(danno(0,0),100); ok(danno(-1500,.5),100); ok(danno(-1500,1.1),300); ok(danno(1000,0),100); ok(danno(1001,0),125);
+});
+test('cerchio oscuro: segue Astra per 30 secondi e ogni uccisione costa 1 karma',()=>{
+  const g=nuovoGioco(); g(campo+`G.karma=-1500; var f=nemico('',1600); ${tieni(1,.5)}`); ok(g('!!FIELD.oscuro'),false); g('FIELD.foes=[f=nemico("",1600)]; '+tieni(1,1.1)); ok(g('!!FIELD.oscuro'),true);
+  g('var lontano=nemico("",2600); FIELD.foes=[f,lontano]; for(let k=0;k<120;k++) updateMagie(1/60)'); ok(g('f.hp<900'),true); ok(g('lontano.hp'),900); g('f.hp=1; for(let k=0;k<61;k++) updateMagie(1/60)'); ok(g('FIELD.foes.length'),1); ok(g('G.karma'),-1501);
+  g('for(let k=0;k<26*60;k++) updateMagie(1/60)'); ok(g('!!FIELD.oscuro'),true); g('for(let k=0;k<120;k++) updateMagie(1/60)'); ok(g('!!FIELD.oscuro'),false); g('freeFoe(lontano)'); ok(g('G.karma'),-1501);
+});
+const branco="nemico('',1600); var mk=(l,x)=>({...FIELD.foes[0],l,x,hp:50}); FIELD.foes=[mk(0,1700),mk(0,1300),mk(0,2900),mk(1,1800),mk(1,2800),mk(2,2000)];";
+test('cerchio di luce: 2 secondi per i cuccioli, 5 anche per il livello 1, pagando in vita',()=>{
+  const g=nuovoGioco(); g(campo+branco+'G.karma=1001; '+tieni(1,2.1)); ok(g('G.vita'),970); ok(g('FIELD.foes.map(f=>f.l).join()'),'1,1,2');
+  g(campo+branco+tieni(1,5.1)); ok(g('G.vita'),870); ok(g('FIELD.foes.map(f=>f.l).join()'),'2'); ok(g("FIELD.beasts.filter(b=>b.k==='wolf').every(b=>b.calm)"),true);
+  g(campo+branco+'G.vita=95; '+tieni(1,5.1)); ok(g('G.vita'),15); ok(g('FIELD.foes.map(f=>f.l).join()'),'1,2');
+  g(campo+branco+'G.karma=1000; premi(1)'); ok(g('!!FIELD.carica'),false); ok(g('FIELD.foes.some(f=>!f.l)'),true); ok(g('G.vita'),1000);
+});
+test('aura oscura: sotto −2000 chi morde riceve il 25% del danno',()=>{
+  const g=nuovoGioco(); g(campo+"G.karma=-2000; var f=nemico('',1560); P.inv=0; bite([100,100],f)"); ok(g('f.hp'),900); g('G.karma=-2001; P.inv=0; f.bt=0; bite([100,100],f)'); ok(g('f.hp'),875); ok(g('G.vita'),800);
+});
+test('aura chiara: la fata viene al castello solo sopra 2000 e senza acquisti costa 500 karma',()=>{
+  const g=nuovoGioco(), attendi='for(let i=0;i<900&&!choosing;i++){ update(1/60); if(talk) nextBubble(); }', fine='for(let i=0;i<900&&G.fata;i++){ update(1/60); if(talk) nextBubble(); }';
+  g('R.gold=100; G.karma=2000; chiamaFata()'); ok(g('!!G.fata'),false); g(`G.karma=2600; chiamaFata(); ${attendi} choosing(2); ${fine}`); ok(g('G.karma'),2100); ok(g('!!G.fata'),false);
+  g(`chiamaFata(); ${attendi} choosing(0); update(1/60); ${attendi} choosing(2); ${fine}`); ok(g('G.karma'),2100); ok(g('R.gold'),90); ok(g('R.poz[0]'),1);
+  g('R.gold=0; chiamaFata()'); ok(g('!!G.fata'),false);
+});
+test('ogni suono chiamato nel gioco esiste e ha valori validi',()=>{
+  const g=nuovoGioco(), nomi=new Set(); for(const f of readdirSync(new URL('../js/',import.meta.url))) for(const [,a] of readFileSync(new URL('../js/'+f,import.meta.url),'utf8').matchAll(/suon[oa]\(([^;]*?)\)/g)) for(const [,n] of a.matchAll(/(?<!===)'(\w+)'/g)) if(n!=='nome') nomi.add(n);
+  ok(nomi.size>35,true); for(const n of nomi) ok(g(`!!SUONI['${n}']`),true,n); ok(g("Object.values(SUONI).flat().every(s=>s.slice(1).every(n=>Number.isFinite(n)&&n>=0)&&s[1]>0&&s[2]>0&&s[3]>0)"),true);
+});
+test('con tutti e sei i collari arriva il finale, una volta sola, e il regno può continuare',()=>{
+  const g=nuovoGioco(), sei='R.collari={N:1,NE:1,E:1,S:1,SO:1,O:1};'; g('R.day=50; R.ricordo=50; R.collari={N:1,NE:1,E:1,S:1,SO:1}; passi(2)'); ok(g('!!R.finale'),false); ok(g('G.mode'),'play');
+  g(sei+'inCampo(0,0); passi(3)'); ok(g('!!R.finale'),false); g('FIELD=null; R.loc=HOME; onThrone(); passi(30)'); ok(g('R.finale'),true); ok(g('G.mode'),'end'); ok(g('R.done'),false); ok(g('loadSave().finale'),true);
+  g("$('fCont').onclick(); R.v.forEach(v=>v.reb=0); passi(10)"); ok(g('G.mode'),'play'); ok(g('G.fata'),false); g('beginReign(loadSave()); passi(10)'); ok(g('G.mode'),'play');
+  g('R.day=365; R.h=20; newNight()'); ok(g('R.done'),true); assert.match(g("$('yTxt').textContent"),/sei collari/);
+});
+test('crescita dei mannari tra 80 e 750 a notte, e paura al 5% oltre 10.000 punti',()=>{
+  const g=nuovoGioco(); ok(g('Array.from({length:3000},growth).every(n=>n>=80&&n<=750&&n%10===0)'),true);
+  g('R.inf.fill(0); R.inf[0]=10000; R.inf[1]=10010; R.v[0].reb=R.v[1].reb=20; fearNight()'); ok(g('R.v[0].reb+"|"+R.v[1].reb'),'20|25'); ok(readFileSync(new URL('../index.html',import.meta.url),'utf8').includes(`aumentano del ${g('REGOLE.paura.ribelli')}% al giorno`),true);
 });

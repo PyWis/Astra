@@ -51,7 +51,7 @@ function* meeting(){
   if(w.length){ F.speaker=1+rint(0,w.length-1); const g=F.party[F.speaker]; NAMES.giovane=`${g.st.nome}, ${g.st.f?'guerriera':'guerriero'}`; yield say('giovane',pick(B.giovani).replaceAll('{o}',g.st.f?'a':'o')); }
   yield say('astra',D[2]);
   askReward(); yield ()=>!choosing;
-  F.party.forEach(q=>{ if(q.kind!=='capo') q.umore=''; }); yield* recruit(w);
+  F.party.forEach(q=>{ if(q.kind!=='capo') q.umore=''; }); yield* recruit(w,(R.saved||[]).length);
   R.saved=[]; save(); F.meet=false; $('skills').classList.remove('hidden'); P.inv=1.2; G.free=true; G.view=null; callMount(); const door=farDoor(P.x); F.party.forEach((q,j)=>{ q.umore=''; q.tx=F.hired===j&&j&&F.toCart?P.x-Math.sign(P.x-F.mx||1)*297:door+j*12; q.go=true; q.leave=true; }); seatUI();
 }
 function updateParty(dt){ const F=FIELD; if(F.meet) F.beasts=F.beasts.filter(b=>!((b.k==='man'||b.k==='woman')&&(b.gone+=dt*2.5)>1)); if(!F.party) return; for(const q of F.party){ if(!q.go) continue; const d=q.tx-q.x, sp=(q.leave?175:q.kind==='capo'?165:180)*dt; if(Math.abs(d)<=sp){ q.x=q.tx; q.go=false; if(q.leave) q.gone=.01; else q.f=Math.sign(P.x-q.x)||1; } else { q.f=Math.sign(d); q.x+=q.f*sp; q.ph+=dt*(q.kind==='capo'?9:10.5); } }

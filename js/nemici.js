@@ -10,7 +10,7 @@ Object.assign(REGOLE,{
   schivata:{durata:.22,velocita:900,ric:.9},
   parata:{finestra:.24,ric:.8,stordito:1.3,danno:60,ricarica:1.5},   // ricarica: secondi tolti alle magie
   sasso:{morso:[60,110],danno:140},
-  capobranco:{puntiMin:3000,costo:2000,vita:3,morso:1.5,onda:[70,130],ululato:10}});
+  capobranco:{dalGiorno:7,ricordo:7,puntiMin:3000,costo:2000,vita:3,morso:1.5,onda:[70,130],ululato:10}});
 const TIPI={
   ombra:{n:'Un\'ombra',vita:.65,avviso:'Un\'ombra: corre alle tue spalle. Schiva o voltati e para',tinta:'rgba(70,45,150,.42)',filo:'rgba(185,150,255,.9)'},
   lanciatore:{n:'Un lanciatore',vita:.8,avviso:'Un lanciatore: resta lontano e tira sassi. Una parata li rimanda indietro',tinta:'rgba(165,120,50,.42)',filo:'rgba(255,205,120,.9)'},
@@ -19,7 +19,7 @@ const CAPIBRANCO={N:'Fenrulf',NE:'Grimfang',E:'Eisenmaul',S:'Mangialuna',SO:'San
 const TIPO0=()=>{ const k=Math.random(), t=REGOLE.tipi; return k<t.ombra?'ombra':k<t.ombra+t.lanciatore?'lanciatore':''; };
 // il capobranco si mostra nei villaggi molto infestati della sua regione, se non è via per una luna.
 // vita e morso si moltiplicano rispetto a un mannaro di livello 2; senza collare sono normali
-const capoQui=(pl,pts)=>!!pl.r&&R.day>=((R.capi||{})[pl.r]||0)&&pts>=REGOLE.capobranco.puntiMin;
+const capoQui=(pl,pts)=>!!pl.r&&R.day>=REGOLE.capobranco.dalGiorno-1&&R.day>=((R.capi||{})[pl.r]||0)&&pts>=REGOLE.capobranco.puntiMin;
 function addCapo(foes,pl){
   const C=REGOLE.capobranco, x=LOC.w-520, libero=!!R.collari[pl.r], vita=Math.round(rint(...REGOLE.mannari[2].vita)*(libero?1:C.vita)); foes.push({l:2,tipo:'capo',nome:CAPIBRANCO[pl.r],reg:pl.r,costo:C.costo,x,home:x,hide:false,awake:false,y:GY,f:-1,vx:0,vy:0,hp:vita,max:vita,str:libero?1:C.morso,sp:150,s:1.5,st:'run',t:0,cd:.8,ulu:3,ph:0,hurt:0,seed:Math.random()});
 }
@@ -40,13 +40,13 @@ function mossaSpeciale(f,dt,dx,ad,dir){
   if(f.tipo==='lanciatore'){
     if(f.st==='run'){ f.f=dir; const v=ad<290?-dir*f.sp*1.15:ad>540?dir*f.sp:0; f.vx=lerp(f.vx,v,1-Math.exp(-dt*6)); f.x+=f.vx*dt; f.ph+=Math.abs(f.vx)*dt/26; if(f.vx*dir<-20) f.f=-dir;
       if(f.cd<=0&&!P.down){ if(ad<95) setSt(f,'wind',.4); else if(ad<680) setSt(f,'mira',.65); } return true; }
-    if(f.st==='mira'){ f.f=dir; if(f.t<=0){ const T=clamp(ad/520,.5,1.15), g=1300, x=f.x+dir*24*f.s, y=f.y-135*f.s; F.sassi.push({k:'sasso',x,y,vx:(P.x+P.vx*T*.9-x)/T,vy:(P.y-55-y-.5*g*T*T)/T,g,t:0,r:rnd(0,6),chi:f}); setSt(f,'run',0); f.cd=rnd(1.7,2.5); } return true; }
+    if(f.st==='mira'){ f.f=dir; if(f.t<=0){ const T=clamp(ad/520,.5,1.15), g=1300, x=f.x+dir*24*f.s, y=f.y-135*f.s; suono('lancio',f.x); F.sassi.push({k:'sasso',x,y,vx:(P.x+P.vx*T*.9-x)/T,vy:(P.y-55-y-.5*g*T*T)/T,g,t:0,r:rnd(0,6),chi:f}); setSt(f,'run',0); f.cd=rnd(1.7,2.5); } return true; }
   }
   if(f.tipo==='capo'){
     f.ulu-=dt;
-    if(f.st==='run'&&f.cd<=0&&!P.down){ if(f.ulu<=0){ setSt(f,'ulula',1); f.ulu=REGOLE.capobranco.ululato; news(`${f.nome} chiama il branco`,true); return true; } if(ad>140&&ad<560&&Math.random()<dt*1.6){ setSt(f,'crouch',.5); return true; } }
+    if(f.st==='run'&&f.cd<=0&&!P.down){ if(f.ulu<=0){ setSt(f,'ulula',1); suono('ululato',f.x); f.ulu=REGOLE.capobranco.ululato; news(`${f.nome} chiama il branco`,true); return true; } if(ad>140&&ad<560&&Math.random()<dt*1.6){ setSt(f,'crouch',.5); return true; } }
     if(f.st==='ulula'){ f.f=dir; shake(3); if(f.t<=0){ G.rings.push({x:f.x,y:f.y-150,r:20,v:900,t:0,d:.8,flat:.6}); for(const o of F.foes) if(o!==f&&Math.abs(o.x-f.x)<1100){ if(o.hide){ o.hide=false; dust(o.x,GY,8); } o.awake=true; if(!(o.furia>0)) o.sp*=1.35; o.furia=5; } f.st='run'; f.cd=.5; } return true; }
-    if(f.st==='slam'){ f.vy+=1750*dt; f.x+=f.vx*dt; f.y+=f.vy*dt; if(f.y>=GY){ f.y=GY; f.st='run'; f.cd=1.1; f.vx=0; shake(13); dust(f.x,GY,16); for(const q of [-1,1]) F.onde.push({k:'onda',x:f.x+q*50,dir:q,t:0}); } return true; }
+    if(f.st==='slam'){ f.vy+=1750*dt; f.x+=f.vx*dt; f.y+=f.vy*dt; if(f.y>=GY){ f.y=GY; f.st='run'; f.cd=1.1; f.vx=0; shake(13); suono('schianto',f.x); dust(f.x,GY,16); for(const q of [-1,1]) F.onde.push({k:'onda',x:f.x+q*50,dir:q,t:0}); } return true; }
   }
   return false;
 }
@@ -66,17 +66,17 @@ function updateTiri(dt){ // sassi e onde
 /* ---------- schivata e parata ---------- */
 const puoMuoversi=()=>FIELD&&LOC!==HALL&&G.mode==='play'&&!FIELD.meet&&!P.down&&!talk&&!choosing&&!mapOpen;
 function schiva(){
-  if(!puoMuoversi()||P.dashCd>0) return; const S=REGOLE.schivata; P.dash=S.durata; P.dashCd=S.ric; P.dashDir=(keys.R?1:0)-(keys.L?1:0)||P.f; P.guard=0; pose(ASTRA.dash,S.durata); dust(P.x,P.y,6);
+  if(!puoMuoversi()||P.dashCd>0) return; const S=REGOLE.schivata; suono('schivata'); P.dash=S.durata; P.dashCd=S.ric; P.dashDir=(keys.R?1:0)-(keys.L?1:0)||P.f; P.guard=0; pose(ASTRA.dash,S.durata); dust(P.x,P.y,6);
   for(const f of FIELD.foes) if(f.st==='cling'){ setSt(f,'stun',.6); f.vx=-P.dashDir*260; }
   G.cling=0;
 }
-function para(){ if(!puoMuoversi()||P.guardCd>0||P.dash>0) return; const A=REGOLE.parata; P.guard=A.finestra; P.guardCd=A.ric; pose(ASTRA.guard,A.finestra+.1); }
+function para(){ if(!puoMuoversi()||P.guardCd>0||P.dash>0) return; const A=REGOLE.parata; suono('para'); P.guard=A.finestra; P.guardCd=A.ric; pose(ASTRA.guard,A.finestra+.1); }
 function passoSchivata(dt){ P.guard=Math.max(0,(P.guard||0)-dt); P.guardCd=Math.max(0,(P.guardCd||0)-dt); P.dashCd=Math.max(0,(P.dashCd||0)-dt); if(!(P.dash>0)) return; P.dash-=dt; P.vx=P.dashDir*(P.dash>0?REGOLE.schivata.velocita:300); P.f=P.dashDir; if(!CALM) trail(P.x,P.y-50,1); }
 // chiamata da bite(): true se il colpo non arriva
 function evitato(by){
   if(P.dash>0){ if(!P.scansa||G.t-P.scansa>.5){ P.scansa=G.t; float(P.x,P.y-135,'Schivata','#cfe4fb'); } by.bt=.3; return true; }
   if(!(P.guard>0)||by.k==='onda'||(Math.sign(by.x-P.x)||P.f)!==P.f) return false;
-  const A=REGOLE.parata, F=FIELD; by.bt=.5; P.guardCd=.12; P.inv=Math.max(P.inv,.12); G.stop=.09; G.flash=Math.max(G.flash,.25); shake(7); float(P.x,P.y-140,'Parata!','#ffe9a8'); G.rings.push({x:P.x+P.f*30,y:P.y-62,r:8,v:420,t:0,d:.3,flat:1}); for(let i=0;i<4;i++) F.cd[i]=Math.max(0,F.cd[i]-A.ricarica);
+  const A=REGOLE.parata, F=FIELD; suono('parata'); by.bt=.5; P.guardCd=.12; P.inv=Math.max(P.inv,.12); G.stop=.09; G.flash=Math.max(G.flash,.25); shake(7); float(P.x,P.y-140,'Parata!','#ffe9a8'); G.rings.push({x:P.x+P.f*30,y:P.y-62,r:8,v:420,t:0,d:.3,flat:1}); for(let i=0;i<4;i++) F.cd[i]=Math.max(0,F.cd[i]-A.ricarica);
   if(by.k==='sasso') by.back=true; else if(F.foes.includes(by)){ hit(by,A.danno,P.f*240,true); if(F.foes.includes(by)){ setSt(by,'stun',by.tipo==='capo'?.8:A.stordito); by.vx=P.f*240; } }
   return true;
 }
