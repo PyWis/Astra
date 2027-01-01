@@ -14,9 +14,9 @@ const nuovoFenrir=()=>({fase:0,bosco:null,villaggio:null,cacciata:false});
 const faseFenrir=()=>R?.fenrir?.fase||0, inMissioneFenrir=()=>faseFenrir()>0&&faseFenrir()<4;
 const eCarro=k=>!!k&&!!REGOLE.cavalcature[k].speciale&&portaKg(k)>0, senzaNemici=()=>!!FIELD&&!leftCount();
 // il carico viaggia solo sui carri speciali, finché il villaggio non è libero
-const materiale=k=>faseFenrir()===2&&eCarro(k)&&!(R.loc===R.fenrir.villaggio&&senzaNemici())?REGOLE.fenrir.kg:0, stiva=k=>portaKg(k)-materiale(k);
+const materiale=k=>faseFenrir()===2&&eCarro(k)&&!(R.loc===R.fenrir.villaggio&&senzaNemici())?REGOLE.fenrir.kg:0, stiva=k=>portaKg(k)-materiale(k)-kgOpere(k);
 const metaFenrir=()=>faseFenrir()===1?R.fenrir.bosco:faseFenrir()===2?R.fenrir.villaggio:null;
-const carroGiusto=()=>eCarro(R.mount)&&(faseFenrir()===2||!aboard().length), nelLuogo=p=>(/^Bosco/.test(p.n)?'al ':p.forest?'alla ':'a ')+p.n;
+const carroGiusto=()=>eCarro(R.mount)&&(faseFenrir()===2||(!aboard().length&&!kgOpere(R.mount))), nelLuogo=p=>(/^Bosco/.test(p.n)?'al ':p.forest?'alla ':'a ')+p.n;
 const boscoPeggiore=()=>FORESTS.map((_,i)=>28+i).filter(i=>R.inf[i]>0).sort((a,b)=>R.inf[b]-R.inf[a]||a-b)[0];
 // lontano dal bosco, con pochi ribelli; se non ce n'è nessuno, fra i meno ribelli
 function villaggioLontano(da){ const L=VILLAGES.filter(v=>!inLuna(v.i)), T=L.length?L:VILLAGES, min=Math.min(...T.map(v=>R.v[v.i].reb)), max=Math.max(REGOLE.fenrir.ribelliMax,min); return T.filter(v=>R.v[v.i].reb<=max).sort((a,b)=>dKm(b,PLACES[da])-dKm(a,PLACES[da]))[0]; }

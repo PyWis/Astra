@@ -20,10 +20,10 @@ const MISSIONI_SPECIALI=4;
 const nuoviCarri=()=>({avuti:[],attiva:null,attende:false,chiedi:true,luna:-99,cocchiera:null,galoppo:-1});
 const portaKg=k=>REGOLE.cavalcature[k]?.kg||0, haCavalcatura=k=>k==='guerra'?!R.carri.avuti.includes('babieca'):!REGOLE.cavalcature[k].speciale||R.carri.avuti.includes(k);
 // il carro di Freya è più lento se porta qualcuno
-const carico=()=>R.loc===HOME?R.team.some(m=>m.prep&&ready(m))||materiale(R.pick)>0:aboard().length>0||materiale(R.mount)>0;
+const carico=()=>R.loc===HOME?R.team.some(m=>m.prep&&ready(m))||materiale(R.pick)>0||kgOpere(R.pick)>0:aboard().length>0||materiale(R.mount)>0||kgOpere(R.mount)>0;
 const velocita=k=>{ const m=REGOLE.cavalcature[k]; return m.vCarico&&carico()?m.vCarico:m.vPoi&&R.carri.galoppo===R.day?m.vPoi:m.v; };
 // chi non ci sta più, cambiando cavalcatura, resta al castello
-function alleggerisci(){ const L=R.team.filter(m=>m.prep&&ready(m)); while(L.length&&L.reduce((s,m)=>s+kgPair(m),0)>stiva(R.pick)) L.pop().prep=false; }
+function alleggerisci(){ limitaOpere(R.pick); const L=R.team.filter(m=>m.prep&&ready(m)); while(L.length&&L.reduce((s,m)=>s+kgPair(m),0)>stiva(R.pick)) L.pop().prep=false; }
 
 /* ---------- quando si propone, quando è compiuta ---------- */
 const missioneDi=k=>R.carri.attiva?.k===k?R.carri.attiva:null, lunaPiena=()=>moonName()==='luna piena';
@@ -79,7 +79,7 @@ function ottieni(k){
   R.log.unshift({d:R.day,n:'Castello',msg:s,bad:false}); R.log.length=Math.min(R.log.length,40); if(X.karma) addKarma(X.karma,s); news(s); updateHUD(); save();
 }
 // fuori dal castello il carro prende subito il posto della vecchia cavalcatura, se porta chi è a bordo
-function arrivaCarro(k,dir){ const F=FIELD; if(LOC===HALL||!F) return; if(sumKg(aboard())>portaKg(k)){ news(`Il ${REGOLE.cavalcature[k].d} ti aspetta al castello: qui siete troppi`); return; } R.mount=k; F.mf=dir; F.mx=P.x-dir*(halfW()+300); F.call=F.mgo=true; save(); }
+function arrivaCarro(k,dir){ const F=FIELD; if(LOC===HALL||!F) return; if(sumKg(aboard())+pesoDi(OP().carico)>portaKg(k)){ news(`Il ${REGOLE.cavalcature[k].d} ti aspetta al castello: qui siete troppi`); return; } R.mount=k; F.mf=dir; F.mx=P.x-dir*(halfW()+300); F.call=F.mgo=true; save(); }
 
 /* ---------- Freya ---------- */
 function boscoLiberato(){ const a=missioneDi('freya'); if(!a||!PLACES[R.loc].forest) return ''; if(!a.boschi.includes(R.loc)) a.boschi.push(R.loc); return ` · Carro di Freya: ${a.boschi.length} boschi su ${REGOLE.carri.freya.boschi}`.replace('1 boschi','1 bosco'); }
