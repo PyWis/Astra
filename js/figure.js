@@ -183,7 +183,7 @@ function render(t){
   if(LOC===HALL) drawHall(t); else drawField(t); drawCircle(t); if(LOC!==HALL) drawCreatures(t);
   if(LOC===HALL&&G.oscuro){ drawFenrir(t); drawEcate(t,k); }
   if(LOC===HALL&&!G.oscuro) for(const g of G.guards) drawFig(g,t,paintGuard,k,'rgba(165,195,240,.6)');
-  if(LOC===HALL){ if(!G.presa&&!G.oscuro) drawGuests(); drawMoonbeam(1/60); }
+  if(LOC===HALL){ if(!G.oscuro) drawForziere(t); if(!G.presa&&!G.oscuro) drawGuests(); drawMoonbeam(1/60); }
   if(G.crown&&LOC===HALL){ const c=G.crown; ctx.save(); ctx.translate(c.x,c.y); ctx.rotate(c.r); ctx.scale(2.1,2.1); ctx.translate(0,2.6); paintCrown(); ctx.restore(); glow(c.x,c.y,26,'255,215,130',.35); }
   if(G.king){ G.king.talkMouth=talk&&talk.who==='re'&&talk.n<talk.text.length; drawFig(G.king,t,paintKing,k,G.king.hurt?'rgba(150,215,255,1)':'rgba(255,205,140,.6)'); if(G.king.sit) sprite('arm',G.king.x,G.king.y,60,90,75,82,paintArm); }
   if(LOC===HALL) drawSpirit(t); drawAura(t); drawCollari(t); if(LOC===HALL) drawVolo(); if(LOC!==HALL&&FIELD) drawMagie(t);
