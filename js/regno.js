@@ -65,16 +65,16 @@ function updateReign(dt){
   if(mapOpen||choosing||(R.due&&LOC!==HALL)||(LOC!==HALL&&FIELD&&FIELD.meet)||G.wed||G.fata) return;            // consultare la mappa non costa tempo
   const h0=R.h; R.h+=dt*REGOLE.minutiAlSecondo/60;
   if(h0<REGOLE.arrivoEsattore&&R.h>=REGOLE.arrivoEsattore) collect();
-  if(R.h>=REGOLE.alba) newNight();
+  if(R.h>=REGOLE.alba){ if(LOC!==HALL&&P.down) return; if(battagliaAperta()) runScene(tregua()); else newNight(); }
 }
 // il giorno passa in un attimo: al castello è gratis, fuori si paga la locanda e la cavalcatura
 function newNight(){
   if(R.h<REGOLE.arrivoEsattore) collect();
-  const away=R.loc!==HOME, notes=[]; if(away){ R.inf[R.loc]+=leftPoints(); FIELD=null; }
+  const away=R.loc!==HOME, notes=[], ospite=away&&!!(R.battaglia=istantanea()); if(away){ R.inf[R.loc]+=leftPoints(); FIELD=null; }
   notes.push(...dawnTeam()); R.day++; R.h=REGOLE.tramonto; G.dawn=1.25; suono('alba'); { const s=teamNight(); if(s) notes.push(s); } R.inf=R.inf.map(p=>p+growth()); { const s=fearNight(); if(s) notes.push(s); } { const s=avvisoRivolta(); if(s) notes.push(s); }
   if(away){
-    if(PLACES[R.loc].forest){ const f=PLACES[R.loc]; R.loc=VILLAGES.slice().sort((a,b)=>dKm(a,f)-dKm(b,f))[0].i; notes.push(`Alba: Astra si rifugia a ${PLACES[R.loc].n}`); } else notes.push(`Astra ha dormito a ${PLACES[R.loc].n}`);
-    const m=REGOLE.cavalcature[R.mount], c=REGOLE.locanda+(m?m.c:0), p=pay(c); notes.push(`locanda e ${m?m.d:'cavallo'} ${p?'−'+p:'0'} ${p===1?'oro':'ori'}`); }
+    if(PLACES[R.loc].forest){ const f=PLACES[R.loc]; R.loc=villaggioVicino(f.i); notes.push(`Alba: Astra si rifugia a ${PLACES[R.loc].n}`); } else notes.push(ospite?`Ospite di ${PLACES[R.loc].n}: la battaglia riprende`:`Astra ha dormito a ${PLACES[R.loc].n}`);
+    const m=REGOLE.cavalcature[R.mount], c=(ospite?0:REGOLE.locanda)+(m?m.c:0), p=pay(c); notes.push(`${ospite?'':'locanda e '}${m?m.d:'cavallo'} ${p?'−'+p:'0'} ${p===1?'oro':'ori'}`); }
   if(R.day>=REGOLE.giorniRegno){ endReign(); return; }
   if(R.loc===HOME){ if(LOC!==HALL) onThrone(); } else enterPlace();
   if(notes.length) news(notes.join(' · ')); sel=R.loc===HOME?(today()<=28?today()-1:0):R.loc; seatUI(); updateHUD(); save(); renderPanel();
@@ -82,11 +82,11 @@ function newNight(){
 /* ---------- viaggi ---------- */
 const astraPos=()=>{ const a=PLACES[R.loc]; if(!R.trip) return a; const b=PLACES[R.trip.to], k=(R.h-R.trip.h0)/(R.trip.h1-R.trip.h0); return {x:lerp(a.x,b.x,k),y:lerp(a.y,b.y,k),f:b.x>=a.x?1:-1}; };
 const fmtDur=h=>{ const m=Math.round(h*60); return m<60?`${m} min`:`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')} min`; };
-function tripInfo(to){ const m=REGOLE.cavalcature[R.loc===HOME?R.pick:R.mount], km=dKm(PLACES[R.loc],PLACES[to]), hours=km/m.v; let no=''; if(R.loc===HOME&&R.gold<m.c) no=`Servono ${m.c} ${m.c===1?'oro':'ori'} per la cavalcatura.`; else if(R.h+hours>=REGOLE.alba) no='Arriveresti dopo l\'alba: aspetta la prossima notte.'; return {m,km,hours,no}; }
-function depart(){ if(R.trip||sel===R.loc) return; const q=tripInfo(sel); if(q.no) return; if(R.loc===HOME){ R.mount=R.pick; pay(q.m.c); if(R.mount==='carrozza') for(const m of R.team) if(m.prep&&ready(m)){ m.stato='carrozza'; const s=m.sposo&&byId(m.sposo); if(s) s.stato='carrozza'; } } else { R.inf[R.loc]+=leftPoints(); FIELD=null; } R.due=null; save(); R.trip={to:sel,h0:R.h,h1:R.h+q.hours,dur:CALM?.2:clamp(.9+q.km*.09,1.2,3.4)}; renderPanel(); centerOn(PLACES[sel]); }
-function arrive(){ R.loc=R.trip.to; R.trip=null; closeMap(); G.dawn=0; G.t=0; if(R.loc===HOME){ R.mount=null; teamHome(); onThrone(); news('Astra è di nuovo sul trono.'); } else enterPlace(); seatUI(); updateHUD(); save(); }
+function tripInfo(to){ const m=REGOLE.cavalcature[R.loc===HOME?R.pick:R.mount], km=dKm(PLACES[R.loc],PLACES[to]), hours=km/m.v; let no='', dorme=to===rifugio(); if(R.loc===HOME&&R.gold<m.c) no=`Servono ${m.c} ${m.c===1?'oro':'ori'} per la cavalcatura.`; else if(!dorme&&R.h+hours>=REGOLE.alba) no='Arriveresti dopo l\'alba: aspetta la prossima notte.'; return {m,km,hours,no,dorme}; }
+function depart(){ if(R.trip||sel===R.loc) return; const q=tripInfo(sel); if(q.no) return; if(R.loc===HOME){ R.mount=R.pick; pay(q.m.c); if(R.mount==='carrozza') for(const m of R.team) if(m.prep&&ready(m)){ m.stato='carrozza'; const s=m.sposo&&byId(m.sposo); if(s) s.stato='carrozza'; } } else { R.inf[R.loc]+=leftPoints(); FIELD=null; } R.due=null; save(); R.trip={to:sel,h0:R.h,h1:q.dorme?REGOLE.alba:R.h+q.hours,dorme:q.dorme,dur:CALM?.2:clamp(.9+q.km*.09,1.2,3.4)}; renderPanel(); centerOn(PLACES[sel]); }
+function arrive(){ if(R.trip.dorme){ R.trip=null; closeMap(); newNight(); return; } R.loc=R.trip.to; R.trip=null; closeMap(); G.dawn=0; G.t=0; if(R.loc===HOME){ R.mount=null; teamHome(); onThrone(); news('Astra è di nuovo sul trono.'); } else enterPlace(); seatUI(); updateHUD(); save(); }
 const nightOver=()=>R.loc===HOME||(!PLACES[R.loc].forest&&leftCount()===0);
-function sleep(){ if(!nightOver()||R.trip) return; closeMap(); newNight(); }
+function sleep(){ const i=rifugio(); if(i>=0){ sel=i; depart(); return; } if(!nightOver()||R.trip) return; closeMap(); newNight(); }
 function collect(){
   const g=today(); if(g>28) return;
   const V=VILLAGES[g-1], v=R.v[g-1], t=v.tax, luna=inLuna(g-1), no=!luna&&t>0&&Math.random()<pRefuse(v.reb), was=v.reb; let msg;
@@ -104,12 +104,12 @@ const avgReb=()=>Math.round(R.v.reduce((a,v)=>a+v.reb,0)/28), forecast=()=>Math.
 
 /* ---------- salvataggio nel browser (comodità: il gioco funziona anche senza) ---------- */
 const SAVE='astra1351';
-function save(){ if(!R.on) return; try{ if(R.done) localStorage.removeItem(SAVE); else localStorage.setItem(SAVE,JSON.stringify({ver:1,vita:G.vita,karma:G.karma,scelta:G.scelta,day:R.day,h:R.trip?R.trip.h0:R.h,gold:R.gold,v:R.v,log:R.log,look:R.look,team:R.team,idN:R.idN,raggi:R.raggi,mis:R.mis,coppie:R.coppie,luna:R.luna,poz:R.poz,capi:R.capi,deboli:R.deboli,collari:R.collari,lune:R.lune,noti:R.noti,ricordo:R.ricordo,finale:R.finale,loc:R.loc,mount:R.mount,due:R.due,saved:R.saved||[],visti:R.visti||[],inf:R.inf.map((p,i)=>i===R.loc?p+leftPoints():p)})); }catch(_){} }
+function save(){ if(!R.on) return; try{ if(R.done) localStorage.removeItem(SAVE); else localStorage.setItem(SAVE,JSON.stringify({ver:1,vita:G.vita,karma:G.karma,scelta:G.scelta,day:R.day,h:R.trip?R.trip.h0:R.h,gold:R.gold,v:R.v,log:R.log,look:R.look,team:R.team,idN:R.idN,raggi:R.raggi,mis:R.mis,coppie:R.coppie,luna:R.luna,poz:R.poz,capi:R.capi,deboli:R.deboli,collari:R.collari,lune:R.lune,noti:R.noti,ricordo:R.ricordo,finale:R.finale,battaglia:istantanea(),loc:R.loc,mount:R.mount,due:R.due,saved:R.saved||[],visti:R.visti||[],inf:R.inf.map((p,i)=>i===R.loc?p+leftPoints():p)})); }catch(_){} }
 function loadSave(){ try{ const s=JSON.parse(localStorage.getItem(SAVE)); return s&&s.ver===1&&s.v.length===28?s:null; }catch(_){ return null; } }
 
 /* ---------- dal trono alla mappa ---------- */
 function beginReign(s){
-  if(s){ start(true); runScene(null); G.free=true; G.king=null; G.crown=null; G.scelta=s.scelta; G.vita=s.vita; G.karma=s.karma; G.broken=s.scelta==='attesa'; R.look={...LOOK0,...s.look}; onThrone(); Object.assign(R,{day:s.day,h:s.h,gold:s.gold,v:s.v,log:s.log,mount:s.mount||null,due:s.due||null,saved:s.saved||[],visti:s.visti||[],team:s.team||[],idN:s.idN||0,raggi:s.raggi||0,mis:s.mis||[],coppie:s.coppie||{},luna:s.luna??-1,poz:s.poz||[0,0],capi:s.capi||{},deboli:s.deboli||{},collari:s.collari||{},lune:s.lune||{},noti:s.noti||[],ricordo:s.ricordo,finale:s.finale}); if(s.inf) R.inf=s.inf; R.loc=s.loc??HOME; }
+  if(s){ start(true); runScene(null); G.free=true; G.king=null; G.crown=null; G.scelta=s.scelta; G.vita=s.vita; G.karma=s.karma; G.broken=s.scelta==='attesa'; R.look={...LOOK0,...s.look}; onThrone(); Object.assign(R,{day:s.day,h:s.h,gold:s.gold,v:s.v,log:s.log,mount:s.mount||null,due:s.due||null,saved:s.saved||[],visti:s.visti||[],team:s.team||[],idN:s.idN||0,raggi:s.raggi||0,mis:s.mis||[],coppie:s.coppie||{},luna:s.luna??-1,poz:s.poz||[0,0],capi:s.capi||{},deboli:s.deboli||{},collari:s.collari||{},lune:s.lune||{},noti:s.noti||[],ricordo:s.ricordo,finale:s.finale,battaglia:s.battaglia||null}); if(s.inf) R.inf=s.inf; R.loc=s.loc??HOME; }
   R.on=true; G.mode='play'; G.free=true; G.eyes=1; G.view={x:THRONE_X,z:1,g:.8}; for(const g of G.guards) g.tgt=KING.stand,g.fear=0;
   $('end').classList.add('hidden'); for(const i of ['hud','pauseBtn']) $(i).classList.remove('hidden'); $('touch').classList.toggle('hidden',!IS_TOUCH); $('help').classList.add('hidden');
   sel=today()<=28?today()-1:0; if(R.loc!==HOME) enterPlace(); seatUI(); updateHUD(); save(); document.activeElement?.blur();
@@ -123,6 +123,6 @@ function seatUI(){ moonBtn(); fataBtn(); { const no=!(R&&R.on&&!R.done&&LOC===HA
 function standUp(){ G.seated=false; G.away=true; G.view=null; seatUI(); }
 function sitDown(){ G.seated=true; G.view={x:THRONE_X,z:1,g:.8}; P.x=THRONE_X; P.vx=0; P.f=-1; keys={}; seatUI(); }
 function seatLogic(){ if(!R.on||G.presa||G.fata) return; if(G.seated){ if(keys.L||keys.R||P.buf>0) standUp(); } else { if(Math.abs(P.x-THRONE_X)>60) G.away=false; if(!G.away&&P.ground&&Math.abs(P.x-THRONE_X)<16) sitDown(); } }
-function openMap(){ if(!R||!R.on||G.mode!=='play'||choosing||!(LOC===HALL?G.seated:nearMount())) return; sel=R.loc===HOME?sel:R.loc; mapOpen=true; mouse.down=false; document.body.classList.add('mapon'); keys={}; $('map').classList.remove('hidden'); layoutMap(); renderPanel(); centerOn(PLACES[sel]); $('mapX').focus({preventScroll:true}); }
+function openMap(){ if(!R||!R.on||G.mode!=='play'||choosing||!(LOC===HALL?G.seated:nearMount())) return; sel=R.loc===HOME?sel:rifugio()>=0?rifugio():R.loc; mapOpen=true; mouse.down=false; document.body.classList.add('mapon'); keys={}; $('map').classList.remove('hidden'); layoutMap(); renderPanel(); centerOn(PLACES[sel]); $('mapX').focus({preventScroll:true}); }
 function closeMap(){ if(R&&R.trip) return; mapOpen=false; document.body.classList.remove('mapon'); $('map').classList.add('hidden'); document.activeElement?.blur(); }
 

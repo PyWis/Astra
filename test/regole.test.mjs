@@ -153,3 +153,19 @@ test('crescita dei mannari tra 80 e 750 a notte, e paura al 5% oltre 10.000 punt
   const g=nuovoGioco(); ok(g('Array.from({length:3000},growth).every(n=>n>=80&&n<=750&&n%10===0)'),true);
   g('R.inf.fill(0); R.inf[0]=10000; R.inf[1]=10010; R.v[0].reb=R.v[1].reb=20; fearNight()'); ok(g('R.v[0].reb+"|"+R.v[1].reb'),'20|25'); ok(readFileSync(new URL('../index.html',import.meta.url),'utf8').includes(`aumentano del ${g('REGOLE.paura.ribelli')}% al giorno`),true);
 });
+const finoADomani='for(let i=0;i<1500&&R.day===d0;i++){ updateReign(1/60); update(1/60); if(talk){ talk.n=1e4; nextBubble(); } }';
+test('all\'alba la battaglia si sospende e alle 18 tornano gli stessi mannari, a vita piena, più i nuovi punti',()=>{
+  const g=nuovoGioco(); g("R.day=10; R.gold=50; inCampo(0,6000); FIELD.beasts=[]; G.vita=1e6; var pg=FIELD.foes.filter(f=>f.tipo!=='capo')[0]; freeFoe(pg); FIELD.foes.forEach(f=>{ if(f.l) f.hp=1; }); R.saved=[nameWarrior(newWarrior('man'))]; var chi=f=>[f.l,f.tipo,f.max,f.seed].join(), prima=FIELD.foes.map(chi), resto=leftPoints(), d0=R.day, oro=R.gold; R.h=29.999; updateReign(1); update(1/60)");
+  ok(g('!!FIELD.tregua'),true); ok(g('R.day===d0'),true); g(finoADomani); ok(g('R.day===d0+1&&R.h<18.1&&R.loc===0'),true); ok(g('prima.every(k=>FIELD.foes.some(f=>chi(f)===k))'),true); ok(g('FIELD.foes.every(f=>f.hp===f.max)'),true);
+  const nuovi=g('leftPoints()-resto'); ok(nuovi>=80&&nuovi<=750,true); ok(g('FIELD.start'),6000+nuovi); ok(g('R.saved.length'),1); ok(g('oro-R.gold'),1);
+  g('save(); var k1=FIELD.foes.map(chi).sort().join(";"), s1=FIELD.start; beginReign(loadSave())'); ok(g('FIELD.foes.map(chi).sort().join(";")===k1&&FIELD.start===s1&&R.saved.length===1'),true);
+  g("for(const f of FIELD.foes.slice()) freeFoe(f,'uccidi')"); ok(g('R.due===s1'),true);
+});
+test('chi lascia il villaggio non riprende la vecchia battaglia, e un villaggio già libero non si sospende',()=>{
+  const g=nuovoGioco(); g('inCampo(0,3000); sel=1; R.h=19; depart(); while(R.trip) updateReign(1/30)'); ok(g('R.loc'),1); ok(g('FIELD.start===leftPoints()'),true);
+  g('inCampo(0,0); var d0=R.day; R.h=29.999; updateReign(1)'); ok(g('R.day===d0+1'),true);
+});
+test('da un bosco, se è troppo tardi per ogni villaggio, si va sempre a dormire nel più vicino',()=>{
+  const g=nuovoGioco(); for(let b=28;b<34;b++){ g(`R.due=null; inCampo(${b},3000); R.gold=20; R.h=20`); ok(g('rifugio()'),-1); g('R.h=29.8; var v=rifugio(), d0=R.day'); ok(g('v>=0&&v<28'),true); ok(g('tripInfo(v).no'),''); ok(g('!!tripInfo((v+9)%28).no'),true);
+    g('sleep(); for(let i=0;i<600&&R.trip;i++) updateReign(1/30)'); ok(g('R.loc===v&&R.day===d0+1&&R.h===18&&!R.trip'),true); }
+});
