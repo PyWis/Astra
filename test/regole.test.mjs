@@ -325,3 +325,38 @@ test('il vino di Ecate: ogni bicchiere aumenta del 20% i punti mannari in arrivo
   const c=daEcate(-200); c('cammina()'); ok(c('R.fenrir.bicchieri'),1); c('fino(()=>R.fenrir.fase===5&&!scene); usaAnello(); cammina()'); ok(c('R.fenrir.bicchieri'),2); c('G.karma=50; usaAnello(); cammina()'); ok(c('R.fenrir.bicchieri'),2);
   const p=daEcate(300); p('cammina()'); ok(p('R.fenrir.bicchieri+"|"+R.fenrir.cacciata'),'1|true');
 });
+/* ---------- coppie, famiglie, Diana ---------- */
+test('guerriero fisso: solo dal livello 2, si cambia, e libera un posto fra gli 8 di Astra',()=>{
+  const g=conSquadra(); g("for(let i=1;i<9;i++) membro(i,'guerriero','arco'); var a=membro(20,'maga',null,1)"); ok(g("roomFor('guerriero')+'|'+scegliFisso(a,byId(1))"),'false|false');
+  g('a.liv=2; scegliFisso(a,byId(1))'); ok(g("a.fisso+'|'+byId(1).fissa+'|'+roomFor('guerriero')+'|'+freeWar(a).map(m=>m.id)"),'1|20|true|1');
+  g('scegliFisso(a,byId(2))'); ok(g("a.fisso+'|'+byId(1).fissa+'|'+postiPresi('guerriero')"),'2|undefined|7');
+  g("var b=membro(21,'maga',null,2)"); ok(g("scegliFisso(b,byId(2))+'|'+freeWar(b).some(m=>m.id===2)"),'false|false');
+  g("membro(9,'guerriero','arco')"); ok(g("roomFor('guerriero')+'|'+scegliFisso(a,null)+'|'+a.fisso"),'false|false|2'); g('scegliFisso(a,byId(3))'); ok(g("postiPresi('guerriero')"),8);
+  g('R.team=R.team.filter(m=>m.id!==9); scegliFisso(a,null)'); ok(g("a.fisso+'|'+byId(3).fissa+'|'+postiPresi('guerriero')"),'undefined|undefined|8');
+});
+test('ogni missione con una maga vale un punto per il livello 2 del guerriero, con ogni arma',()=>{
+  for(const [arma,n] of [['scudo',25],['arco',100],['pugnale',50]]){ const g=conSquadra(); g(`var a=membro(1,'maga',null,2), w=membro(2,'guerriero','${arma}'), va=()=>resolveMission({a:1,g:2,to:3,kind:'ascolta'}); w.conMaghe=${n-2}; va()`); ok(g('w.liv'),1); g('va()'); ok(g('w.liv'),2); }
+});
+const sposi=(l1=2,prima='')=>{ const g=conSquadra(); g(`var a=membro(1,'maga',null,2), w=membro(2,'guerriero','scudo',${l1}); a.segno=w.segno=3; w.r='S'; ${prima}; scegliFisso(a,w); R.coppie['1-2']=97;`); return g; };
+const sposa="runScene(wedding(a,w)); fino(()=>choosing); var voci=[...$('choice').lastElementChild.children].map(b=>b.children[0].textContent.replace(/^\\d+ · /,'')); choosing(0); fino(()=>!scene);";
+test('nozze: 100 punti con il guerriero fisso, Astra sceglie fra 10 cognomi delle due culture, e si liberano i posti',()=>{
+  const g=sposi(); ok(g('possonoSposarsi(a,w)'),false); g("resolveMission({a:1,g:2,to:3,kind:'ascolta'})"); ok(g("possonoSposarsi(a,w)+'|'+/sposarli/.test(R.log[0].msg)"),'true|true'); g("var z=membro(3,'guerriero','arco'); R.coppie['1-3']=100"); ok(g('possonoSposarsi(a,z)'),false);
+  g(sposa); ok(g("voci.length+'|'+voci.filter(c=>COGNOMI.N.includes(c)).length+'|'+voci.filter(c=>COGNOMI.S.includes(c)).length"),'10|5|5');
+  ok(g("a.sposo+'|'+w.sposo+'|'+(a.cognome===voci[0]&&w.cognome===voci[0])+'|'+a.fisso+'|'+postiPresi('maga')+'|'+postiPresi('guerriero')+'|'+PLACES[a.casa].n+'|'+(w.casa===a.casa)+'|'+G.seated"),'2|1|true|undefined|0|1|Ulfheim|true|true');
+  g('save(); beginReign(loadSave())'); ok(g("byId(1).cognome===voci[0]&&byId(2).liv===3&&famiglie().length===1"),true);
+});
+test('livello 3: subito se entrambi sono al livello 2, altrimenti quando il guerriero ci arriva',()=>{
+  const g=sposi(1); g("R.coppie['1-2']=100;"+sposa); ok(g("a.liv+'|'+w.liv"),'2|1'); g('levelUp(w)'); ok(g("a.liv+'|'+w.liv"),'3|3');
+});
+test('cognomi e case non si ripetono: 28 famiglie, anche tutte della stessa cultura, e non una di più',()=>{
+  const g=conSquadra(); ok(g('new Set(Object.values(COGNOMI).flat()).size'),60); g(`for(let i=0;i<29;i++){ const a=membro(100+i,'maga',null,2), w=membro(200+i,'guerriero','arco',2); scegliFisso(a,w); R.coppie[pairKey(a,w)]=100; if(!possonoSposarsi(a,w)) continue; a.cognome=w.cognome=cognomiPer(a,w)[0].c; a.casa=w.casa=casaPer(a,w); a.sposo=w.id; w.sposo=a.id; sciogliFisso(a); }`);
+  ok(g("famiglie().length+'|'+new Set(famiglie().map(f=>f.a.cognome)).size+'|'+new Set(famiglie().map(f=>f.a.casa)).size"),'28|28|28');
+});
+test('Diana arriva dopo il primo matrimonio e solo a prima missione di Fenrir finita; una volta sola',()=>{
+  const g=sposi(2,"var detti=[]; { const s0=say; say=(w,t)=>{ detti.push(w+': '+t); return s0(w,t); }; }; R.carri.chiedi=false"); g("R.coppie['1-2']=100;"+sposa+"fino(()=>scene,3)"); ok(g('!!scene||missione2()'),false);
+  g('R.fenrir.fase=5; fino(()=>G.diana,5)'); ok(g('!!G.diana'),true); g('fino(()=>!scene)'); ok(g("missione2()+'|'+G.free+'|'+G.fata+'|'+detti.some(d=>/diana: .*sposerà mia figlia/.test(d))+'|'+detti.some(d=>/astra: .*liberare il mio amore/.test(d))+'|'+(renderList(),/missione 2/.test($('sumTxt').textContent))"),'true|true|false|true|true|true');
+  g('save(); beginReign(loadSave()); fino(()=>scene,3)'); ok(g('!!scene'),false);
+});
+test('un vecchio salvataggio con una coppia già sposata riceve una casa e può scegliere il cognome',()=>{
+  const g=sposi(); g('sciogliFisso(a); a.sposo=2; w.sposo=1; delete R.fenrir.nozze; save(); beginReign(loadSave())'); ok(g("PLACES[byId(1).casa].n+'|'+byId(2).liv+'|'+R.fenrir.nozze"),'Ulfheim|3|true'); g('runScene(soloCognome(byId(1),byId(2))); fino(()=>choosing); choosing(3); fino(()=>!scene)'); ok(g('!!byId(1).cognome&&byId(1).cognome===byId(2).cognome'),true);
+});

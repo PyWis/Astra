@@ -83,6 +83,8 @@ body:has(#choice:not(.hidden)) :is(#lookBtn,#crewBtn,#moonBtn,#fataBtn,#ringBtn,
 #bub path{fill:#efe7d3;stroke:#14121a;stroke-width:2} #bub.astra path{fill:#eef4fb}
 #bub .nx{position:absolute;right:10px;bottom:0;font-size:14px;opacity:.6}
 #bub.spirito{background:#f0eafc} #bub.spirito b{color:#5a2f96} #bub.spirito path{fill:#f0eafc}
+#bub.diana{background:#18233f;color:#f3f7ff;border-color:#cfdcff} #bub.diana b{color:#ffe9a8} #bub.diana path{fill:#18233f;stroke:#cfdcff}
+#crewD .chips{display:flex;flex-wrap:wrap;gap:4px} #crewD .chips button{padding:4px 11px;font-size:16px;letter-spacing:0;min-height:40px}
 #bub.ecate{background:#1c0f28;color:#e9dcff;border-color:#5fd69a} #bub.ecate b{color:#8ff0bd} #bub.ecate path{fill:#1c0f28;stroke:#5fd69a}
 #bub.lupo{background:#1a0d10;color:#ff9b86;border-color:#d0553f;font-size:30px;font-style:italic;border-radius:4px;transform-origin:50% 100%} #bub.lupo path{fill:#1a0d10;stroke:#d0553f} #bub.lupo b{display:none}
 #choice{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:7;width:min(960px,calc(100vw - 24px));padding:12px 16px 16px;text-align:center}

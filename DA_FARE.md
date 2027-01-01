@@ -40,8 +40,18 @@ Le regole sono nel README. Scelte fatte durante lo sviluppo, da cambiare se non 
 - I bicchieri di vino si sommano (+20% ciascuno sulla crescita di partenza), non scadono e non toccano i boschi.
 - Il karma a 0 conta come positivo, come nella storia della mano. Nel castello oscuro il tempo è fermo.
 
+### Già nel gioco: famiglie e Diana (`js/famiglie.js`, `js/diana.js`)
+
+Le regole sono nel README. Scelte fatte durante lo sviluppo, da cambiare se non convincono:
+
+- La casa la sceglie il gioco: il villaggio della maga, poi quello del guerriero, poi uno delle loro terre. Gli sposi restano disponibili per missioni e battaglie, e partono dal castello.
+- Togliere un guerriero fisso senza sostituirlo richiede un posto libero fra gli 8 di Astra.
+- Se una coppia viene congedata, il suo cognome e la sua casa tornano liberi.
+- Se il primo matrimonio arriva prima della fine della prima missione di Fenrir, Diana aspetta.
+
 ### Storia decisa
 
+- Diana è la madre di Astra e di Ecate.
 - Astra è una maga che viene dalla Luna. È nata insieme a sua sorella mentre la Luna era nel segno dei Gemelli.
 - Astra è quella buona, o quasi. La sorella è la cattiva: è lei che invia i lupi mannari.
 - La sorella si chiama Ecate e regna nel castello oscuro, dall'altro lato della valle. Ci si arriva con l'anello.
@@ -61,6 +71,8 @@ Le regole sono nel README. Scelte fatte durante lo sviluppo, da cambiare se non 
 
 ### Da decidere
 
+- Che cosa deve fare Astra nella seconda missione di Fenrir: per ora c'è solo la visita di Diana.
+- Che cosa cambia al livello 3: per ora si vede soltanto nel pannello della compagnia.
 - Come si arriva dalla visita al castello oscuro alla scena della mano nella bocca di Fenrir.
 - Il capobranco norreno si chiama Fenrulf, molto simile a Fenrir: cambiarlo o farne un indizio.
 

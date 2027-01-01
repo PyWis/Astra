@@ -48,6 +48,14 @@ Da un bosco, se è troppo tardi per raggiungere un villaggio prima dell'alba, si
 
 Chi ha il pugnale colpisce il primo mannaro di livello 2 e poi scappa: torna a colpire nel luogo successivo.
 
+### Coppie e famiglie
+
+1. **Il guerriero fisso.** Una maga di livello 2 può averne uno, che si sceglie e si cambia dal pannello «Compagnia». Va in missione solo con lui. Il guerriero fisso non occupa un posto fra gli 8 di Astra: al castello ci sono quindi fino a 8 guerrieri, 4 maghe e 4 guerrieri fissi.
+2. **I punti missione.** Ogni coppia conserva i suoi, anche se la maga cambia guerriero. Ogni missione con una maga dà inoltre al guerriero un punto in più per passare al livello 2, con qualunque arma.
+3. **Le nozze.** Una maga e il suo guerriero fisso con almeno 100 punti missione possono chiedere ad Astra di sposarli. Astra celebra il matrimonio e sceglie il cognome fra 10, metà per ciascuna delle due culture. Due famiglie non possono avere lo stesso cognome.
+4. **La casa.** Gli sposi liberano i loro posti al castello. Ogni villaggio ospita una famiglia sola: 28 in tutto.
+5. **Il livello 3.** Ci arrivano insieme, quando sono sposati ed entrambi al livello 2.
+
 ### I carri speciali (fase 3)
 
 Con i sei collari, l'ultima maga di livello 1 arrivata al castello propone un carro. Astra può farla aspettare: la maga lo richiede a ogni ritorno al castello. Dopo il primo carro, a ogni luna piena una maga di livello 1 propone quelli che mancano.
@@ -82,6 +90,10 @@ Da quel momento, dal trono, il pulsante «Usa l'anello» (tasto F) riporta nel c
 Ogni bicchiere di vino che Astra beve, compreso il primo, aumenta per sempre del 20% i punti mannari che arrivano ogni giorno nei villaggi: due bicchieri +40%, tre +60%. I boschi non cambiano. Il totale si legge nel pannello della mappa, sotto «La valle».
 
 A mezzanotte l'esattore passa in un villaggio diverso, dal giorno 1 al 28 del mese.
+
+### La seconda missione di Fenrir (fase 3)
+
+Parte dopo il primo matrimonio, quando la prima missione è finita. Accanto al trono appare **Diana**, la madre di Astra: lo stesso volto, i capelli bianchi, una falce di luna sulla fronte e un arco. Le chiede quando si sposerà sua figlia, e Astra risponde che prima deve liberare il suo amore dal dominio della sorella.
 
 ### Karma, ori e ribelli
 
@@ -184,6 +196,8 @@ I file in `js/` sono script normali che condividono le stesse variabili: l'ordin
 | `dev.js` | accesso dev: continuare la stessa partita dopo la morte |
 | `alba.js` | battaglia sospesa all'alba, ospitalità, rifugio dai boschi |
 | `bacheca.js` | bacheca dei sei collari nella sala del trono |
+| `famiglie.js` | guerriero fisso, posti, cognomi, case, livello 3 |
+| `diana.js` | fase 3: Diana e la seconda missione di Fenrir |
 | `carri.js` | fase 3: i carri di Freya, di Apollo e del Dagda, e Babieca |
 | `fenrir.js` | fase 3: la prima missione di Fenrir, il castello oscuro ed Ecate |
 | `acciaio.js` | acciaio invisibile dei boschi |

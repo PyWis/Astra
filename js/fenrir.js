@@ -1,6 +1,6 @@
 /* =========================================================
    FASE 3 — LA PRIMA MISSIONE DI FENRIR
-   R.fenrir = {fase, bosco, villaggio, cacciata}
+   R.fenrir = {fase, bosco, villaggio, cacciata, bicchieri, nozze, missione}   (la missione 2 è in diana.js)
    0 · con almeno un carro speciale, la signora del bosco più invaso appare al castello e ordina ad Astra di liberarlo
    1 · Astra libera il bosco arrivando con un carro speciale vuoto: riceve 500 kg di respiro di pesce e rumore di zampe di gatto
    2 · porta il carico in un villaggio lontano con pochi ribelli e lo libera: il capovillaggio ne ha fatto un anello
@@ -10,7 +10,7 @@
    G.oscuro = il castello oscuro è in scena. Resta LOC===HALL; G.fata ferma il tempo e i comandi del regno
    ========================================================= */
 Object.assign(REGOLE,{fenrir:{kg:500,ribelliMax:25,vino:-1000,ricacciata:500,sacrificio:25,bicchiere:.2}});
-const nuovoFenrir=()=>({fase:0,bosco:null,villaggio:null,cacciata:false,bicchieri:0});
+const nuovoFenrir=()=>({fase:0,bosco:null,villaggio:null,cacciata:false,bicchieri:0,nozze:false,missione:1});
 // ogni bicchiere del vino di Ecate, per sempre: +20% ai punti mannari che arrivano ogni giorno nei villaggi (i boschi no)
 const aumentoVino=()=>R.fenrir.bicchieri*REGOLE.fenrir.bicchiere, arrivi=i=>10*Math.round(growth()*(PLACES[i].forest?1:1+aumentoVino())/10);
 const statoVino=()=>{ const n=R.fenrir.bicchieri; return n?` Vino di Ecate: ${n} ${n===1?'bicchiere':'bicchieri'}, +${Math.round(aumentoVino()*100)}% di punti mannari in arrivo ogni giorno nei villaggi.`:''; };
@@ -33,7 +33,7 @@ function controllaFenrir(){
   runScene(f===1?donoDelBosco():anelloMagico()); return true;
 }
 function avvisoFenrir(){ if(R.loc!==metaFenrir()||!leftCount()) return; const ok=carroGiusto(), b=faseFenrir()===1; news(ok?(b?'Il carro è vuoto: libera il bosco':'Il carico è qui: libera il villaggio'):b?'Così la missione non vale: serve un carro speciale, senza nessuno a bordo':'Il carico è rimasto al castello: serve un carro speciale',!ok); }
-function statoFenrir(){ const f=faseFenrir(), p=PLACES[metaFenrir()??0]; return f===1?` Fenrir: libera ${p.n} con un carro speciale vuoto.`:f===2?` Fenrir: porta il carico ${nelLuogo(p)} con un carro speciale e libera il villaggio.`:f===3?' Fenrir: torna al castello con l\'anello.':''; }
+function statoFenrir(){ const f=faseFenrir(), p=PLACES[metaFenrir()??0]; return f===1?` Fenrir: libera ${p.n} con un carro speciale vuoto.`:f===2?` Fenrir: porta il carico ${nelLuogo(p)} con un carro speciale e libera il villaggio.`:f===3?' Fenrir: torna al castello con l\'anello.':missione2()?' Fenrir, missione 2: libera il tuo amore dal dominio di Ecate.':''; }
 
 /* ---------- lampi e tuoni ---------- */
 function lampo(x,forza=1){ const P0=[[x+rnd(-90,90),-420]], y1=GY-floorH(x), rami=[]; for(let i=1;i<=14;i++) P0.push([lerp(P0[0][0],x,i/14)+(i<14?rnd(-34,34):0),lerp(-420,y1,i/14)]); for(const i of [4,7,10]){ const s=Math.random()<.5?-1:1, r=[P0[i]]; for(let k=1;k<5;k++) r.push([P0[i][0]+s*k*rnd(18,34),P0[i][1]+k*rnd(16,34)]); rami.push(r); } (G.fulmini=G.fulmini||[]).push({p:P0,rami,t:.55,x,y:y1}); G.flash=Math.max(G.flash,.85*forza); shake(11*forza); suono('tuono'); }

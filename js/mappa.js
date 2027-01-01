@@ -78,7 +78,7 @@ function renderPanel(){
   if(!mapOpen) return; const v=PLACES[sel], here=sel===R.loc, inf=sel===HOME?0:R.inf[sel]+(here?leftPoints():0);
   $('vName').textContent=v.n; const kmC=dKm(v,CASTLE).toFixed(1).replace('.',',');
   $('vReg').textContent=v.castle?'Il trono di Astra, al centro della valle':v.forest?`Bosco · ${kmC} km dal castello`:`${REGIONS[v.r].n}, a ${REGIONS[v.r].a} · ${kmC} km dal castello`;
-  $('vCapo').textContent=sel<28?capoDi(sel):sel<HOME&&(R.visti||[]).includes(sel-28)?`Qui vive ${SIGNORE[sel-28].un}.`:''; $('vBranco').textContent=testoBranco(v); renderParty(); renderMission();
+  $('vCapo').textContent=sel<28?capoDi(sel)+(famigliaA(sel)?` Qui vive la famiglia ${famigliaA(sel).a.cognome||'di '+famigliaA(sel).a.nome}.`:''):sel<HOME&&(R.visti||[]).includes(sel-28)?`Qui vive ${SIGNORE[sel-28].un}.`:''; $('vBranco').textContent=testoBranco(v); renderParty(); renderMission();
   $('infRow').classList.toggle('hidden',!!v.castle); $('vInf').textContent=inf.toLocaleString('it-IT');
   $('mounts').classList.toggle('hidden',R.loc!==HOME||here); Object.keys(REGOLE.cavalcature).forEach((k,i)=>{ const b=$('mounts').children[i]; b.setAttribute('aria-pressed',R.pick===k); b.classList.toggle('hidden',!haCavalcatura(k)); }); for(const b of $('mounts').children) b.disabled=!!R.trip;
   if(here){ $('goBtn').classList.add('hidden'); $('goTxt').textContent=v.castle?'Astra è qui. Scegli un villaggio o un bosco da raggiungere.':'Astra è qui.'; }
@@ -94,7 +94,7 @@ function renderPanel(){
 }
 function renderList(){
   $('top3').replaceChildren(...topInf().map((i,k)=>{ const b=el('button','li top'); b.append(el('i','',k+1),el('span','',VILLAGES[i].n),el('em','',dKm(VILLAGES[i],PLACES[R.loc]).toFixed(1).replace('.',',')+' km'),el('b','',infOf(i).toLocaleString('it-IT'))); b.onclick=()=>select(i,true); b.classList.toggle('on',i===sel); return b; }));
-  $('sumTxt').textContent=`Entrate previste: circa ${forecast()} ori al mese. Ribelli in media: ${avgReb()}%. Villaggi al 100%: ${villaggiPersi()} (a ${REGOLE.invasione.villaggi} il castello cade). Collari dei capibranco: ${6-collariMancanti().length} su 6.${statoCarri()}${statoVino()}`;
+  $('sumTxt').textContent=`Entrate previste: circa ${forecast()} ori al mese. Ribelli in media: ${avgReb()}%. Villaggi al 100%: ${villaggiPersi()} (a ${REGOLE.invasione.villaggi} il castello cade). Collari dei capibranco: ${6-collariMancanti().length} su 6.${statoCarri()}${missione2()?statoFenrir():""}${statoVino()}`;
   $('list').childNodes.forEach((b,i)=>{ b.classList.toggle('on',i===sel); b.classList.toggle('now',today()===i+1); b.children[2].textContent=i===HOME?'':(R.inf[i]+(i===R.loc?leftPoints():0)).toLocaleString('it-IT'); if(i>27) return; const r=R.v[i]; b.children[3].textContent=r.reb+'%'; b.children[3].style.color=r.reb>=75?'#ff8d78':r.reb>=40?'#f0c46c':'#9fd49a'; });
   const L=$('log'); L.replaceChildren(...(R.log.length?R.log.slice(0,12).map(l=>{ const p=el('p',l.bad?'bad':''); p.append(el('b','',fmtDate(l.d,false)+' '),`${l.n}: ${l.msg}.`); return p; }):[el('p','','L\'esattore non ha ancora riscosso nulla.')]));
 }
