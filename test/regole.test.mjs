@@ -231,3 +231,9 @@ test('Babieca: dopo un carro, da sola sul cavallo da guerra in un villaggio da 5
   g("R.inf[4]=5500; R.mount='guerra'; R.loc=4; enterPlace(); P.inv=99; libera(); fino(()=>choosing)"); ok(g('R.carri.avuti.join()+"|"+R.mount+"|"+R.due+"|"+m.liv'),'freya,babieca|babieca|5500|1'); g('choosing(0); R.saved=[]; fino(()=>!scene)'); ok(g("haCavalcatura('guerra')+'|'+haCavalcatura('babieca')"),'false|true');
   const viaggio="sel=sel===5?2:5; R.due=null; var v0=velocita('babieca'), h0=R.h, km=dKm(PLACES[R.loc],PLACES[sel]), oro=R.gold; depart(); var ore=R.trip.h1-h0; while(R.trip) updateReign(1/30);"; g('R.h=18;'+viaggio); ok(g('v0+"|"+(Math.abs(ore-km/45)<1e-6)+"|"+(oro-R.gold)'),'45|true|0'); g(viaggio); ok(g('v0+"|"+(Math.abs(ore-km/15)<1e-6)'),'15|true'); g('save(); beginReign(loadSave())'); ok(g("velocita('babieca')"),15); g('newNight()'); ok(g("velocita('babieca')"),45);
 });
+test('il Tiro va dove guarda Astra, anche con il mouse dalla parte opposta',()=>{
+  for(const f of [1,-1]) for(const tipo of ['','cucciolo']){
+    const g=nuovoGioco(); g(`inCampo(0,3000); P.inv=99; P.x=1500; P.y=GY; P.f=${f}; var davanti=nemico('',1500+${f}*300), dietro={...davanti,x:1500-(${f})*300}; if('${tipo}'){ davanti.k=dietro.k=true; } FIELD.foes=[davanti,dietro]; var v0=davanti.hp, d0=dietro.hp; mouse.seen=true; mouse.x=${f>0?0:9999}; mouse.y=0; FIELD.cd&&FIELD.cd.fill?.(0); cast(2)`);
+    ok(g('P.f+"|"+FIELD.ray.dx+"|"+FIELD.ray.dy'),`${f}|${f}|0`); ok(g('dietro.hp===d0&&(davanti.hp<v0||!FIELD.foes.includes(davanti))'),true);
+  }
+});

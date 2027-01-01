@@ -21,6 +21,8 @@ Scarica il progetto e apri `index.html` con un doppio clic. Non c'è nulla da in
 | Compagnia, Aspetto (al castello) | G, C |
 | Musica, Suoni, Pausa | N, B, P o Esc |
 
+Il Tiro parte dritto dalla parte in cui guarda Astra; la posizione del mouse non conta.
+
 Nelle scelte si può premere il numero dell'opzione. Sullo schermo tattile ci sono i pulsanti, e si tocca un mannaro per colpirlo.
 
 ## Il gioco
