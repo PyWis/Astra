@@ -9,8 +9,11 @@
    5 · dal trono l'anello porta nel castello oscuro quando Astra vuole
    G.oscuro = il castello oscuro è in scena. Resta LOC===HALL; G.fata ferma il tempo e i comandi del regno
    ========================================================= */
-Object.assign(REGOLE,{fenrir:{kg:500,ribelliMax:25,vino:-1000,ricacciata:500}});
-const nuovoFenrir=()=>({fase:0,bosco:null,villaggio:null,cacciata:false});
+Object.assign(REGOLE,{fenrir:{kg:500,ribelliMax:25,vino:-1000,ricacciata:500,sacrificio:25,bicchiere:.2}});
+const nuovoFenrir=()=>({fase:0,bosco:null,villaggio:null,cacciata:false,bicchieri:0});
+// ogni bicchiere del vino di Ecate, per sempre: +20% ai punti mannari che arrivano ogni giorno nei villaggi (i boschi no)
+const aumentoVino=()=>R.fenrir.bicchieri*REGOLE.fenrir.bicchiere, arrivi=i=>10*Math.round(growth()*(PLACES[i].forest?1:1+aumentoVino())/10);
+const statoVino=()=>{ const n=R.fenrir.bicchieri; return n?` Vino di Ecate: ${n} ${n===1?'bicchiere':'bicchieri'}, +${Math.round(aumentoVino()*100)}% di punti mannari in arrivo ogni giorno nei villaggi.`:''; };
 const faseFenrir=()=>R?.fenrir?.fase||0, inMissioneFenrir=()=>faseFenrir()>0&&faseFenrir()<4;
 const eCarro=k=>!!k&&!!REGOLE.cavalcature[k].speciale&&portaKg(k)>0, senzaNemici=()=>!!FIELD&&!leftCount();
 // il carico viaggia solo sui carri speciali, finché il villaggio non è libero
@@ -90,7 +93,7 @@ function esceOscuro(){ G.oscuro=null; G.fata=false; G.calice=null; SPR.clear(); 
 function* versoIlTrono(){ entraOscuro(); lampo(900,.8); yield ()=>P.x>1830&&P.ground; keys={}; G.free=false; $('help').classList.add('hidden'); $('touch').classList.add('hidden'); P.auto=MARK_X; G.view=SCENE_VIEW; yield ()=>P.auto===null&&P.ground; yield wait(.4); }
 function* vino(){ // il calice attraversa la sala da solo
   const c=G.calice={x:ECATE_X-40,y:GY-150,k:0,pieno:1}, x0=c.x, y0=c.y; suono('fata'); yield tween(1.7,k=>{ const h=handPos(); c.k=Math.min(1,k*4); c.x=lerp(x0,P.x+34,ease(k)); c.y=lerp(y0,GY-78,ease(k))-Math.sin(k*Math.PI)*60; });
-  const y1=c.y; P.over=ASTRA.charge; suono('vino'); yield tween(1.1,k=>{ c.x=lerp(P.x+34,P.x+16,Math.min(1,k*2)); c.y=lerp(y1,P.y-104,Math.min(1,k*2)); c.r=-k*.9; c.pieno=1-k; }); yield tween(.35,k=>{ c.k=1-k; }); G.calice=null; P.over=null;
+  const y1=c.y; P.over=ASTRA.charge; suono('vino'); yield tween(1.1,k=>{ c.x=lerp(P.x+34,P.x+16,Math.min(1,k*2)); c.y=lerp(y1,P.y-104,Math.min(1,k*2)); c.r=-k*.9; c.pieno=1-k; }); yield tween(.35,k=>{ c.k=1-k; }); G.calice=null; P.over=null; R.fenrir.bicchieri++; news(`Il vino chiama i mannari: ogni giorno +${Math.round(aumentoVino()*100)}% nei villaggi`,true);
 }
 function* conAnello(){ suono('luce'); G.anello=1; yield tween(1,k=>{ G.anello=.3+k*.7; G.flash=Math.max(G.flash,k); }); G.anello=0; esceOscuro(); }
 function* cacciaAstra(){ // un fulmine, e la sala finisce
@@ -121,11 +124,15 @@ function* latoLuminoso(){
 }
 /* ---------- 5 · i ritorni ---------- */
 function usaAnello(){ if(faseFenrir()===5&&sulTrono()) runScene(ritornoOscuro()); }
+// essere ricacciata vale karma solo a chi sacrifica l'acciaio invisibile del castello
+function* sacrificio(){
+  const X=REGOLE.fenrir, kg=R.acciaio.kg, q=askOpts(`Ecate alza la mano. Nel tesoro hai ${kg} kg di acciaio invisibile.`,[{t:`Sacrifica ${X.sacrificio} kg di acciaio`,d:kg<X.sacrificio?`Ne servono ${X.sacrificio} kg: ne hai ${kg}.`:`Karma +${X.ricacciata}. Ecate ti caccia e perdi un giorno.`,no:kg<X.sacrificio},{t:'Non sacrificare nulla',d:'Nessun karma. Ecate ti caccia e perdi un giorno.'}]); yield q.done; return q.get()===0;
+}
 function* ritornoOscuro(){
   const X=REGOLE.fenrir; G.fata=true; seatUI(); suono('luce'); yield tween(.8,k=>{ G.anello=k; G.flash=Math.max(G.flash,k); }); G.anello=0; yield* versoIlTrono();
   if(R.fenrir.cacciata){
-    yield say('ecate','Ancora tu. Ti avevo già buttata fuori.'); yield say('astra','Conosco la strada.'); yield say('ecate','Anche il mio fulmine.');
-    yield* cacciaAstra(); addKarma(X.ricacciata,'Astra non si è piegata a Ecate'); newNight(); if(!R.done) news('Astra si è svegliata il giorno dopo, sul suo trono');
+    yield say('ecate','Ancora tu. Ti avevo già buttata fuori.'); yield say('astra','Conosco la strada.'); yield say('ecate','Anche il mio fulmine.'); const offre=yield* sacrificio();
+    yield* cacciaAstra(); if(offre){ R.acciaio.kg-=X.sacrificio; addKarma(X.ricacciata,`Il sacrificio di ${X.sacrificio} kg di acciaio invisibile`); } newNight(); if(!R.done) news('Astra si è svegliata il giorno dopo, sul suo trono');
   } else if(G.karma<0){
     yield say('ecate','Sei tornata. Il vino fa sempre questo effetto.'); yield* vino(); addKarma(X.vino,'Il vino di Ecate'); save();
     yield say('astra','Basta così. Torno a casa.'); yield say('ecate','Ci sei già, sorella.'); yield* conAnello();

@@ -94,7 +94,7 @@ function renderPanel(){
 }
 function renderList(){
   $('top3').replaceChildren(...topInf().map((i,k)=>{ const b=el('button','li top'); b.append(el('i','',k+1),el('span','',VILLAGES[i].n),el('em','',dKm(VILLAGES[i],PLACES[R.loc]).toFixed(1).replace('.',',')+' km'),el('b','',infOf(i).toLocaleString('it-IT'))); b.onclick=()=>select(i,true); b.classList.toggle('on',i===sel); return b; }));
-  $('sumTxt').textContent=`Entrate previste: circa ${forecast()} ori al mese. Ribelli in media: ${avgReb()}%. Villaggi al 100%: ${villaggiPersi()} (a ${REGOLE.invasione.villaggi} il castello cade). Collari dei capibranco: ${6-collariMancanti().length} su 6.${statoCarri()}`;
+  $('sumTxt').textContent=`Entrate previste: circa ${forecast()} ori al mese. Ribelli in media: ${avgReb()}%. Villaggi al 100%: ${villaggiPersi()} (a ${REGOLE.invasione.villaggi} il castello cade). Collari dei capibranco: ${6-collariMancanti().length} su 6.${statoCarri()}${statoVino()}`;
   $('list').childNodes.forEach((b,i)=>{ b.classList.toggle('on',i===sel); b.classList.toggle('now',today()===i+1); b.children[2].textContent=i===HOME?'':(R.inf[i]+(i===R.loc?leftPoints():0)).toLocaleString('it-IT'); if(i>27) return; const r=R.v[i]; b.children[3].textContent=r.reb+'%'; b.children[3].style.color=r.reb>=75?'#ff8d78':r.reb>=40?'#f0c46c':'#9fd49a'; });
   const L=$('log'); L.replaceChildren(...(R.log.length?R.log.slice(0,12).map(l=>{ const p=el('p',l.bad?'bad':''); p.append(el('b','',fmtDate(l.d,false)+' '),`${l.n}: ${l.msg}.`); return p; }):[el('p','','L\'esattore non ha ancora riscosso nulla.')]));
 }

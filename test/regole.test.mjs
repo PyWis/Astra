@@ -251,14 +251,16 @@ test('Fenrir: il carico pesa 500 kg e nel villaggio, liberato con il carro, dive
   const g=conFenrir('freya'); g("R.fenrir={fase:2,bosco:28,villaggio:5,cacciata:false}; R.pick='freya'"); ok(g('velocita("freya")'),10); g("R.mount='cavallo'; R.loc=5; R.inf[5]=500; enterPlace(); libera(); R.due=null; fino(()=>scene,4)"); ok(g('R.fenrir.fase+"|"+!!scene'),'2|false');
   g("R.mount='freya'; R.inf[5]=500; enterPlace(); libera(); fino(()=>choosing); choosing(0); R.saved=[]; fino(()=>R.fenrir.fase===3)"); ok(g('R.fenrir.fase'),3); ok(g("detti.at(-1)"),'capo: È il momento di andare.'); g('fino(()=>!scene)'); ok(g('!FIELD.meet&&G.free&&!FIELD.anello'),true);
 });
-const daEcate=(karma,f)=>{ const g=conFenrir(); g(`R.fenrir={fase:3,bosco:30,villaggio:5,cacciata:false,...${JSON.stringify(f||{})}}; G.karma=${karma}; R.day=30`); return g; };
+const daEcate=(karma,f)=>{ const g=conFenrir(); g(`R.fenrir={...nuovoFenrir(),fase:3,bosco:30,villaggio:5,cacciata:false,...${JSON.stringify(f||{})}}; G.karma=${karma}; R.day=30`); return g; };
 test('castello oscuro: con il karma negativo il vino costa 1000 punti, poi Astra torna con l\'anello; Fenrir fa un cuoricino',()=>{
   const g=daEcate(-200); const h=g('R.h'); g('cammina()'); ok(g('G.karma+"|"+R.fenrir.cacciata+"|"+cuori'),'-1200|false|1'); g('fino(()=>R.fenrir.fase===5&&!scene)'); ok(g('R.fenrir.fase+"|"+R.day+"|"+G.seated+"|"+G.free+"|"+LOC.tables.length'),'5|30|true|true|2'); ok(g("detti.some(d=>/spirito: .*lato luminoso/.test(d))"),true); ok(g('R.h')-h<.1,true);
   g('usaAnello(); cammina()'); ok(g('G.karma+"|"+R.day'),'-2200|30'); g('G.karma=50; usaAnello(); cammina()'); ok(g('R.fenrir.cacciata+"|"+G.karma+"|"+R.day'),'true|50|30');
-  g('G.karma=-3000; usaAnello(); cammina()'); ok(g('G.karma+"|"+R.day+"|"+R.loc'),'-2500|31|34'); g('save(); beginReign(loadSave())'); ok(g('R.fenrir.fase+"|"+R.fenrir.cacciata'),'5|true');
+  g('G.karma=-3000; R.acciaio.kg=30; usaAnello(); cammina(); fino(()=>choosing); scegli(/Sacrifica/); fino(()=>!scene&&!G.oscuro)'); ok(g('R.acciaio.kg'),5); ok(g('G.karma+"|"+R.day+"|"+R.loc'),'-2500|31|34'); g('save(); beginReign(loadSave())'); ok(g('R.fenrir.fase+"|"+R.fenrir.cacciata'),'5|true');
 });
 test('castello oscuro: con il karma positivo Ecate caccia Astra, senza altri prezzi; da caricamento si ricomincia dalla porta',()=>{
-  const g=daEcate(300); g('fino(()=>G.oscuro); save(); beginReign(loadSave())'); ok(g('!G.oscuro&&!G.fata'),true); g('cammina()'); ok(g('G.karma+"|"+R.fenrir.cacciata+"|"+R.day+"|"+R.fenrir.fase'),'300|true|30|4'); g('fino(()=>R.fenrir.fase===5&&!scene); usaAnello(); cammina()'); ok(g('G.karma+"|"+R.day'),'800|31');
+  const g=daEcate(300); g('fino(()=>G.oscuro); save(); beginReign(loadSave())'); ok(g('!G.oscuro&&!G.fata'),true); g('cammina()'); ok(g('G.karma+"|"+R.fenrir.cacciata+"|"+R.day+"|"+R.fenrir.fase'),'300|true|30|4'); g('fino(()=>R.fenrir.fase===5&&!scene); R.acciaio.kg=25; usaAnello(); cammina(); fino(()=>choosing); scegli(/Sacrifica/); fino(()=>!scene&&!G.oscuro)'); ok(g('G.karma+"|"+R.day+"|"+R.acciaio.kg'),'800|31|0');
+  g('R.acciaio.kg=24; usaAnello(); cammina(); fino(()=>choosing); choosing(0)'); ok(g('!!choosing'),true); g('scegli(/Non sacrificare/); fino(()=>!scene&&!G.oscuro)'); ok(g('G.karma+"|"+R.day+"|"+R.acciaio.kg'),'800|32|24');
+  g('R.acciaio.kg=99; usaAnello(); cammina(); fino(()=>choosing); scegli(/Non sacrificare/); fino(()=>!scene&&!G.oscuro)'); ok(g('G.karma+"|"+R.day+"|"+R.acciaio.kg'),'800|33|99');
 });
 /* ---------- accesso dev ---------- */
 const muore="inCampo(0,3000); var w=membro(5,'guerriero','spada'); w.stato='carrozza'; G.vita=0; die(); passi(4);";
@@ -316,4 +318,10 @@ test('i salvataggi senza officina si caricano, e il carro vuoto di Fenrir non po
 });
 test('il tesoro: il forziere si riempie con l\'acciaio disponibile e si svuota quando lo si usa',()=>{
   const g=nuovoGioco(), n=kg=>g(`R.acciaio.kg=${kg}; lingottiNelTesoro()`); ok([0,1,20,21,100,180,5000].map(n).join(),'0,1,1,2,5,9,9'); g("var scritte=[]; ctx.fillText=s=>scritte.push(s); G.cam.x=THRONE_X; R.acciaio.kg=130; drawForziere(0); R.gold=30; R.loc=0; avviaLavoro('armatura'); drawForziere(0)"); ok(g("scritte.filter(s=>/kg/.test(s)).join()"),'130 kg,30 kg');
+});
+test('il vino di Ecate: ogni bicchiere aumenta del 20% i punti mannari in arrivo nei villaggi, non nei boschi',()=>{
+  const g=nuovoGioco(); g('Math.random=()=>.5'); const b=g('growth()'), dopo=n=>g(`R.fenrir.bicchieri=${n}; R.inf=R.inf.map(()=>0); R.h=18; newNight(); R.inf[3]+'|'+R.inf[30]`), a=n=>10*Math.round(b*(1+.2*n)/10);
+  for(const n of [0,1,3]) ok(dopo(n),`${a(n)}|${b}`); ok(g('statoVino()').includes('3 bicchieri, +60%'),true); g('save(); beginReign(loadSave())'); ok(g('R.fenrir.bicchieri'),3); g('{ save(); const s=JSON.parse(localStorage.getItem(SAVE)); delete s.fenrir.bicchieri; beginReign(s); }'); ok(g('R.fenrir.bicchieri+"|"+statoVino()'),'0|');
+  const c=daEcate(-200); c('cammina()'); ok(c('R.fenrir.bicchieri'),1); c('fino(()=>R.fenrir.fase===5&&!scene); usaAnello(); cammina()'); ok(c('R.fenrir.bicchieri'),2); c('G.karma=50; usaAnello(); cammina()'); ok(c('R.fenrir.bicchieri'),2);
+  const p=daEcate(300); p('cammina()'); ok(p('R.fenrir.bicchieri+"|"+R.fenrir.cacciata'),'1|true');
 });

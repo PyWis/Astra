@@ -75,9 +75,11 @@ Da quel momento, dal trono, il pulsante «Usa l'anello» (tasto F) riporta nel c
 
 | Ecate ha già cacciato Astra? | Karma | Che cosa succede |
 |---|---|---|
-| sì | qualsiasi | la ricaccia: un giorno perso e karma +500 |
+| sì | qualsiasi | la ricaccia e si perde un giorno. Solo sacrificando 25 kg di acciaio invisibile: karma +500 |
 | no | negativo | altro vino: karma −1000 |
 | no | da 0 in su | la caccia |
+
+Ogni bicchiere di vino che Astra beve, compreso il primo, aumenta per sempre del 20% i punti mannari che arrivano ogni giorno nei villaggi: due bicchieri +40%, tre +60%. I boschi non cambiano. Il totale si legge nel pannello della mappa, sotto «La valle».
 
 A mezzanotte l'esattore passa in un villaggio diverso, dal giorno 1 al 28 del mese.
 
