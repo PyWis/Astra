@@ -50,6 +50,16 @@ Le regole sono nel README. Scelte fatte durante lo sviluppo, da cambiare se non 
 - Se una coppia viene congedata, il suo cognome e la sua casa tornano liberi.
 - Se il primo matrimonio arriva prima della fine della prima missione di Fenrir, Diana aspetta.
 
+### Già nel gioco: la catena della fiducia (`js/catena.js`)
+
+Le regole sono nel README. Scelte fatte durante lo sviluppo, da cambiare se non convincono:
+
+- La moneta data per un anello non vale karma e non richiede i 2000 punti mannari abbattuti.
+- I tre fabbri chiedono i soliti 30 ori e 3 giorni, ma niente acciaio.
+- Prima di mettere la mano si può rinunciare e riprovare un'altra notte. Il karma negativo si riconosce dal ringhio.
+- Ecate non c'è durante le ultime due visite. Dopo le nozze l'anello non si usa più.
+- Fenrir diventa un guerriero al momento delle nozze, anche quando sposa Ecate.
+
 ### Storia decisa
 
 - Diana è la madre di Astra e di Ecate.
@@ -58,8 +68,8 @@ Le regole sono nel README. Scelte fatte durante lo sviluppo, da cambiare se non 
 - La sorella si chiama Ecate e regna nel castello oscuro, dall'altro lato della valle. Ci si arriva con l'anello.
 - Entrambe amano Fenrir, un guerriero metà lupo e metà umano. Ora è al guinzaglio della sorella e Astra cerca di liberarlo.
 - Il vero guinzaglio non è la catena ma la fiducia. Astra gli mette la mano nella bocca per dimostrarlo.
-- **Karma da 0 in su:** Fenrir si fida, è libero e da quel momento combatte con Astra.
-- **Karma negativo:** mettere la mano è un **game over**.
+- **Karma da 0 in su:** Fenrir si fida, è libero e sposa Astra. Il combattimento insieme è ancora da fare.
+- **Karma negativo:** mettere la mano è un **game over**, e Fenrir sposa Ecate.
 - **L'avviso:** se il karma è negativo, Fenrir ringhia prima che Astra metta la mano.
 
 ### Proposte sulla storia, da confermare
@@ -67,14 +77,13 @@ Le regole sono nel README. Scelte fatte durante lo sviluppo, da cambiare se non 
 - I sei collari dei capibranco sono i sei pezzi del guinzaglio di Fenrir: ognuno mostra un ricordo, e con il sesto si apre la fase 3.
 - Le accuse dei ribelli ("li avete mandati voi!") nascono dal volto identico della gemella. Durante il regno arrivano indizi su una donna uguale ad Astra.
 - Nella scena della mano il giocatore non deve premere nulla. Se ritrae la mano, la fiducia si rompe.
-- Dopo il ringhio Astra può rinunciare e tornare quando il karma è risalito.
 - La sorella lega chi ama perché teme di essere lasciata.
 
 ### Da decidere
 
-- Che cosa deve fare Astra nella seconda missione di Fenrir: per ora c'è solo la visita di Diana.
+- Che cosa succede nella fase 4, dopo le nozze di Astra e Fenrir. Per ora il regno continua come prima.
+- Se e come Fenrir combatte con Astra: per ora sta accanto al trono.
 - Che cosa cambia al livello 3: per ora si vede soltanto nel pannello della compagnia.
-- Come si arriva dalla visita al castello oscuro alla scena della mano nella bocca di Fenrir.
 - Il capobranco norreno si chiama Fenrulf, molto simile a Fenrir: cambiarlo o farne un indizio.
 
 ## 2. Musiche mancanti

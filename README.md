@@ -96,6 +96,18 @@ A mezzanotte l'esattore passa in un villaggio diverso, dal giorno 1 al 28 del me
 
 Parte dopo il primo matrimonio, quando la prima missione è finita. Accanto al trono appare **Diana**, la madre di Astra: lo stesso volto, i capelli bianchi, una falce di luna sulla fronte e un arco. Le chiede quando si sposerà sua figlia, e Astra risponde che prima deve liberare il suo amore dal dominio della sorella.
 
+1. **L'elisir.** Due notti dopo, una signora dei boschi porta al castello un elisir: Fenrir sta male. Con l'anello Astra glielo porta. Ecate lo fa combattere nei villaggi del mondo, e un samurai lo ha ferito alle braccia.
+2. **La catena invisibile.** Arriva Diana, capisce chi ama sua figlia e spiega come liberarlo. Ogni signora dei boschi, nel suo bosco liberato, dà un anello della catena in cambio di una moneta del karma. I boschi che mancano sono segnati sulla mappa.
+3. **I tre fabbri.** Con i sei anelli, in un villaggio liberato, tre fabbri li uniscono: 30 ori e 3 giorni, senza acciaio.
+4. **La mano.** Astra toglie a Fenrir la catena di Ecate, ma lui non vuole venire. Allora gli mette la mano in bocca: la sua catena è la fiducia. Prima della scelta si può ancora tornare al castello.
+
+| Karma | Che cosa succede |
+|---|---|
+| negativo | Fenrir ringhia. Se Astra insiste, perde la mano, Fenrir sposa Ecate ed è **game over** |
+| da 0 in su | Fenrir è libero. Al castello Diana celebra le nozze e il regno continua verso la fase 4 |
+
+Dalle nozze in poi Fenrir è un guerriero, alto 1,3 volte Astra, e sta accanto al trono.
+
 ### Karma, ori e ribelli
 
 - **Karma:** sale aiutando senza compenso e scende con la forza. Sotto −1000 Astra non può usare la Cura.
@@ -173,7 +185,7 @@ Creare `dist/astra-1351.html`, il gioco in un solo file da condividere:
 node tools/componi.mjs
 ```
 
-Provare il gioco senza ricominciare: nella copertina c'è il pulsante poco visibile «Accesso dev». La partita è normale, ma se Astra muore lo stesso pulsante compare nel game over e la riporta nel castello con 1000 punti vita, nella stessa notte e con lo stesso regno. Non vale per la rivolta e per la fine dell'anno.
+Provare il gioco senza ricominciare: nella copertina c'è il pulsante poco visibile «Accesso dev». La partita è normale, ma se Astra muore lo stesso pulsante compare nel game over e la riporta nel castello con 1000 punti vita, nella stessa notte e con lo stesso regno. Se invece Fenrir le morde la mano, il regno riparte dal trono, prima dell'ultimo viaggio nel castello oscuro. Non vale per la rivolta e per la fine dell'anno.
 
 Simulare un anno di regno con un giocatore automatico (stile, numero di regni, primo seme, regole da provare):
 
@@ -199,6 +211,7 @@ I file in `js/` sono script normali che condividono le stesse variabili: l'ordin
 | `bacheca.js` | bacheca dei sei collari nella sala del trono |
 | `famiglie.js` | guerriero fisso, posti, cognomi, case, livello 3 |
 | `diana.js` | fase 3: Diana e la seconda missione di Fenrir |
+| `catena.js` | fase 3: l'elisir, la catena invisibile, la mano nella bocca di Fenrir e le nozze |
 | `carri.js` | fase 3: i carri di Freya, di Apollo e del Dagda, e Babieca |
 | `fenrir.js` | fase 3: la prima missione di Fenrir, il castello oscuro ed Ecate |
 | `acciaio.js` | acciaio invisibile dei boschi |

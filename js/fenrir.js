@@ -1,6 +1,6 @@
 /* =========================================================
    FASE 3 — LA PRIMA MISSIONE DI FENRIR
-   R.fenrir = {fase, bosco, villaggio, cacciata, bicchieri, nozze, missione}   (la missione 2 è in diana.js)
+   R.fenrir = {fase, bosco, villaggio, cacciata, bicchieri, nozze, missione, diana, passo, anelli}   (la missione 2 è in diana.js e catena.js)
    0 · con almeno un carro speciale, la signora del bosco più invaso appare al castello e ordina ad Astra di liberarlo
    1 · Astra libera il bosco arrivando con un carro speciale vuoto: riceve 500 kg di respiro di pesce e rumore di zampe di gatto
    2 · porta il carico in un villaggio lontano con pochi ribelli e lo libera: il capovillaggio ne ha fatto un anello
@@ -10,7 +10,7 @@
    G.oscuro = il castello oscuro è in scena. Resta LOC===HALL; G.fata ferma il tempo e i comandi del regno
    ========================================================= */
 Object.assign(REGOLE,{fenrir:{kg:500,ribelliMax:25,vino:-1000,ricacciata:500,sacrificio:25,bicchiere:.2}});
-const nuovoFenrir=()=>({fase:0,bosco:null,villaggio:null,cacciata:false,bicchieri:0,nozze:false,missione:1});
+const nuovoFenrir=()=>({fase:0,bosco:null,villaggio:null,cacciata:false,bicchieri:0,nozze:false,missione:1,diana:0,passo:0,anelli:[]});
 // ogni bicchiere del vino di Ecate, per sempre: +20% ai punti mannari che arrivano ogni giorno nei villaggi (i boschi no)
 const aumentoVino=()=>R.fenrir.bicchieri*REGOLE.fenrir.bicchiere, arrivi=i=>10*Math.round(growth()*(PLACES[i].forest?1:1+aumentoVino())/10);
 const statoVino=()=>{ const n=R.fenrir.bicchieri; return n?` Vino di Ecate: ${n} ${n===1?'bicchiere':'bicchieri'}, +${Math.round(aumentoVino()*100)}% di punti mannari in arrivo ogni giorno nei villaggi.`:''; };
@@ -33,7 +33,7 @@ function controllaFenrir(){
   runScene(f===1?donoDelBosco():anelloMagico()); return true;
 }
 function avvisoFenrir(){ if(R.loc!==metaFenrir()||!leftCount()) return; const ok=carroGiusto(), b=faseFenrir()===1; news(ok?(b?'Il carro è vuoto: libera il bosco':'Il carico è qui: libera il villaggio'):b?'Così la missione non vale: serve un carro speciale, senza nessuno a bordo':'Il carico è rimasto al castello: serve un carro speciale',!ok); }
-function statoFenrir(){ const f=faseFenrir(), p=PLACES[metaFenrir()??0]; return f===1?` Fenrir: libera ${p.n} con un carro speciale vuoto.`:f===2?` Fenrir: porta il carico ${nelLuogo(p)} con un carro speciale e libera il villaggio.`:f===3?' Fenrir: torna al castello con l\'anello.':missione2()?' Fenrir, missione 2: libera il tuo amore dal dominio di Ecate.':''; }
+function statoFenrir(){ const f=faseFenrir(), p=PLACES[metaFenrir()??0]; return f===1?` Fenrir: libera ${p.n} con un carro speciale vuoto.`:f===2?` Fenrir: porta il carico ${nelLuogo(p)} con un carro speciale e libera il villaggio.`:f===3?' Fenrir: torna al castello con l\'anello.':statoCatena(); }
 
 /* ---------- lampi e tuoni ---------- */
 function lampo(x,forza=1){ const P0=[[x+rnd(-90,90),-420]], y1=GY-floorH(x), rami=[]; for(let i=1;i<=14;i++) P0.push([lerp(P0[0][0],x,i/14)+(i<14?rnd(-34,34):0),lerp(-420,y1,i/14)]); for(const i of [4,7,10]){ const s=Math.random()<.5?-1:1, r=[P0[i]]; for(let k=1;k<5;k++) r.push([P0[i][0]+s*k*rnd(18,34),P0[i][1]+k*rnd(16,34)]); rami.push(r); } (G.fulmini=G.fulmini||[]).push({p:P0,rami,t:.55,x,y:y1}); G.flash=Math.max(G.flash,.85*forza); shake(11*forza); suono('tuono'); }
@@ -52,7 +52,7 @@ function* ordineDellaSignora(b){
     yield say('astra','È una richiesta?');
     lampo(2700,.7); yield say('spirito','No.');
     yield say('spirito','Vieni con un carro speciale, e vieni con il carro vuoto. Al ritorno non lo sarà.');
-    R.fenrir={...nuovoFenrir(),fase:1,bosco:b}; sel=b;
+    Object.assign(R.fenrir,{fase:1,bosco:b}); sel=b;
   });
   news(`Missione: libera ${p.n} con un carro speciale vuoto`); seatUI();
 }
@@ -88,7 +88,7 @@ function* anelloMagico(){
 /* ---------- 3 · il castello oscuro ---------- */
 const FENRIR_X=1380, ECATE_X=THRONE_X;
 NAMES.ecate='Ecate';
-function entraOscuro(){ Object.assign(G,{oscuro:{fx:FENRIR_X,seduta:true,posa:clone(ASTRA.sit),tgt:ASTRA.sit,cuori:[],vicino:false},fata:true,free:true,talked:true,seated:false,away:true,view:null,t:0,blue:1,king:null,crown:null,circle:null}); SPR.clear(); Object.assign(P,{x:230,y:GY,vx:0,vy:0,f:1,auto:null,ground:true,over:null}); G.cam.x=halfW(); keys={}; initChains(); closeMap(); $('news').classList.add('hidden'); seatUI(); const h=$('help'); h.textContent='Un trono, in fondo alla sala →'; h.classList.add('goal'); h.classList.remove('hidden'); $('touch').classList.toggle('hidden',!IS_TOUCH); }
+function entraOscuro(){ Object.assign(G,{oscuro:{fen:mkFenrir(FENRIR_X),seduta:true,posa:clone(ASTRA.sit),tgt:ASTRA.sit,vicino:false},fata:true,free:true,talked:true,seated:false,away:true,view:null,t:0,blue:1,king:null,crown:null,circle:null}); SPR.clear(); Object.assign(P,{x:230,y:GY,vx:0,vy:0,f:1,auto:null,ground:true,over:null}); G.cam.x=halfW(); keys={}; initChains(); closeMap(); $('news').classList.add('hidden'); seatUI(); const h=$('help'); h.textContent='Un trono, in fondo alla sala →'; h.classList.add('goal'); h.classList.remove('hidden'); $('touch').classList.toggle('hidden',!IS_TOUCH); }
 function esceOscuro(){ G.oscuro=null; G.fata=false; G.calice=null; SPR.clear(); onThrone(); G.free=true; G.t=0; $('help').classList.add('hidden'); $('touch').classList.toggle('hidden',!IS_TOUCH); seatUI(); updateHUD(); }
 function* versoIlTrono(){ entraOscuro(); lampo(900,.8); yield ()=>P.x>1830&&P.ground; keys={}; G.free=false; $('help').classList.add('hidden'); $('touch').classList.add('hidden'); P.auto=MARK_X; G.view=SCENE_VIEW; yield ()=>P.auto===null&&P.ground; yield wait(.4); }
 function* vino(){ // il calice attraversa la sala da solo
@@ -123,7 +123,7 @@ function* latoLuminoso(){
   news('Dal trono puoi usare l\'anello per andare nel castello oscuro');
 }
 /* ---------- 5 · i ritorni ---------- */
-function usaAnello(){ if(faseFenrir()===5&&sulTrono()) runScene(ritornoOscuro()); }
+function usaAnello(){ if(faseFenrir()===5&&passoFenrir()<4&&sulTrono()) runScene(passoFenrir()===1?visitaFerito():passoFenrir()===3?ultimaVisita():ritornoOscuro()); }
 // essere ricacciata vale karma solo a chi sacrifica l'acciaio invisibile del castello
 function* sacrificio(){
   const X=REGOLE.fenrir, kg=R.acciaio.kg, q=askOpts(`Ecate alza la mano. Nel tesoro hai ${kg} kg di acciaio invisibile.`,[{t:`Sacrifica ${X.sacrificio} kg di acciaio`,d:kg<X.sacrificio?`Ne servono ${X.sacrificio} kg: ne hai ${kg}.`:`Karma +${X.ricacciata}. Ecate ti caccia e perdi un giorno.`,no:kg<X.sacrificio},{t:'Non sacrificare nulla',d:'Nessun karma. Ecate ti caccia e perdi un giorno.'}]); yield q.done; return q.get()===0;
@@ -142,14 +142,14 @@ function* ritornoOscuro(){
   }
   save();
 }
-function anelloBtn(){ const b=$('ringBtn'); b.classList.toggle('hidden',!(R&&R.on&&!R.done&&LOC===HALL&&faseFenrir()===5&&!G.wed&&!G.presa&&!G.fata)); b.disabled=!G.seated; }
+function anelloBtn(){ const b=$('ringBtn'); b.classList.toggle('hidden',!(R&&R.on&&!R.done&&LOC===HALL&&faseFenrir()===5&&passoFenrir()<4&&!G.wed&&!G.presa&&!G.fata)); b.disabled=!G.seated; const p=passoFenrir(), s=p===1?'Porta l\'elisir a Fenrir':p===3?'Vai a liberare Fenrir':'Usa l\'anello'; if(b.textContent!==s) b.textContent=s; }
 $('ringBtn').onclick=()=>{ $('ringBtn').blur(); usaAnello(); };
 const ecateTesta=()=>G.oscuro?[ECATE_X-12,GY-78-CS*(G.oscuro.seduta?58:72)]:null;
 
 /* ---------- a ogni fotogramma: Fenrir, i cuoricini, Ecate ---------- */
 function updateOscuro(dt){
-  const O=G.oscuro; if(!O) return; G.blue=1; mixPose(O.posa,O.tgt,1-Math.exp(-dt*9)); const v=Math.abs(P.x-O.fx)<170;
-  if(v&&!O.vicino) O.cuori.push({x:O.fx+50,y:GY-190,t:0}); O.vicino=v; for(const c of O.cuori) c.t+=dt; O.cuori=O.cuori.filter(c=>c.t<2.4);
+  const O=G.oscuro; if(!O) return; G.blue=1; mixPose(O.posa,O.tgt,1-Math.exp(-dt*9)); const v=Math.abs(P.x-O.fen.x)<170;
+  if(v&&!O.vicino&&G.free) cuoreFenrir(O.fen); O.vicino=v; updateFenrir(O.fen,dt);
 }
 // gli stessi pezzi della sala, con altri colori: pietra viola, stoffe verdi, oro che diventa argento
 function tingi(fn,c,a,buio){ fn(); const k=ctx.canvas, o=newCanvas(k.width,k.height); o.getContext('2d').drawImage(k,0,0); ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=a; ctx.globalCompositeOperation='color'; ctx.fillStyle=c; ctx.fillRect(0,0,k.width,k.height); ctx.globalAlpha=1; ctx.globalCompositeOperation='multiply'; ctx.fillStyle=buio; ctx.fillRect(0,0,k.width,k.height); ctx.globalCompositeOperation='destination-in'; ctx.drawImage(o,0,0); ctx.restore(); }
@@ -158,28 +158,31 @@ function salaSprite(key,x,y,w,h,ox,oy,fn){ if(!G?.oscuro) return sprite(key,x,y,
 function drawEclissi(x,y){ glow(x,y,190,'190,60,130',.5); glow(x,y,70,'255,150,200',.8); ctx.fillStyle='#08040c'; ell(x,y,37,37); ctx.strokeStyle='rgba(255,190,225,.85)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(x,y,38,0,TAU); ctx.stroke(); }
 
 const POSA_FENRIR={lean:.34,hip:-19,neck:1.12,jaw:.08,L:[[1.2,-1.05,.5],[1.5,-.85,.7]],A:[[.2,.15],[.5,.1]]};
-function paintFenrir(){ // metà lupo e metà uomo: il muso e il pelo di un lupo d'argento, la cintura e il mantello di un guerriero
-  const w={pose:POSA_FENRIR}; ctx.fillStyle='#5a1f2c'; blob([[18,-44],[4,-46],[-9,-30],[-20,-12],[-24,0],[-8,-1],[2,-16]]);
+function paintFenrir(F){ // metà lupo e metà uomo: il muso e il pelo di un lupo d'argento, la cintura e il mantello di un guerriero
+  const p=F.posa, w={pose:p}, c=ossaFenrir(p).c, dx=c.x-7.7, dy=c.y+40.7, b=p.hip+19; ctx.fillStyle='#5a1f2c'; blob([[18+dx,-44+dy],[4+dx,-46+dy],[-9+dx*.5,-30+dy*.6],[-20,-12+b*.5],[-24,0],[-8,-1],[2,-16+b]]);
   paintWolf(w,0); ctx.save(); ctx.globalCompositeOperation='source-atop'; ctx.fillStyle='rgba(176,190,216,.5)'; ctx.fillRect(-90,-120,200,140); ctx.restore();
-  blob([[-8,-24],[2,-22],[9,-17],[11,-9],[5,-6],[-1,-9],[-6,-7],[-10,-13]],'#5b2630'); ctx.strokeStyle='#3a2417'; ctx.lineWidth=2.8; line(-8,-24,10,-16.5); ctx.fillStyle='#e0bd72'; ell(3,-19.6,2,2);
+  ctx.save(); ctx.translate(0,b); blob([[-8,-24],[2,-22],[9,-17],[11,-9],[5,-6],[-1,-9],[-6,-7],[-10,-13]],'#5b2630'); ctx.strokeStyle='#3a2417'; ctx.lineWidth=2.8; line(-8,-24,10,-16.5); ctx.fillStyle='#e0bd72'; ell(3,-19.6,2,2); ctx.restore();
   ctx.save(); ctx.translate(w.eye[0],w.eye[1]); ctx.fillStyle='#ffc44a'; ell(0,0,2.2,1.6); ctx.fillStyle='#1a1208'; ell(.5,0,.8,1.2); ctx.restore();
-  const n={x:13,y:-44}; ctx.strokeStyle='#15171f'; ctx.lineWidth=5.4; ctx.beginPath(); ctx.ellipse(n.x,n.y,10,2.6,.62,-.3,Math.PI+.3); ctx.stroke(); ctx.strokeStyle='#b9c6dc'; ctx.lineWidth=2.8; ctx.stroke(); ctx.fillStyle='#e0bd72'; ell(n.x-7,n.y-3,1.8,1.8);
+  if(F.ferito) for(const [a,e] of p.A){ const s={x:c.x-Math.sin(p.lean)*2+1,y:c.y+Math.cos(p.lean)*2+2}, q=(l,m)=>({x:s.x+Math.sin(a)*l+Math.sin(a+e)*m,y:s.y+Math.cos(a)*l+Math.cos(a+e)*m}); ctx.strokeStyle='#b3262f'; ctx.lineWidth=1.3; for(const [l,m] of [[9,0],[12,0],[16,4],[16,7]]){ const o=q(l,m); line(o.x-4,o.y-2,o.x+4,o.y+1.5); } }
+  if(F.catena){ const n={x:c.x+5.3,y:c.y-3.3}, E=F.catena==='ecate'; ctx.strokeStyle=E?'#15171f':'rgba(120,175,240,.35)'; ctx.lineWidth=5.4; ctx.beginPath(); ctx.ellipse(n.x,n.y,10,2.6,.62,-.3,Math.PI+.3); ctx.stroke(); ctx.strokeStyle=E?'#b9c6dc':'rgba(225,242,255,.75)'; ctx.lineWidth=E?2.8:1.4; ctx.stroke(); if(E){ ctx.fillStyle='#e0bd72'; ell(n.x-7,n.y-3,1.8,1.8); } }
 }
-function drawFenrir(t){
-  const O=G.oscuro, x=O.fx, y=GY-16, S=CS*1.75, ax=x-180, ay=440, n=[x+6*S,y-41*S]; ctx.fillStyle='rgba(0,0,0,.5)'; ell(x+6,y+4,96,11); glow(x+10,y-70,170,'150,170,230',.26);
-  ctx.fillStyle='#15171f'; ell(ax,ay,15,15); ctx.strokeStyle='#9aa4b6'; ctx.lineWidth=5; ctx.beginPath(); ctx.arc(ax,ay+10,12,0,TAU); ctx.stroke();
-  const b=Math.sin(t*1.5)*1.5; ctx.save(); ctx.translate(0,b); sprite('fenrir',x,y,330,290,140,262,()=>rimmed(0,0,130,250,180,20,'rgba(190,255,215,.75)',2,()=>{ ctx.scale(S,S); paintFenrir(); })); ctx.restore();
-  for(let i=0;i<=15;i++){ const k=i/15, cx=lerp(ax,n[0],k), cy=lerp(ay+20,n[1]+b,k)+Math.sin(k*Math.PI)*46; ctx.strokeStyle=i%2?'#7f8aa0':'#c3cde0'; ctx.lineWidth=3.4; ctx.beginPath(); ctx.ellipse(cx,cy,i%2?3.4:7.6,5,k*1.1,0,TAU); ctx.stroke(); }
-  for(const c of O.cuori){ const k=c.t/2.4, s=(8+Math.min(1,c.t*5)*12)*(1+.08*Math.sin(c.t*9)), cx=c.x+Math.sin(c.t*3)*8, cy=c.y-k*70; ctx.save(); ctx.globalAlpha=clamp((1-k)*2.5,0,1); glow(cx,cy,s*2.6,'255,110,150',.7); ctx.translate(cx,cy); ctx.scale(s/16,s/16); ctx.fillStyle='#ff5d83'; ctx.beginPath(); ctx.moveTo(0,13); ctx.bezierCurveTo(-24,-4,-12,-19,0,-7); ctx.bezierCurveTo(12,-19,24,-4,0,13); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.6)'; ell(-6,-6,3,2.2); ctx.restore(); }
+function drawFenrir(t,F){
+  const {x,y}=F, S=SF, casa=!G.oscuro, b=Math.sin(t*1.5)*1.5, c=ossaFenrir(F.posa).c; ctx.fillStyle='rgba(0,0,0,.5)'; F.uomo?ell(x,y+4,34,7):ell(x+6*F.f,y+4,96,11); glow(x+10,y-70,170,'150,170,230',.26);
+  const col=casa?'rgba(190,220,255,.8)':'rgba(190,255,215,.75)', fig=()=>{ ctx.scale(S,S); paintFenrir(F); };
+  if(F.uomo){ ctx.save(); ctx.translate(x,y); ctx.scale(F.f,1); sprite('fenrirUomo'+F.catena+casa,0,0,240,230,110,205,()=>rimmed(0,0,105,200,110,18,col,2,()=>{ ctx.scale(ALTO,ALTO); paintFenrirUomo(F.catena); })); ctx.restore(); }
+  else {
+  ctx.save(); ctx.translate(x,y+b); ctx.scale(F.f,1); if(F.vivo>0) rimmed(0,0,140,260,210,22,col,DPR*S2(),fig); else sprite(['fenrir',F.nome,F.ferito,F.catena,casa].join('-'),0,0,360,290,140,262,()=>rimmed(0,0,130,250,210,20,col,2,fig)); ctx.restore(); }
+  if(F.catena==='ecate'){ const ax=x-180, ay=440, n=puntoFenrir(F,c.x-1.7,c.y-.3); ctx.fillStyle='#15171f'; ell(ax,ay,15,15); ctx.strokeStyle='#9aa4b6'; ctx.lineWidth=5; ctx.beginPath(); ctx.arc(ax,ay+10,12,0,TAU); ctx.stroke(); maglie({x:ax,y:ay+20},{x:n.x,y:n.y+b},false,1); }
+  for(const c of F.cuori){ const k=c.t/2.4, s=(8+Math.min(1,c.t*5)*12)*(1+.08*Math.sin(c.t*9)), cx=c.x+Math.sin(c.t*3)*8, cy=c.y-k*70; ctx.save(); ctx.globalAlpha=clamp((1-k)*2.5,0,1); glow(cx,cy,s*2.6,'255,110,150',.7); ctx.translate(cx,cy); ctx.scale(s/16,s/16); ctx.fillStyle='#ff5d83'; ctx.beginPath(); ctx.moveTo(0,13); ctx.bezierCurveTo(-24,-4,-12,-19,0,-7); ctx.bezierCurveTo(12,-19,24,-4,0,13); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.6)'; ell(-6,-6,3,2.2); ctx.restore(); }
 }
 // la gemella: lo stesso volto di Astra, capelli neri e veste scura
 function drawEcate(t,k){
-  const O=G.oscuro, x=ECATE_X, y=GY-78-(O.seduta?2:0), s=skel(O.posa), f=(a,n,sx,sy)=>Array.from({length:n},(_,i)=>({x:x-CS*a[0]+i*sx+Math.sin(t*1.8-i*.6)*i*.4,y:y+CS*a[1]+i*sy})), old=trial; trial={stile:'sciolti',tinta:'neri'};
+  const O=G.oscuro; if(O.assente) return; const x=ECATE_X, y=GY-78-(O.seduta?2:0), s=skel(O.posa), f=(a,n,sx,sy)=>Array.from({length:n},(_,i)=>({x:x-CS*a[0]+i*sx+Math.sin(t*1.8-i*.6)*i*.4,y:y+CS*a[1]+i*sy})), old=trial; trial={stile:'sciolti',tinta:'neri'};
   try{ const H=hairAt(s.hd), loc=q=>({x:-(q.x-x)/CS,y:(q.y-y)/CS}), ch={hair:f(H,8,1.7,7).map(loc),cape:f(s.at(17,-3),6,3.4,12).map(loc),skirt:f(s.at(1,-4.6),5,1.4,10).map(loc)}; glow(x,y-70,130,'120,255,170',.3);
     rimmed(x,y,150,150,150,30,'rgba(150,255,195,.85)',k,()=>{ ctx.translate(x,y); ctx.scale(-CS,CS); paintAstra(O.posa,ch,t,false); const c=s.hd; ctx.save(); ctx.globalCompositeOperation='source-atop'; ctx.beginPath(); ctx.rect(-90,-100,180,140); ctx.arc(c.x+1,c.y,7.4,0,TAU,true); ctx.clip(); ctx.fillStyle='rgba(44,12,58,.72)'; ctx.fillRect(-90,-100,180,140); ctx.restore(); ctx.translate(c.x,c.y); ctx.strokeStyle='#b9ffd6'; ctx.lineWidth=1.1; ctx.beginPath(); ctx.arc(0,-8.4,3.1,.25,Math.PI-.25); ctx.stroke(); }); } finally{ trial=old; }
   if(O.seduta) salaSprite('arm',x,GY-78,60,90,75,82,paintArm);
 }
-function drawCalice(){ const c=G.calice; if(!c) return; ctx.save(); ctx.globalAlpha=c.k; glow(c.x,c.y-10,36,'190,70,130',.6); ctx.translate(c.x,c.y); ctx.rotate(c.r||0); ctx.scale(1.25,1.25); ctx.fillStyle='#c3cde0'; fillPoly([[-7,-20],[7,-20],[3.4,-9],[-3.4,-9]]); ctx.fillRect(-1.3,-10,2.6,9); ell(0,-1,5.4,1.8); ctx.fillStyle='#7c1434'; if(c.pieno>.05) ell(0,-20,6.4*c.pieno,2.1); ctx.restore(); }
+function drawCalice(){ const c=G.calice; if(!c) return; ctx.save(); ctx.globalAlpha=c.k; glow(c.x,c.y-10,36,c.elisir?'120,255,205':'190,70,130',.6); ctx.translate(c.x,c.y); ctx.rotate(c.r||0); ctx.scale(1.25,1.25); ctx.fillStyle='#c3cde0'; fillPoly([[-7,-20],[7,-20],[3.4,-9],[-3.4,-9]]); ctx.fillRect(-1.3,-10,2.6,9); ell(0,-1,5.4,1.8); ctx.fillStyle=c.elisir?'#7fe0c0':'#7c1434'; if(c.pieno>.05) ell(0,-20,6.4*c.pieno,2.1); ctx.restore(); }
 function drawAnello(t){ // il volto del lupo sull'anello, e la sua luce quando Astra lo usa
   if(G.anello>0){ const h=handPos(); glow(h.x,h.y,150*G.anello,'190,225,255',.9*G.anello); }
   const a=FIELD?.anello; if(!a||LOC===HALL) return; ctx.save(); ctx.globalAlpha=a.k; glow(a.x,a.y,70,'255,220,140',.7+.15*Math.sin(t*5)); ctx.translate(a.x,a.y); ctx.scale(1.25,1.25); ctx.lineWidth=5; ctx.strokeStyle='#6d4d1a'; ctx.beginPath(); ctx.ellipse(0,6,13,12,0,0,TAU); ctx.stroke(); ctx.lineWidth=3; ctx.strokeStyle='#f0cd7c'; ctx.stroke();

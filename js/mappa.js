@@ -54,7 +54,7 @@ function drawMap(t){
   { const a=missioneDi('babieca'), v=a&&PLACES[a.loc]; if(v){ glow(v.x,v.y-4,52,'255,235,170',.6+.15*Math.sin(t*3),38); ctx.font='700 17px "Cormorant Garamond",Georgia,serif'; halo('Babieca',v.x,v.y+37,'#7a4a08',5); } }
   for(const i of missioneDi('freya')?.boschi||[]){ const v=PLACES[i]; ctx.font='700 22px "Cormorant Garamond",Georgia,serif'; glow(v.x,v.y,40,'150,230,170',.5,30); halo('libero',v.x,v.y+6,'#1f5a34',5); }
   for(const [a,b] of ROADS) if(a===s||b===s){ const x=(a.x+b.x)/2, y=(a.y+b.y)/2; ctx.fillStyle='#8a212c'; ctx.beginPath(); ctx.roundRect(x-23,y-8,46,16,8); ctx.fill(); ctx.fillStyle='#fff1d8'; ctx.font='700 12.5px "Cormorant Garamond",Georgia,serif'; ctx.fillText(dKm(a,b).toFixed(1).replace('.',',')+' km',x,y+4); }
-  segnaObelischi(t); segnaAcciaio(t); segnaFenrir(t);
+  segnaObelischi(t); segnaAcciaio(t); segnaFenrir(t); segnaCatena(t);
   top3.forEach((i,k)=>{ const v=VILLAGES[i], y=v.y-53+Math.sin(t*3+k)*1.5; ctx.fillStyle='#5a22b8'; ctx.strokeStyle='#f0e4ff'; ctx.lineWidth=1.8; ctx.beginPath(); ctx.arc(v.x,y,11,0,7); ctx.fill(); ctx.stroke(); fillPoly([[v.x-5,y+10],[v.x+5,y+10],[v.x,y+16]],'#5a22b8'); ctx.fillStyle='#fff'; ctx.font='700 16px "Cormorant Garamond",Georgia,serif'; ctx.fillText(k+1,v.x,y+5.2); });
   // esattore: il cavallo con la lanterna e la sua strada
   const c=collectorPos(); if(c.k<1){ ctx.strokeStyle='rgba(30,40,90,.75)'; ctx.lineWidth=2.4; ctx.setLineDash([2,7]); line(c.x,c.y,c.to.x,c.to.y); ctx.setLineDash([]); }
