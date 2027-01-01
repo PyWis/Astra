@@ -49,7 +49,7 @@ function* meeting(){
   let k; do k=rint(0,4); while(k===lastDlg[i]); lastDlg[i]=k; const D=(luna?pick(DIALOGHI_LUNA):B.capo[k]).map(s=>s.replaceAll('{v}',n));
   yield say('capo',D[0]); yield say('capo',D[1]);
   if(w.length){ F.speaker=1+rint(0,w.length-1); const g=F.party[F.speaker]; NAMES.giovane=`${g.st.nome}, ${g.st.f?'guerriera':'guerriero'}`; yield say('giovane',pick(B.giovani).replaceAll('{o}',g.st.f?'a':'o')); }
-  yield say('astra',D[2]);
+  yield say('astra',D[2]); if(babiecaQui()) yield* scambio();
   askReward(); yield ()=>!choosing;
   F.party.forEach(q=>{ if(q.kind!=='capo') q.umore=''; }); yield* recruit(w,(R.saved||[]).length);
   R.saved=[]; save(); F.meet=false; $('skills').classList.remove('hidden'); P.inv=1.2; G.free=true; G.view=null; callMount(); const door=farDoor(P.x); F.party.forEach((q,j)=>{ q.umore=''; q.tx=F.hired===j&&j&&F.toCart?P.x-Math.sign(P.x-F.mx||1)*297:door+j*12; q.go=true; q.leave=true; }); seatUI();

@@ -10,7 +10,7 @@ var esito={fine:null,collari:{},liberati:0,racconti:0,tappe:[]}, giornoVisto=-1,
 const passo=()=>{ G.dawn=0; updateReign(dt); if(R.done) return; update(dt); if(G.parts.length>40) G.parts.length=0; if(talk){ talk.n=1e4; nextBubble(); } if(choosing) decidi(); };
 function decidi(){
   const box=$('choice'), T=box.firstElementChild.textContent, O=[...box.lastElementChild.children].map((b,i)=>({i,t:b.children[0].textContent,no:!!b.disabled})), va=re=>O.find(o=>re.test(o.t)&&!o.no); let o;
-  if(/Quale carro/.test(T)) o=va(/non ora/);
+  if(/Quale (carro|missione)/.test(T)) o=va(/non ora/);
   else if(/ne fai/.test(T)) o=va(/collare/)||va(/Uccidi/);
   else if(/compenso|in cambio/.test(T)) o=O[S.gratis&&(G.karma<300||R.gold>=(S.squadra&&R.team.length<8?160:S.racconto?80:30))?0:1];
   else if(/reclutare/.test(T)){ const m=R.team.filter(isMaga).length, g=R.team.length-m; if(S.squadra&&R.gold>=100&&(m<4||g<4)) o=(m<=g&&m<4&&G.karma>-300&&R.saved.some(s=>s.f))?O[R.saved.slice(0,5).findIndex(s=>s.f)]:g<4?O[0]:null; if(o&&(o.i>=Math.min(5,R.saved.length)||o.i<0)) o=null; if(!o&&S.racconto){ const n=R.saved.length, L=meteRacconto(n), utile=L.length*50+Math.min(R.v[R.loc].reb,10*n); if(utile>=50) o=va(/storia/); if(o) esito.racconti++; } o=o||va(/Nessuno/); }

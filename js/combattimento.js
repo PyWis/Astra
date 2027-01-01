@@ -11,7 +11,7 @@ const nearMount=()=>LOC!==HALL&&!!R.mount&&!P.down&&Math.abs(P.x-mountX())<mount
 // la cavalcatura: dove si trova e a che distanza si ferma da Astra
 const mountX=()=>FIELD?FIELD.mx:MOUNT_X, mountGap=()=>R.mount==='dagda'?400:portaKg(R.mount)?235:105;
 function callMount(){ const F=FIELD, d=Math.sign(P.x-F.mx)||1, far=halfW()+260; if(Math.abs(P.x-F.mx)>far) F.mx=clamp(P.x-d*far,-300,LOC.w+300); F.call=true; F.mgo=true; }
-function updateMount(dt){ const F=FIELD; if(!F.call) return; const d=P.x-F.mx, a=Math.abs(d), gap=mountGap(); if(!F.mgo&&a>gap+150) F.mgo=true; if(F.mgo){ if(a<=gap){ F.mgo=false; return; } F.mf=Math.sign(d); const st=Math.min(a-gap+1,(R.mount==='guerra'?380:320)*dt); F.mx+=F.mf*st; F.mph+=dt*10.5; if(Math.random()<dt*7) dust(F.mx-F.mf*30,GY,1); } }
+function updateMount(dt){ const F=FIELD; if(!F.call) return; const d=P.x-F.mx, a=Math.abs(d), gap=mountGap(); if(!F.mgo&&a>gap+150) F.mgo=true; if(F.mgo){ if(a<=gap){ F.mgo=false; return; } F.mf=Math.sign(d); const st=Math.min(a-gap+1,(R.mount==='babieca'?520:R.mount==='guerra'?380:320)*dt); F.mx+=F.mf*st; F.mph+=dt*10.5; if(Math.random()<dt*7) dust(F.mx-F.mf*30,GY,1); } }
 const nearInn=()=>LOC!==HALL&&LOC.inn&&!P.down&&Math.abs(P.x-LOC.inn.x)<70;
 
 // i punti mannari diventano mannari: quanti di livello 2 e di livello 1 è casuale, i cuccioli sono
@@ -25,7 +25,7 @@ function enterPlace(){
   Object.assign(P,{x:300,y:GY,vx:0,vy:0,f:1,ground:true,over:null,down:false,dash:0,dashCd:0,guard:0,guardCd:0,scansa:0,inv:1.5,off:0,auto:null}); Object.assign(G,{seated:false,view:null,free:true,circle:null,beam:null,orb:null,wolf:null,king:null,crown:null,cling:0,blue:0,parts:[],rings:[],eyes:0}); G.cam.x=halfW(); keys={}; initChains();
   document.body.classList.add('field'); $('skills').classList.remove('hidden'); $('help').classList.add('hidden');
   const n=leftCount(); if(n&&!pl.forest) for(let i=0;i<6;i++) FIELD.beasts.push(folk(pick(LOC.houses).x+rnd(-150,150),true));
-  if(!R.due) news(n?`${pl.n}: ${n===1?'un mannaro si nasconde':n+' mannari si nascondono'} qui. Esplora e trova${n===1?'lo':'li tutti'}`:`${pl.n}: nessun mannaro, per ora`); if(R.due) FIELD.after=1;
+  if(!R.due) news(n?`${pl.n}: ${n===1?'un mannaro si nasconde':n+' mannari si nascondono'} qui. Esplora e trova${n===1?'lo':'li tutti'}`:`${pl.n}: nessun mannaro, per ora`); if(R.due) FIELD.after=1; avvisoBabieca();
 }
 // i mannari sono già tutti nel luogo, sparsi o nascosti: Astra deve trovarli
 function placePack(pack){

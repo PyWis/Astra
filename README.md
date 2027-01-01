@@ -57,6 +57,8 @@ Con i sei collari, l'ultima maga di livello 1 arrivata al castello propone un ca
 
 Con Freya e Apollo la maga passa subito al livello 2. Con il Dagda diventa la cocchiera e libera un posto fra le quattro maghe. I carri non costano nulla al giorno.
 
+Dopo almeno un carro, la maga può proporre anche **Babieca**, che prende il posto del cavallo da guerra ed è gratuita: 45 km/h al primo viaggio di ogni notte, 15 km/h ai successivi. La maga sceglie un villaggio con almeno 5000 punti mannari; Astra lo libera da sola, arrivandoci con il cavallo da guerra, e il capovillaggio scambia i due cavalli.
+
 A mezzanotte l'esattore passa in un villaggio diverso, dal giorno 1 al 28 del mese.
 
 ### Karma, ori e ribelli
@@ -137,7 +139,7 @@ I file in `js/` sono script normali che condividono le stesse variabili: l'ordin
 | `magie.js` | magie di luce e d'ombra, aure, fate al castello, ricordo dei collari |
 | `alba.js` | battaglia sospesa all'alba, ospitalità, rifugio dai boschi |
 | `bacheca.js` | bacheca dei sei collari nella sala del trono |
-| `carri.js` | fase 3: i carri di Freya, di Apollo e del Dagda |
+| `carri.js` | fase 3: i carri di Freya, di Apollo e del Dagda, e Babieca |
 | `luna.js`, `rivolta.js`, `finale.js` | destino dei capibranco, regno della Luna, invasione, finale dei collari |
 | `figure.js` | disegno dei personaggi |
 | `musica.js`, `suoni.js` | musica ed effetti sonori generati dal codice |
