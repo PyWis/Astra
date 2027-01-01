@@ -105,7 +105,7 @@ test('i capibranco compaiono solo dal settimo giorno',()=>{
 });
 test('dal settimo giorno una fata ricorda i collari, ogni sette giorni, finché mancano',()=>{
   const g=nuovoGioco(); g('G.dawn=0; R.day=5; passi(2)'); ok(g('R.ricordo'),undefined); g('R.day=6; updateReign(1/60); update(1/60)'); ok(g('!!G.fata'),true); g('passi(20)'); ok(g('R.ricordo'),6); ok(g('!!G.fata'),false); ok(g('G.karma'),0); ok(g('loadSave().ricordo'),6);
-  g('R.day=12; updateReign(1/60); update(1/60)'); ok(g('!!G.fata'),false); g('R.finale=true; R.collari={N:1,NE:1,E:1,S:1,SO:1,O:1}; R.day=13; updateReign(1/60); update(1/60)'); ok(g('!!G.fata'),false);
+  g('R.day=12; updateReign(1/60); update(1/60)'); ok(g('!!G.fata'),false); g('R.finale=true; R.collari={N:1,NE:1,E:1,S:1,SO:1,O:1}; R.appesi={...R.collari}; R.day=13; updateReign(1/60); update(1/60)'); ok(g('!!G.fata'),false);
 });
 const tieni=(i,s)=>`FIELD.cd=[0,0,0,0]; premi(${i}); for(let k=0;k<${Math.round(s*60)};k++) updateMagie(1/60); lascia(${i});`;
 const campo='inCampo(0,0); FIELD.beasts=[]; P.x=1500; P.f=1; G.vita=1000;';
@@ -184,4 +184,10 @@ test('la spada restituisce 60 danni a ogni morso',()=>{
 test('lo scudo non ha ritorni: a vita zero resta nella carrozza e poi dorme tre giorni, anche nei vecchi salvataggi',()=>{
   const g=nuovoGioco(); g("R.team=[{id:1,nome:'Ivar',tipo:'guerriero',stato:'carrozza',liv:1,miss:{scudo:0,spada:0,arco:0}}]; var m=R.team[0]; equip(m,'scudo')"); ok(g('m.ric'),0);
   for(const ric of [0,4]){ g(`m.ric=${ric}; m.hp=m.max; m.stato='carrozza'; inCampo(0,3000); takeBite(FIELD.mates[0],5000,{x:0})`); ok(g('FIELD.mates[0].st'),'fugge'); g('inCampo(1,3000)'); ok(g('FIELD.mates.length+"|"+m.hp'),'0|0'); g('teamHome()'); ok(g('m.stato+"|"+(m.day-R.day)'),'riposo|3'); }
+});
+test('i collari conquistati vanno nella bacheca quando Astra torna sul trono, e ci restano',()=>{
+  const g=nuovoGioco(); g('R.day=10; R.ricordo=10; passi(1)'); ok(g('JSON.stringify(R.appesi)'),'{}');
+  g('R.collari={N:1,S:1}; inCampo(0,0); passi(2)'); ok(g('daAppendere().join()'),'N,S'); g('FIELD=null; R.loc=HOME; onThrone(); passi(.5)'); ok(g('G.fata&&!G.free'),true);
+  const h=g('R.h'); g('passi(1)'); ok(g('R.h'),h); g('passi(6)'); ok(g('Object.keys(R.appesi).join()'),'N,S'); ok(g('!G.fata&&G.free&&!G.volo'),true); ok(g('loadSave().appesi.S'),1);
+  g('var v=loadSave(); beginReign(v)'); ok(g('daAppendere().length'),0); g('delete v.appesi; beginReign(v)'); ok(g('daAppendere().length'),2);
 });

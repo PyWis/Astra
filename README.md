@@ -81,7 +81,7 @@ Il cerchio di luce lascia sempre ad Astra almeno 1 punto di vita: se non basta p
 
 ### Come finisce
 
-- **Astra ottiene tutti e sei i collari:** tornata sul trono, vede il finale positivo, per ora provvisorio. Poi può continuare il regno o ricominciare.
+- **Astra ottiene tutti e sei i collari:** tornata sul trono, li vede riuniti nella bacheca accanto al trono, dove ogni collare conquistato prende il suo posto. Poi vede il finale positivo, per ora provvisorio. Poi può continuare il regno o ricominciare.
 - Astra muore in battaglia.
 - 14 villaggi arrivano al 100% di ribelli e il castello viene invaso.
 - Passano 366 giorni. Con tutti e sei i collari l'anno si chiude bene; senza, per ora è un game over. La fase 3 è in progetto.
@@ -122,6 +122,7 @@ I file in `js/` sono script normali che condividono le stesse variabili: l'ordin
 | `compagnia.js`, `missioni.js` | reclutamento, racconto, armi, missioni, nozze |
 | `magie.js` | magie di luce e d'ombra, aure, fate al castello, ricordo dei collari |
 | `alba.js` | battaglia sospesa all'alba, ospitalità, rifugio dai boschi |
+| `bacheca.js` | bacheca dei sei collari nella sala del trono |
 | `luna.js`, `rivolta.js`, `finale.js` | destino dei capibranco, regno della Luna, invasione, finale dei collari |
 | `figure.js` | disegno dei personaggi |
 | `musica.js`, `suoni.js` | musica ed effetti sonori generati dal codice |
