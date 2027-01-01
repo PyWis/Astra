@@ -37,7 +37,7 @@ Il re non crede ad Astra. Ci sono tre modi di convincerlo, e il karma di partenz
 Ogni notte dura dalle 18 alle 6; un minuto di gioco dura un secondo e sulla mappa il tempo è fermo.
 
 1. **Dal trono** si apre la mappa, si decidono le imposte, si mandano in missione le coppie di maghe e guerrieri e si sceglie dove andare.
-2. **Nei villaggi e nei boschi** si cercano e si sconfiggono i mannari. I sei capibranco, uno per cultura, compaiono dal settimo giorno e hanno tre destini possibili. Le fate ricordano ogni tanto che servono tutti e sei i loro collari.
+2. **Nei villaggi e nei boschi** si cercano e si sconfiggono i mannari. I sei capibranco, uno per cultura, compaiono dal settimo giorno e hanno tre destini possibili. Chi viene ucciso, o perde lo spirito, torna dopo la luna piena successiva: è l'anima di un lupo, e la luna la fa crescere. Le fate ricordano ogni tanto che servono tutti e sei i loro collari.
 3. **Dopo la liberazione** di un villaggio si sceglie il compenso, poi che cosa fare dei guerrieri liberati. Nei boschi vivono le signore che vendono le pozioni.
 
 Se alle 6 in un villaggio restano mannari, la battaglia si sospende: i mannari scappano e il capovillaggio ospita Astra senza farle pagare la locanda. Alle 18 tornano gli stessi mannari con la vita piena, più quelli dei nuovi punti della notte. Il premio conta tutti i punti mannari affrontati dall'inizio della battaglia.
@@ -47,6 +47,15 @@ I guerrieri con scudo o spada non si curano durante la battaglia: a vita zero si
 Da un bosco, se è troppo tardi per raggiungere un villaggio prima dell'alba, si può sempre andare a dormire nel villaggio più vicino.
 
 Chi ha il pugnale colpisce il primo mannaro di livello 2 e poi scappa: torna a colpire nel luogo successivo.
+
+### Coppie e famiglie
+
+1. **Il guerriero fisso.** Una maga di livello 2 può averne uno, che si sceglie e si cambia dal pannello «Compagnia». Va in missione solo con lui. Il guerriero fisso non occupa un posto fra gli 8 di Astra: al castello ci sono quindi fino a 8 guerrieri, 4 maghe e 4 guerrieri fissi.
+2. **I punti missione.** Ogni coppia conserva i suoi, anche se la maga cambia guerriero. Ogni missione con una maga dà inoltre al guerriero un punto in più per passare al livello 2, con qualunque arma.
+3. **Le nozze.** Una maga e il suo guerriero fisso con almeno 100 punti missione possono chiedere ad Astra di sposarli. Astra celebra il matrimonio e sceglie il cognome fra 10, metà per ciascuna delle due culture. Due famiglie non possono avere lo stesso cognome.
+4. **La casa.** Gli sposi liberano i loro posti al castello. Ogni villaggio ospita una famiglia sola: 28 in tutto.
+5. **Il livello 3.** Ci arrivano insieme, quando sono sposati ed entrambi al livello 2.
+6. **Il governo di un villaggio.** Dal trono, sulla mappa, Astra può mandare una coppia sposata a governare un villaggio. La maga diventa viceregina e il villaggio entra nel regno della Luna, con 25 ori fissi al mese. I ribelli non si azzerano: calano del 2% ogni notte, ma salgono per le stesse cause degli altri villaggi, compresa la paura dei troppi mannari. L'imposta non conta, perché il tributo è fisso. La coppia non torna al castello.
 
 ### I carri speciali (fase 3)
 
@@ -82,6 +91,22 @@ Da quel momento, dal trono, il pulsante «Usa l'anello» (tasto F) riporta nel c
 Ogni bicchiere di vino che Astra beve, compreso il primo, aumenta per sempre del 20% i punti mannari che arrivano ogni giorno nei villaggi: due bicchieri +40%, tre +60%. I boschi non cambiano. Il totale si legge nel pannello della mappa, sotto «La valle».
 
 A mezzanotte l'esattore passa in un villaggio diverso, dal giorno 1 al 28 del mese.
+
+### La seconda missione di Fenrir (fase 3)
+
+Parte dopo il primo matrimonio, quando la prima missione è finita. Accanto al trono appare **Diana**, la madre di Astra: lo stesso volto, i capelli bianchi, una falce di luna sulla fronte e un arco. Le chiede quando si sposerà sua figlia, e Astra risponde che prima deve liberare il suo amore dal dominio della sorella.
+
+1. **L'elisir.** Due notti dopo, una signora dei boschi porta al castello un elisir: Fenrir sta male. Con l'anello Astra glielo porta. Ecate lo fa combattere nei villaggi del mondo, e un samurai lo ha ferito alle braccia.
+2. **La catena invisibile.** Arriva Diana, capisce chi ama sua figlia e spiega come liberarlo. Ogni signora dei boschi, nel suo bosco liberato, dà un anello della catena in cambio di una moneta del karma: l'anello prende il posto del karma. I boschi che mancano sono segnati sulla mappa.
+3. **I tre fabbri.** Con i sei anelli, in un villaggio liberato, tre fabbri li uniscono: 30 ori, 30 kg di acciaio invisibile e 3 giorni.
+4. **La mano.** Astra toglie a Fenrir la catena di Ecate, ma lui non vuole venire. Allora gli mette la mano in bocca: la sua catena è la fiducia. Prima della scelta si può ancora tornare al castello.
+
+| Karma | Che cosa succede |
+|---|---|
+| negativo | Fenrir ringhia. Se Astra insiste, perde la mano, Fenrir sposa Ecate ed è **game over** |
+| da 0 in su | Fenrir è libero. Al castello Diana celebra le nozze e il regno continua verso la fase 4 |
+
+Dalle nozze con Astra in poi Fenrir è un guerriero, alto 1,3 volte Astra, e sta accanto al trono. Con Ecate, invece, resta lupo.
 
 ### Karma, ori e ribelli
 
@@ -160,7 +185,7 @@ Creare `dist/astra-1351.html`, il gioco in un solo file da condividere:
 node tools/componi.mjs
 ```
 
-Provare il gioco senza ricominciare: nella copertina c'è il pulsante poco visibile «Accesso dev». La partita è normale, ma se Astra muore lo stesso pulsante compare nel game over e la riporta nel castello con 1000 punti vita, nella stessa notte e con lo stesso regno. Non vale per la rivolta e per la fine dell'anno.
+Provare il gioco senza ricominciare: nella copertina c'è il pulsante poco visibile «Accesso dev». La partita è normale, ma se Astra muore lo stesso pulsante compare nel game over e la riporta nel castello con 1000 punti vita, nella stessa notte e con lo stesso regno. Se invece Fenrir le morde la mano, il regno riparte dal trono, prima dell'ultimo viaggio nel castello oscuro. Non vale per la rivolta e per la fine dell'anno.
 
 Simulare un anno di regno con un giocatore automatico (stile, numero di regni, primo seme, regole da provare):
 
@@ -184,6 +209,9 @@ I file in `js/` sono script normali che condividono le stesse variabili: l'ordin
 | `dev.js` | accesso dev: continuare la stessa partita dopo la morte |
 | `alba.js` | battaglia sospesa all'alba, ospitalità, rifugio dai boschi |
 | `bacheca.js` | bacheca dei sei collari nella sala del trono |
+| `famiglie.js` | guerriero fisso, posti, cognomi, case, livello 3 |
+| `diana.js` | fase 3: Diana e la seconda missione di Fenrir |
+| `catena.js` | fase 3: l'elisir, la catena invisibile, la mano nella bocca di Fenrir e le nozze |
 | `carri.js` | fase 3: i carri di Freya, di Apollo e del Dagda, e Babieca |
 | `fenrir.js` | fase 3: la prima missione di Fenrir, il castello oscuro ed Ecate |
 | `acciaio.js` | acciaio invisibile dei boschi |

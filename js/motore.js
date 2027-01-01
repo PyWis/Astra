@@ -109,7 +109,7 @@ function press(code){
   if(code==='KeyC'){ openLook(); return; }
   if(code==='KeyF'){ if(!talk) usaAnello(); return; }
   if(code==='KeyG'){ openCrew(); return; }
-  if(choosing){ const n=/^(?:Digit|Numpad)([1-9])$/.exec(code); if(n&&n[1]<=nChoice) choosing(n[1]-1); return; }
+  if(choosing){ const n=/^(?:Digit|Numpad)(\d)$/.exec(code), i=n&&(+n[1]||10); if(i&&i<=nChoice) choosing(i-1); return; }
   if(talk){ if(['Enter','Space','ArrowRight','KeyX'].includes(code)) nextBubble(); return; }
   const m=MAP[code]; if(!m) return; if(m==='U'&&!keys.U) P.buf=.13; keys[m]=true;
 }

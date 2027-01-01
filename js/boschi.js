@@ -53,6 +53,7 @@ function* spiritMeeting(){
   let k; if(G.karma>=500&&Math.random()<.6) k=3; else if(G.karma<=-500&&Math.random()<.75) k=4; else do k=rint(0,2); while(k===lastSig[i]); lastSig[i]=k; const D=Z.d[k];
   yield say('spirito',D[0]); yield say('spirito',D[1]); yield say('astra',D[2]);
   if(ricordoDovuto()||(R.day>=REGOLE.capobranco.dalGiorno-1&&collariMancanti().length&&Math.random()<.35)) yield* parlaCollari();
+  yield* anelloDellaSignora(i,Z);
   yield* scambiaMonete(Z);
   yield* shop(Z);
   R.visti=R.visti||[]; if(!R.visti.includes(i)) R.visti.push(i); save();

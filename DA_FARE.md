@@ -40,15 +40,36 @@ Le regole sono nel README. Scelte fatte durante lo sviluppo, da cambiare se non 
 - I bicchieri di vino si sommano (+20% ciascuno sulla crescita di partenza), non scadono e non toccano i boschi.
 - Il karma a 0 conta come positivo, come nella storia della mano. Nel castello oscuro il tempo è fermo.
 
+### Già nel gioco: famiglie e Diana (`js/famiglie.js`, `js/diana.js`)
+
+Le regole sono nel README. Scelte fatte durante lo sviluppo, da cambiare se non convincono:
+
+- La casa la sceglie il gioco: il villaggio della maga, poi quello del guerriero, poi uno delle loro terre. Gli sposi restano disponibili per missioni e battaglie, e partono dal castello.
+- Una coppia che governa un villaggio parte subito, non costa nulla e non torna. Il villaggio diventa la sua casa: se ci vive un'altra famiglia, si scambiano.
+- Togliere un guerriero fisso senza sostituirlo richiede un posto libero fra gli 8 di Astra.
+- Se una coppia viene congedata, il suo cognome e la sua casa tornano liberi.
+- Se il primo matrimonio arriva prima della fine della prima missione di Fenrir, Diana aspetta.
+
+### Già nel gioco: la catena della fiducia (`js/catena.js`)
+
+Le regole sono nel README. Scelte fatte durante lo sviluppo, da cambiare se non convincono:
+
+- La moneta data per un anello non vale karma e non richiede i 2000 punti mannari abbattuti.
+- Per unire gli anelli i tre fabbri usano 30 kg di acciaio invisibile, più i soliti 30 ori e 3 giorni.
+- Prima di mettere la mano si può rinunciare e riprovare un'altra notte. Il karma negativo si riconosce dal ringhio.
+- Ecate non c'è durante le ultime due visite. Dopo le nozze l'anello non si usa più.
+- Fenrir diventa un guerriero al momento delle nozze con Astra. Se sposa Ecate resta lupo.
+
 ### Storia decisa
 
+- Diana è la madre di Astra e di Ecate.
 - Astra è una maga che viene dalla Luna. È nata insieme a sua sorella mentre la Luna era nel segno dei Gemelli.
 - Astra è quella buona, o quasi. La sorella è la cattiva: è lei che invia i lupi mannari.
 - La sorella si chiama Ecate e regna nel castello oscuro, dall'altro lato della valle. Ci si arriva con l'anello.
 - Entrambe amano Fenrir, un guerriero metà lupo e metà umano. Ora è al guinzaglio della sorella e Astra cerca di liberarlo.
 - Il vero guinzaglio non è la catena ma la fiducia. Astra gli mette la mano nella bocca per dimostrarlo.
-- **Karma da 0 in su:** Fenrir si fida, è libero e da quel momento combatte con Astra.
-- **Karma negativo:** mettere la mano è un **game over**.
+- **Karma da 0 in su:** Fenrir si fida, è libero e sposa Astra. Il combattimento insieme è ancora da fare.
+- **Karma negativo:** mettere la mano è un **game over**, e Fenrir sposa Ecate.
 - **L'avviso:** se il karma è negativo, Fenrir ringhia prima che Astra metta la mano.
 
 ### Proposte sulla storia, da confermare
@@ -56,12 +77,13 @@ Le regole sono nel README. Scelte fatte durante lo sviluppo, da cambiare se non 
 - I sei collari dei capibranco sono i sei pezzi del guinzaglio di Fenrir: ognuno mostra un ricordo, e con il sesto si apre la fase 3.
 - Le accuse dei ribelli ("li avete mandati voi!") nascono dal volto identico della gemella. Durante il regno arrivano indizi su una donna uguale ad Astra.
 - Nella scena della mano il giocatore non deve premere nulla. Se ritrae la mano, la fiducia si rompe.
-- Dopo il ringhio Astra può rinunciare e tornare quando il karma è risalito.
 - La sorella lega chi ama perché teme di essere lasciata.
 
 ### Da decidere
 
-- Come si arriva dalla visita al castello oscuro alla scena della mano nella bocca di Fenrir.
+- Che cosa succede nella fase 4, dopo le nozze di Astra e Fenrir. Per ora il regno continua come prima.
+- Se e come Fenrir combatte con Astra: per ora sta accanto al trono.
+- Che cosa cambia al livello 3: per ora si vede soltanto nel pannello della compagnia.
 - Il capobranco norreno si chiama Fenrulf, molto simile a Fenrir: cambiarlo o farne un indizio.
 
 ## 2. Musiche mancanti
@@ -108,9 +130,9 @@ Prima si misura la fluidità su telefoni veri. Si passa a WebGL per luci e parti
 - Vita tripla e morso per 1,5 rispetto a un mannaro di livello 2.
 - A metà vita si nasconde e non si può colpire. Quando resta l'ultimo torna e attacca Astra.
 - Una volta sconfitto, Astra sceglie:
-  1. **Ucciderlo**: non compare per 28 giorni, e per 28 giorni i mannari della regione hanno vita e morso dimezzati.
+  1. **Ucciderlo**: muore il corpo, ma il capobranco è l'anima di un lupo che la luna fa crescere. Torna la prima notte dopo la luna piena successiva, quanti che siano i giorni; fino ad allora i mannari della regione hanno vita e morso dimezzati. Il collare non si ottiene. Lo raccontano i capivillaggio (`DIALOGHI_ANIMA`, `js/luna.js`).
   2. **Togliergli il collare**: karma +1000, una volta sola per cultura. Torna dopo 28 giorni e da allora ha vita e morso normali.
-  3. **Spostare il suo spirito in un guerriero del villaggio**: karma −2500. La prossima maga reclutata diventa viceregina e il villaggio entra nel regno della Luna: ribelli fissi allo 0% e tributo fisso di 25 ori al mese. Il capobranco può tornare subito.
+  3. **Spostare il suo spirito in un guerriero del villaggio**: karma −2500. La prossima maga reclutata diventa viceregina e il villaggio entra nel regno della Luna: ribelli fissi allo 0% e tributo fisso di 25 ori al mese. Il capobranco torna dopo la luna piena successiva, ma intanto i mannari non si indeboliscono.
 - Dal settimo giorno, finché mancano collari, una fata lo ricorda: al castello ogni 7 giorni e a volte nei boschi. Con tutti e sei i collari c'è un finale provvisorio (`js/finale.js`), da sostituire con la fase 3.
 - I numeri sono in `REGOLE.capobranco` (`js/nemici.js`), `REGOLE.destino` e `REGOLE.viceregno` (`js/luna.js`).
 

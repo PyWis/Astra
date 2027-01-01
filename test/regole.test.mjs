@@ -34,10 +34,10 @@ test('a metà vita si nasconde, è intoccabile e torna quando resta l\'ultimo',(
   g('FIELD.foes=[c]; update(1/60)'); ok(g('c.hide'),false); ok(g('Math.abs(c.x-P.x)<500'),true); g('hit(c,10)'); ok(g('c.hp===h-10'),true);
 });
 test('se è già solo a metà vita non si nasconde',()=>{ const g=nuovoGioco(); g(`${scontro} FIELD.foes=[c]; hit(c,Math.ceil(c.max*.6))`); ok(g('!!c.rifugio'),false); });
-test('ucciderlo: 28 giorni senza capobranco e mannari dimezzati solo nella sua regione',()=>{
+test('ucciderlo: niente capobranco e mannari dimezzati, solo nella sua regione, fino a dopo la luna piena',()=>{
   const g=nuovoGioco(); g(scontro+scegli(0)); ok(g('leftCount()'),0); ok(g('R.due'),5000); ok(g('G.karma'),0);
   g('inCampo(1,9000)'); ok(g(`!!${capo}`),false); ok(g('FIELD.foes.filter(f=>f.l===2).every(f=>f.max<=500&&morsoDi(f).join()==="30,90")'),true); g('inCampo(9,9000)'); ok(g(`!!${capo}&&FIELD.foes[0].str===1`),true);
-  g('R.day=33; inCampo(1,9000)'); ok(g(`!!${capo}`),false); g('R.day=34; inCampo(1,9000)'); ok(g(`!!${capo}&&${capo}.str===1.5&&FIELD.foes[0].str===1`),true);
+  g('R.day=30; inCampo(1,9000)'); ok(g(`!!${capo}`),false); g('R.day=31; inCampo(1,9000)'); ok(g(`!!${capo}&&${capo}.str===1.5&&FIELD.foes[0].str===1`),true);
 });
 test('il collare: karma +1000 una volta sola, poi torna dopo una luna',()=>{
   const g=nuovoGioco(); g(scontro+scegli(1)); ok(g('G.karma'),1000); g('R.day=33; inCampo(0,5000)'); ok(g(`!!${capo}`),false); g('R.day=34; '+scontro); ok(g('opzioniCapo(c).map(o=>!!o.no).join()'),'false,true,false');
@@ -45,7 +45,7 @@ test('il collare: karma +1000 una volta sola, poi torna dopo una luna',()=>{
 });
 test('lo spirito: con la prossima maga il villaggio entra nel regno della Luna',()=>{
   const g=nuovoGioco(); g('R.v[0].reb=60; '+scontro+scegli(2)); ok(g('G.karma'),-2500); ok(g('inAttesa()'),0); ok(g('inLuna(0)'),false);
-  g('inCampo(1,5000)'); ok(g(`!!${capo}`),true);
+  g('var d0=R.day; inCampo(1,5000)'); ok(g(`!!${capo}`),false); g('R.day=dopoLunaPiena(d0)-1; inCampo(1,5000)'); ok(g(`!!${capo}`),false); g('R.day++; inCampo(1,5000)'); ok(g(`!!${capo}&&${capo}.str===1.5&&FIELD.foes[0].str===1`),true); g('R.day=d0');
   g(`FIELD.foes=[]; FIELD.party=[]; R.gold=100; R.team=Array.from({length:4},(_,i)=>({id:i,nome:'x'+i,tipo:'maga',stato:'castello',liv:1,raggi:0})); var w=[nameWarrior(newWarrior('woman'))]; runScene(recruit(w)); for(const n of [0,2]){ for(let i=0;i<9&&!choosing;i++) stepScene(1); choosing(n); stepScene(1); }`);
   ok(g('inLuna(0)'),true); ok(g('R.team.length'),4); ok(g('R.v[0].reb'),0); ok(g('G.karma'),-3000); ok(g('R.gold'),0);
   g("R.day=19; R.h=20; R.v[0].tax=20; R.inf[0]=50000; addReb(0,50); fearNight(); collect()"); ok(g('dateOf(19).getUTCDate()'),1); ok(g('R.gold'),25); ok(g('R.v[0].reb'),0); ok(g('G.karma'),-3000);
@@ -239,7 +239,7 @@ test('il Tiro va dove guarda Astra, anche con il mouse dalla parte opposta',()=>
 });
 /* ---------- fase 3: Fenrir ---------- */
 const conFenrir=(carro='apollo')=>{ const g=conSquadra(); g(`R.carri.avuti=['${carro}']; R.carri.chiedi=false; var detti=[]; { const s0=say; say=(w,t)=>{ detti.push(w+': '+t); return s0(w,t); }; }
-  var cammina=()=>{ fino(()=>G.oscuro&&G.free); for(let i=0;i<3600&&G.oscuro&&G.free;i++){ keys.R=true; cuori=Math.max(cuori,G.oscuro.cuori.length); updateReign(1/60); update(1/60); updateCam(1/60); } keys={}; fino(()=>!scene&&!G.oscuro); }, cuori=0;`); return g; };
+  var cammina=()=>{ fino(()=>G.oscuro&&G.free); for(let i=0;i<3600&&G.oscuro&&G.free;i++){ keys.R=true; cuori=Math.max(cuori,G.oscuro.fen.cuori.length); updateReign(1/60); update(1/60); updateCam(1/60); } keys={}; fino(()=>!scene&&!G.oscuro); }, cuori=0;`); return g; };
 test('Fenrir: dopo il primo carro la signora del bosco più invaso ordina di liberarlo; vale solo un carro speciale vuoto',()=>{
   const g=conFenrir(); g('R.carri.avuti=["babieca"]; fino(()=>scene,2)'); ok(g('!!scene'),false); g('R.carri.avuti=["apollo"]; for(let i=28;i<34;i++) R.inf[i]=300; R.inf[31]=900; fino(()=>scene,2); fino(()=>!scene)'); ok(g('R.fenrir.fase+"|"+R.fenrir.bosco'),'1|31');
   g("R.mount='cavallo'; R.loc=31; enterPlace(); libera(); fino(()=>choosing); choosing(nChoice-1); fino(()=>!scene)"); ok(g('R.fenrir.fase'),1);
@@ -324,4 +324,97 @@ test('il vino di Ecate: ogni bicchiere aumenta del 20% i punti mannari in arrivo
   for(const n of [0,1,3]) ok(dopo(n),`${a(n)}|${b}`); ok(g('statoVino()').includes('3 bicchieri, +60%'),true); g('save(); beginReign(loadSave())'); ok(g('R.fenrir.bicchieri'),3); g('{ save(); const s=JSON.parse(localStorage.getItem(SAVE)); delete s.fenrir.bicchieri; beginReign(s); }'); ok(g('R.fenrir.bicchieri+"|"+statoVino()'),'0|');
   const c=daEcate(-200); c('cammina()'); ok(c('R.fenrir.bicchieri'),1); c('fino(()=>R.fenrir.fase===5&&!scene); usaAnello(); cammina()'); ok(c('R.fenrir.bicchieri'),2); c('G.karma=50; usaAnello(); cammina()'); ok(c('R.fenrir.bicchieri'),2);
   const p=daEcate(300); p('cammina()'); ok(p('R.fenrir.bicchieri+"|"+R.fenrir.cacciata'),'1|true');
+});
+/* ---------- coppie, famiglie, Diana ---------- */
+test('guerriero fisso: solo dal livello 2, si cambia, e libera un posto fra gli 8 di Astra',()=>{
+  const g=conSquadra(); g("for(let i=1;i<9;i++) membro(i,'guerriero','arco'); var a=membro(20,'maga',null,1)"); ok(g("roomFor('guerriero')+'|'+scegliFisso(a,byId(1))"),'false|false');
+  g('a.liv=2; scegliFisso(a,byId(1))'); ok(g("a.fisso+'|'+byId(1).fissa+'|'+roomFor('guerriero')+'|'+freeWar(a).map(m=>m.id)"),'1|20|true|1');
+  g('scegliFisso(a,byId(2))'); ok(g("a.fisso+'|'+byId(1).fissa+'|'+postiPresi('guerriero')"),'2|undefined|7');
+  g("var b=membro(21,'maga',null,2)"); ok(g("scegliFisso(b,byId(2))+'|'+freeWar(b).some(m=>m.id===2)"),'false|false');
+  g("membro(9,'guerriero','arco')"); ok(g("roomFor('guerriero')+'|'+scegliFisso(a,null)+'|'+a.fisso"),'false|false|2'); g('scegliFisso(a,byId(3))'); ok(g("postiPresi('guerriero')"),8);
+  g('R.team=R.team.filter(m=>m.id!==9); scegliFisso(a,null)'); ok(g("a.fisso+'|'+byId(3).fissa+'|'+postiPresi('guerriero')"),'undefined|undefined|8');
+});
+test('ogni missione con una maga vale un punto per il livello 2 del guerriero, con ogni arma',()=>{
+  for(const [arma,n] of [['scudo',25],['arco',100],['pugnale',50]]){ const g=conSquadra(); g(`var a=membro(1,'maga',null,2), w=membro(2,'guerriero','${arma}'), va=()=>resolveMission({a:1,g:2,to:3,kind:'ascolta'}); w.conMaghe=${n-2}; va()`); ok(g('w.liv'),1); g('va()'); ok(g('w.liv'),2); }
+});
+const sposi=(l1=2,prima='')=>{ const g=conSquadra(); g(`var a=membro(1,'maga',null,2), w=membro(2,'guerriero','scudo',${l1}); a.segno=w.segno=3; w.r='S'; ${prima}; scegliFisso(a,w); R.coppie['1-2']=97;`); return g; };
+const sposa="runScene(wedding(a,w)); fino(()=>choosing); var voci=[...$('choice').lastElementChild.children].map(b=>b.children[0].textContent.replace(/^\\d+ · /,'')); choosing(0); fino(()=>!scene);";
+test('nozze: 100 punti con il guerriero fisso, Astra sceglie fra 10 cognomi delle due culture, e si liberano i posti',()=>{
+  const g=sposi(); ok(g('possonoSposarsi(a,w)'),false); g("resolveMission({a:1,g:2,to:3,kind:'ascolta'})"); ok(g("possonoSposarsi(a,w)+'|'+/sposarli/.test(R.log[0].msg)"),'true|true'); g("var z=membro(3,'guerriero','arco'); R.coppie['1-3']=100"); ok(g('possonoSposarsi(a,z)'),false);
+  g(sposa); ok(g("voci.length+'|'+voci.filter(c=>COGNOMI.N.includes(c)).length+'|'+voci.filter(c=>COGNOMI.S.includes(c)).length"),'10|5|5');
+  ok(g("a.sposo+'|'+w.sposo+'|'+(a.cognome===voci[0]&&w.cognome===voci[0])+'|'+a.fisso+'|'+postiPresi('maga')+'|'+postiPresi('guerriero')+'|'+PLACES[a.casa].n+'|'+(w.casa===a.casa)+'|'+G.seated"),'2|1|true|undefined|0|1|Ulfheim|true|true');
+  g('save(); beginReign(loadSave())'); ok(g("byId(1).cognome===voci[0]&&byId(2).liv===3&&famiglie().length===1"),true);
+});
+test('livello 3: subito se entrambi sono al livello 2, altrimenti quando il guerriero ci arriva',()=>{
+  const g=sposi(1); g("R.coppie['1-2']=100;"+sposa); ok(g("a.liv+'|'+w.liv"),'2|1'); g('levelUp(w)'); ok(g("a.liv+'|'+w.liv"),'3|3');
+});
+test('cognomi e case non si ripetono: 28 famiglie, anche tutte della stessa cultura, e non una di più',()=>{
+  const g=conSquadra(); ok(g('new Set(Object.values(COGNOMI).flat()).size'),60); g(`for(let i=0;i<29;i++){ const a=membro(100+i,'maga',null,2), w=membro(200+i,'guerriero','arco',2); scegliFisso(a,w); R.coppie[pairKey(a,w)]=100; if(!possonoSposarsi(a,w)) continue; a.cognome=w.cognome=cognomiPer(a,w)[0].c; a.casa=w.casa=casaPer(a,w); a.sposo=w.id; w.sposo=a.id; sciogliFisso(a); }`);
+  ok(g("famiglie().length+'|'+new Set(famiglie().map(f=>f.a.cognome)).size+'|'+new Set(famiglie().map(f=>f.a.casa)).size"),'28|28|28');
+});
+test('Diana arriva dopo il primo matrimonio e solo a prima missione di Fenrir finita; una volta sola',()=>{
+  const g=sposi(2,"var detti=[]; { const s0=say; say=(w,t)=>{ detti.push(w+': '+t); return s0(w,t); }; }; R.carri.chiedi=false"); g("R.coppie['1-2']=100;"+sposa+"fino(()=>scene,3)"); ok(g('!!scene||missione2()'),false);
+  g('R.fenrir.fase=5; fino(()=>G.diana,5)'); ok(g('!!G.diana'),true); g('fino(()=>!scene)'); ok(g("missione2()+'|'+G.free+'|'+G.fata+'|'+detti.some(d=>/diana: .*sposerà mia figlia/.test(d))+'|'+detti.some(d=>/astra: .*liberare il mio amore/.test(d))+'|'+(renderList(),/missione 2/.test($('sumTxt').textContent))"),'true|true|false|true|true|true');
+  g('save(); beginReign(loadSave()); fino(()=>scene,3)'); ok(g('!!scene'),false);
+});
+test('un vecchio salvataggio con una coppia già sposata riceve una casa e può scegliere il cognome',()=>{
+  const g=sposi(); g('sciogliFisso(a); a.sposo=2; w.sposo=1; delete R.fenrir.nozze; save(); beginReign(loadSave())'); ok(g("PLACES[byId(1).casa].n+'|'+byId(2).liv+'|'+R.fenrir.nozze"),'Ulfheim|3|true'); g('runScene(soloCognome(byId(1),byId(2))); fino(()=>choosing); choosing(3); fino(()=>!scene)'); ok(g('!!byId(1).cognome&&byId(1).cognome===byId(2).cognome'),true);
+});
+
+/* ---------- l'anima del capobranco ---------- */
+test('il capobranco ucciso torna la prima notte dopo la luna piena successiva, in ogni giorno dell\'anno',()=>{
+  const g=nuovoGioco(); ok(g('dopoLunaPiena(10)'),31); ok(g('dopoLunaPiena(28)'),31); ok(g('dopoLunaPiena(29)>55'),true);
+  ok(g("(()=>{ const P=d=>moonName(d)==='luna piena'; for(let d=0;d<366;d++){ const q=dopoLunaPiena(d); if(q<=d||q-d>32||P(q)||!P(q-1)) return d; } return 'bene'; })()"),'bene');
+});
+test('uccidere e spostare lo spirito avvisano che il collare non si ottiene, finché manca',()=>{
+  const g=nuovoGioco(), avvisi="opzioniCapo({reg:'N',nome:'Fenrulf'}).map(o=>/Non ottieni il collare/.test(o.d)).join()"; g('R.loc=0; R.day=10'); ok(g(avvisi),'true,false,true'); g('R.collari={N:1}'); ok(g(avvisi),'false,false,false');
+  ok(g("(()=>{ for(const c of [{},{N:1}]) for(const l of [{},{0:{g:{},m:null}}]){ R.collari=c; R.lune=l; if(!opzioniCapo({reg:'N'}).some(o=>!o.no)) return false; } return true; })()"),true);
+});
+test('il capovillaggio racconta l\'anima del lupo dopo l\'uccisione, e non dopo il collare; il ritorno è annunciato',()=>{
+  for(const [n,atteso] of [[0,true],[1,false]]){
+    const g=nuovoGioco(); g(`var detti=[], note=[]; { const s0=say, n0=news; say=(w,t)=>{ detti.push(w+t); return s0(w,t); }; news=(t,b)=>{ note.push(t); return n0(t,b); }; } R.v[0].reb=10; `+scontro+`avvisa(c);`+scegli(n)+`for(let i=0;i<3000&&!choosing;i++){ update(1/60); if(talk){ talk.n=1e4; nextBubble(); } }`);
+    ok(g("!!choosing&&detti.some(d=>/^capo.*Fenrulf/.test(d))"),atteso); if(n) continue;
+    g(`R.day=R.capi.N; R.due=null; choosing=null; scene=null; inCampo(1,9000); note.length=0; avvisa(${capo})`); ok(g("/è tornato: la luna piena/.test(note[0])"),true);
+  }
+});
+
+/* ---------- una coppia sposata governa un villaggio ---------- */
+test('coppia al governo: 25 ori fissi, ribelli −2% ogni notte che risalgono come altrove, anche per la paura, e non torna al castello',()=>{
+  const g=sposi(); g("R.coppie['1-2']=100;"+sposa+"R.loc=HOME; R.inf.fill(100); R.v[4].reb=60; R.v[4].tax=20"); ok(g('mandaCoppia(a,4)'),true);
+  ok(g("inLuna(4)+'|'+lunaFissa(4)+'|'+R.v[4].reb+'|'+a.stato+'|'+w.stato+'|'+a.casa"),'true|false|60|viceregno|viceregno|4'); ok(g('mandaCoppia(a,5)'),false);
+  g('R.day=10; newNight()'); ok(g('R.v[4].reb'),58); g('addReb(4,20)'); ok(g('R.v[4].reb'),78); g('R.v[4].reb=1; newNight()'); ok(g('R.v[4].reb'),0);
+  g('R.v[4].reb=50; R.day=22; var oro=R.gold; while(today()!==5) R.day++; collect()'); ok(g("(R.gold-oro)+'|'+R.v[4].reb"),'25|50'); g('R.inf[4]=50000; fearNight()'); ok(g('R.v[4].reb'),55); g('newNight()'); ok(g('R.v[4].reb'),58);
+  g('save(); beginReign(loadSave())'); ok(g("inLuna(4)+'|'+lunaFissa(4)+'|'+freeMages().length+'|'+coppieLibere().length+'|'+famiglie().length"),'true|false|0|0|1'); assert.match(g('capoDi(4)'),/^Viceregina: M1 .+, con M2$/);
+  g(`R.due=null; inCampo(4,300); FIELD.foes=[]; R.saved=[]; R.due=300; runScene(meeting()); for(let i=0;i<2000&&!choosing;i++){ update(1/60); if(i%40===0) render(i/60); if(talk) nextBubble(); }`); ok(g('!!choosing&&FIELD.party.length===2'),true);
+});
+test('coppia al governo: non dove c\'è già uno spirito, solo dal trono, e chi viveva lì scambia la casa',()=>{
+  const g=sposi(); g("R.coppie['1-2']=100;"+sposa+"var c=membro(5,'maga',null,2), d=membro(6,'guerriero','arco',2); c.sposo=6; d.sposo=5; c.casa=d.casa=7; R.lune[3]={g:{nome:'x'},m:null,dal:1}; var prima=a.casa; R.loc=2"); ok(g('mandaCoppia(a,7)'),false); g('R.loc=HOME'); ok(g("mandaCoppia(a,3)+'|'+mandaCoppia(a,30)+'|'+mandaCoppia(a,7)"),'false|false|true'); ok(g("c.casa===prima&&d.casa===prima&&a.casa===7"),true);
+});
+
+/* ---------- missione 2 di Fenrir: l'elisir, la catena, la mano ---------- */
+const conCatena=(passo,f={})=>{ const g=conFenrir(); g(`Object.assign(R.fenrir,{fase:5,bosco:30,nozze:true,missione:2,diana:30,passo:${passo},...${JSON.stringify(f)}}); R.day=30; R.ricordo=30; G.karma=100; onThrone()`); return g; };
+test('due notti dopo Diana una fata porta l\'elisir; Fenrir racconta del samurai e Diana spiega la catena',()=>{
+  const g=conCatena(0); g('R.day=31; fino(()=>scene,2)'); ok(g('!!scene'),false); ok(g('sel=28; renderList(); statoCatena()'),' Fenrir, missione 2: libera il tuo amore dal dominio di Ecate.'); g('R.day=32; fino(()=>R.fenrir.passo===1,20); fino(()=>!scene)'); ok(g("R.fenrir.passo+'|'+detti.some(d=>/spirito: .*elisir/.test(d))"),'1|true');
+  const k=g('G.karma+"|"+R.day'); g('usaAnello(); cammina()'); ok(g("R.fenrir.passo+'|'+!!G.oscuro+'|'+!!G.diana+'|'+G.seated+'|'+G.free"),'2|false|false|true|true'); ok(g('G.karma+"|"+R.day'),k);
+  ok(g("detti.some(d=>/fenrir: .*samurai/.test(d))&&detti.includes(\"astra: Che cos'è un samurai?\")&&detti.some(d=>/diana: .*chi ama mia figlia/.test(d))"),true);
+});
+test('catena: una moneta a ogni signora, una volta sola, poi tre fabbri e tre giorni',()=>{
+  const g=conCatena(2); g("var bosco=(i,m)=>{ OP().carico.moneta=m; R.loc=28+i; R.inf[28+i]=300; enterPlace(); libera(); runScene(anelloDellaSignora(i,SIGNORE[i])); fino(()=>choosing||!scene); if(choosing){ choosing(0); fino(()=>!scene); } }");
+  g('bosco(0,0)'); ok(g('R.fenrir.anelli.length'),0); g('bosco(0,2)'); ok(g('R.fenrir.anelli.length+"|"+OP().carico.moneta+"|"+G.karma'),'1|1|100'); g('bosco(0,1)'); ok(g('R.fenrir.anelli.length+"|"+OP().carico.moneta'),'1|1'); g('R.acciaio.kg=0'); ok(g('catenaDaUnire()||opereUtili()'),false);
+  g('for(let i=1;i<6;i++) bosco(i,1)'); ok(g('R.fenrir.anelli.length+"|"+catenaDaUnire()'),'6|true'); g('R.gold=100; R.acciaio.kg=19'); assert.match(g('opzioneFabbri(3).no'),/20 kg di acciaio/); g('R.acciaio.kg=35'); ok(g("opzioneFabbri(3).no+'|'+/Servono almeno 3/.test(opzioneFabbri(2).no)"),'|true');
+  g("R.loc=2; runScene((function*(){ var fatto=yield* scegliOpera(); })()); fino(()=>choosing); scegli(/Catena/); fino(()=>!scene)"); ok(g("catenaInLavoro().fine-R.day+'|'+R.gold+'|'+R.acciaio.kg+'|'+catenaDaUnire()"),'3|70|5|false'); g('save(); beginReign(loadSave())'); ok(g('R.fenrir.anelli.length+"|"+!!catenaInLavoro()'),'6|true');
+  g('R.loc=HOME; onThrone(); R.inf.fill(100); R.v.forEach(v=>v.reb=10); newNight(); newNight()'); ok(g('R.fenrir.passo'),2); g('newNight()'); ok(g("R.fenrir.passo+'|'+OP().lavori.length+'|'+OP().opere.catena"),'3|0|undefined');
+});
+test('la mano con il karma da 0 in su: Fenrir è libero, Diana celebra le nozze e il regno continua',()=>{
+  const g=conCatena(3); g('G.karma=0; usaAnello(); cammina(); fino(()=>choosing)'); ok(g("$('choice').firstElementChild.textContent"),'Fenrir abbassa la testa e aspetta.'); g('choosing(0); fino(()=>R.fenrir.passo===5&&!scene)');
+  ok(g("R.fenrir.passo+'|'+G.mode+'|'+R.done+'|'+!!G.oscuro+'|'+!!G.diana+'|'+G.seated+'|'+G.free"),'5|play|false|false|false|true|true'); g('updateSposo(.1)'); ok(g('G.sposo.uomo&&ALTO>=CS*1.25&&ALTO>1.72*1.25'),true); g('render(1); usaAnello()'); ok(g("!!scene+'|'+$('ringBtn').classList.contains('hidden')"),'false|true'); g('save(); beginReign(loadSave()); updateSposo(.1)'); ok(g("R.fenrir.passo+'|'+!!G.sposo"),'5|true');
+});
+test('la mano con il karma negativo: Fenrir ringhia, si può rinunciare; altrimenti è game over, e l\'accesso dev riparte dal trono',()=>{
+  const g=conCatena(3); g('DEV=true; G.karma=-1; usaAnello(); cammina(); fino(()=>choosing)'); assert.match(g("$('choice').firstElementChild.textContent"),/ringhia/); g('choosing(1); fino(()=>!scene&&!G.oscuro)'); ok(g("R.fenrir.passo+'|'+G.mode+'|'+G.seated"),'3|play|true');
+  g("usaAnello(); cammina(); fino(()=>choosing); choosing(0); fino(()=>G.mode==='end')"); ok(g('!!G.oscuro.fen.uomo'),false); ok(g("R.done+'|'+$('devCont').classList.contains('hidden')+'|'+detti.some(d=>/ecate: .*marito e moglie/.test(d))"),'true|false|true'); assert.match(g("$('yTxt').textContent"),/ha sposato Ecate/); ok(g('loadSave()'),null);
+  g('devContinua(); passi(1)'); ok(g("[G.mode,R.done,G.seated,G.free,!!G.oscuro,R.fenrir.passo,G.karma,R.day].join('|')"),'play|false|true|true|false|3|-1|30'); g('G.karma=5; usaAnello(); cammina(); fino(()=>choosing)'); ok(g('!!choosing'),true);
+  const h=conCatena(3); h("G.karma=-1; usaAnello(); cammina(); fino(()=>choosing); choosing(0); fino(()=>G.mode==='end'); devContinua()"); ok(h("G.mode+'|'+$('devCont').classList.contains('hidden')"),'end|true');
+});
+test('un matrimonio celebrato prima della missione di Fenrir non va perso quando la missione comincia',()=>{
+  const g=conFenrir(); g('R.fenrir.nozze=true; R.carri.avuti=["apollo"]; for(let i=28;i<34;i++) R.inf[i]=300; fino(()=>R.fenrir.fase===1,30)'); ok(g('R.fenrir.fase+"|"+R.fenrir.nozze'),'1|true');
 });

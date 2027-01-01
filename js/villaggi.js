@@ -46,10 +46,10 @@ function* meeting(){
   F.party=[mk('capo',0,{f:!!CAPI[R.loc][1],c:R.loc}),...w.map((s,q)=>mk('giovane',q+1,s))]; if(luna){ Object.assign(F.party[0],{maga:true,st:luna.m}); F.party.push(Object.assign(mk('giovane',w.length+1,luna.g),{lupo:true})); } G.view={x:P.x+dir*175,z:1,g:G.cam.g>.75?.8:.7};
   yield ()=>F.party.every(q=>!q.go);
   F.party.forEach(q=>q.umore=q.maga||q.lupo?'':B.umore); yield wait(.45);
-  let k; do k=rint(0,4); while(k===lastDlg[i]); lastDlg[i]=k; const D=(luna?pick(DIALOGHI_LUNA):B.capo[k]).map(s=>s.replaceAll('{v}',n));
+  let k; do k=rint(0,4); while(k===lastDlg[i]); lastDlg[i]=k; const D=(luna?pick(luna.coppia?DIALOGHI_COPPIA:DIALOGHI_LUNA):B.capo[k]).map(s=>s.replaceAll('{v}',n));
   yield say('capo',D[0]); yield say('capo',D[1]);
   if(w.length){ F.speaker=1+rint(0,w.length-1); const g=F.party[F.speaker]; NAMES.giovane=`${g.st.nome}, ${g.st.f?'guerriera':'guerriero'}`; yield say('giovane',pick(B.giovani).replaceAll('{o}',g.st.f?'a':'o')); }
-  yield say('astra',D[2]); if(babiecaQui()) yield* scambio();
+  yield say('astra',D[2]); yield* animaDelLupo(); if(babiecaQui()) yield* scambio();
   askReward(); yield ()=>!choosing;
   F.party.forEach(q=>{ if(q.kind!=='capo') q.umore=''; }); yield* recruit(w,(R.saved||[]).length);
   R.saved=[]; save(); F.meet=false; $('skills').classList.remove('hidden'); P.inv=1.2; G.free=true; G.view=null; callMount(); const door=farDoor(P.x); F.party.forEach((q,j)=>{ q.umore=''; q.tx=F.hired===j&&j&&F.toCart?P.x-Math.sign(P.x-F.mx||1)*297:door+j*12; q.go=true; q.leave=true; }); seatUI();
@@ -62,7 +62,7 @@ const walkPose=(q,r=.62)=>({lean:.06,hip:-30.6+1.2*Math.abs(Math.sin(q)),L:[0,1]
 const runPose=q=>({lean:.26,hip:-30+1.4*Math.abs(Math.sin(q)),L:[0,1].map(i=>[.8*Math.sin(q+i*Math.PI),.2+1.3*Math.max(0,Math.cos(q+i*Math.PI))]),A:[[-Math.sin(q),1.1],[Math.sin(q),1.1]],nod:0});
 const STAND={hip:-30.6,L:[[-.16,.08],[.18,.1]],nod:0};
 const UMORE={'':{...STAND,lean:.02,A:[[-.1,.25],[.15,.35]]},venera:{lean:.22,hip:-17.8,L:[[-.05,1.5],[1.4,1.4]],A:[[.3,.6],[.5,1.75]],nod:.75},ringrazia:{...STAND,lean:.12,A:[[-.05,.3],[.5,2.0]],nod:.45},ostile:{...STAND,lean:-.05,A:[[.5,1.75],[.62,1.6]],nod:-.1},odia:{...STAND,lean:.2,L:[[-.42,.12],[.45,.3]],A:[[-.3,1.9],[1.55,.12]],nod:.12},pugno:{...STAND,lean:.14,L:[[-.36,.1],[.4,.25]],A:[[-.15,.9],[2.35,.75]],nod:0}};
-const SKIN=['#e2bfa6','#c99a78','#a87350','#efd2bf'], CAP=['#1d1a1c','#5a3520','#a65a2a','#c9a25c','#7d7a78'];
+const SKIN=['#e2bfa6','#c99a78','#a87350','#efd2bf'], CAP=['#1d1a1c','#5a3520','#a65a2a','#c9a25c','#7d7a78','#56627a'];
 // corazze: cuoio, maglia di ferro, tunica con cinghie, pelliccia, imbottita, scaglie
 const ARMOR=[['#6b452c','#3c2617'],['#7c889c','#454f61'],['#8a3a34','#54201d'],['#5d5348','#342d26'],['#a08a5e','#665534'],['#4f7466','#2b443c']];
 function paintWarrior(w,p){

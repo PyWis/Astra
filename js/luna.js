@@ -1,19 +1,26 @@
 /* =========================================================
    IL DESTINO DEL CAPOBRANCO E IL REGNO DELLA LUNA
    Il capobranco sconfitto non muore subito: Astra sceglie fra tre destini.
-   uccidi  · la sua regione resta senza capobranco e con i mannari deboli per una luna
+   uccidi  · muore il corpo, non l'anima: la prossima luna piena la fa crescere e il capobranco torna.
+             Fino ad allora la sua regione è senza capobranco e con i mannari deboli
    collare · una volta sola per cultura; da allora il capobranco torna con vita e morso normali
-   spirito · passa in un guerriero del villaggio; la prossima maga reclutata ne diventa la viceregina
+   spirito · passa in un guerriero del villaggio; la prossima maga reclutata ne diventa la viceregina.
+             Anche qui il capobranco torna dopo la luna piena, ma i mannari non si indeboliscono
    R.capi[regione] = giorno in cui può tornare · R.deboli[regione] = fino a quando i mannari sono deboli
    R.collari[regione] = collare già tolto · R.lune[villaggio] = {g: guerriero lupo, m: viceregina o null}
+   Anche una coppia sposata può governare un villaggio (js/famiglie.js): R.lune[villaggio].coppia = id della maga
    ========================================================= */
 Object.assign(REGOLE,{
   destino:{luna:28,debole:.5,collare:1000,spirito:-2500},
-  viceregno:{tributo:25}});
+  viceregno:{tributo:25,calo:-2}});   // calo: ribelli ogni notte dove governa una coppia sposata
 const inLuna=i=>!!(R.lune&&R.lune[i]&&R.lune[i].m), inAttesa=()=>Object.keys(R.lune||{}).filter(i=>!R.lune[i].m).sort((a,b)=>R.lune[a].dal-R.lune[b].dal).map(Number)[0]??-1;
+// con il guerriero lupo i ribelli sono fissi a zero; con una coppia sposata salgono e scendono come altrove
+const lunaFissa=i=>inLuna(i)&&!R.lune[i].coppia;
 const debole=r=>!!r&&R.day<((R.deboli||{})[r]||0);
-// tutti i cambiamenti dei ribelli passano da qui: nel regno della Luna restano a zero
-function addReb(i,n){ const v=R.v[i]; v.reb=inLuna(i)?0:clamp(v.reb+n,0,100); }
+// la prima notte dopo la prossima luna piena; se la luna è piena adesso, conta quella seguente
+function dopoLunaPiena(g){ const piena=d=>moonName(d)==='luna piena'; while(piena(g)) g++; while(!piena(g)) g++; while(piena(g)) g++; return g; }
+// tutti i cambiamenti dei ribelli passano da qui: con il guerriero lupo restano a zero
+function addReb(i,n){ const v=R.v[i]; v.reb=lunaFissa(i)?0:clamp(v.reb+n,0,100); }
 
 /* ---------- metà vita: si nasconde e torna per ultimo ---------- */
 function ritirata(f){ setSt(f,'ritirata',4); f.rifugio=true; f.y=GY; f.vy=0; f.f=Math.sign(f.x-P.x)||1; shake(6); news(`${f.nome} si nasconde: tornerà quando sarà rimasto solo`,true); }
@@ -27,10 +34,10 @@ function vinto(f){ f.hp=1; if(P.down) return; f.st='vinto'; f.vx=0; f.furia=0; G
 
 /* ---------- la scelta ---------- */
 function opzioniCapo(f){
-  const D=REGOLE.destino, n=PLACES[R.loc].n;
-  return [{id:'uccidi',t:'Uccidilo',d:`Non torna per ${D.luna} giorni. Intanto i mannari delle ${REGIONS[f.reg].n} hanno vita e morso dimezzati.`},
+  const D=REGOLE.destino, n=PLACES[R.loc].n, preso=!!R.collari[f.reg];
+  return [{id:'uccidi',t:'Uccidilo',d:`Torna il ${fmtDate(dopoLunaPiena(R.day),false)}, dopo la luna piena. Intanto i mannari delle ${REGIONS[f.reg].n} hanno vita e morso dimezzati.${preso?'':' Non ottieni il collare.'}`},
     {id:'collare',t:'Togli il collare',d:R.collari[f.reg]?'Il suo collare è già tuo.':`Karma +${D.collare}. Torna fra ${D.luna} giorni, con vita e morso normali.`,no:!!R.collari[f.reg]},
-    {id:'spirito',t:'Sposta il suo spirito',d:R.lune[R.loc]?`${n} ha già un guerriero lupo.`:`Karma −${-D.spirito}. Va in un guerriero di ${n}: con la prossima maga il villaggio entra nel regno della Luna. Il capobranco può tornare subito.`,no:!!R.lune[R.loc]}];
+    {id:'spirito',t:'Sposta il suo spirito',d:R.lune[R.loc]?`${n} ha già ${R.lune[R.loc].coppia?'una viceregina':'un guerriero lupo'}.`:`Karma −${-D.spirito}. Va in un guerriero di ${n}: con la prossima maga il villaggio entra nel regno della Luna. Il capobranco torna il ${fmtDate(dopoLunaPiena(R.day),false)}, dopo la luna piena.${preso?'':' Non ottieni il collare.'}`,no:!!R.lune[R.loc]}];
 }
 function* sceltaCapo(f){
   const F=FIELD; F.meet=true; G.free=false; G.talked=true; keys={}; mouse.down=false; P.inv=99; $('skills').classList.add('hidden'); seatUI();
@@ -41,22 +48,35 @@ function* sceltaCapo(f){
 }
 function destinoCapo(f,id){
   const D=REGOLE.destino, r=f.reg, n=PLACES[R.loc].n, fra=R.day+D.luna;
-  if(id==='uccidi'){ R.capi[r]=R.deboli[r]=fra; addKarma(0,`${f.nome} è morto: per una luna i suoi mannari sono deboli`); }
+  if(id==='uccidi'){ R.capi[r]=R.deboli[r]=dopoLunaPiena(R.day); FIELD.ucciso=r; R.noti=(R.noti||[]).filter(x=>x!==f.nome); addKarma(0,`${f.nome} è morto: fino alla luna piena i suoi mannari sono deboli`); }
   if(id==='collare'){ R.collari[r]=1; R.capi[r]=fra; addKarma(D.collare,`Il collare di ${f.nome} è tuo: ${6-collariMancanti().length} su 6${!collariMancanti().length?'. Torna sul trono':''}`); }
-  if(id==='spirito'){ R.capi[r]=0; const g=(R.saved||[]).length?R.saved.shift():nameWarrior(newWarrior(Math.random()<.5?'woman':'man')); R.lune[R.loc]={g,m:null,dal:R.day}; addKarma(D.spirito,`Lo spirito di ${f.nome} ora vive in ${g.nome}, a ${n}`); }
+  if(id==='spirito'){ R.capi[r]=dopoLunaPiena(R.day); R.deboli[r]=R.day; R.noti=(R.noti||[]).filter(x=>x!==f.nome);   // deboli scaduto subito: serve solo ad annunciare il ritorno
+    const g=(R.saved||[]).length?R.saved.shift():nameWarrior(newWarrior(Math.random()<.5?'woman':'man')); R.lune[R.loc]={g,m:null,dal:R.day}; addKarma(D.spirito,`Lo spirito di ${f.nome} ora vive in ${g.nome}, a ${n}`); }
 }
 // la prima maga reclutata dopo il rito non va al castello: diventa viceregina
 function incorona(i,s){ R.lune[i].m=s; R.v[i].reb=0; }
+
+/* ---------- l'anima del lupo: lo raccontano i capivillaggio ---------- */
+// {b} = capobranco. Sempre nel villaggio in cui è stato ucciso, e a volte negli altri della regione finché non torna
+const DIALOGHI_ANIMA=[
+  ['Avete ucciso {b}, ma solo il corpo. {b} è l\'anima di un lupo, e la luna la fa crescere.','Alla prossima luna piena sarà di nuovo abbastanza grande per tornare.','Allora ho tempo fino alla luna piena.'],
+  ['Mio nonno vide morire {b} tre volte. È l\'anima di un lupo, accresciuta dalla luna.','Quando la luna è piena, l\'anima ritrova le zanne.','Tuo nonno ha mai visto qualcuno fermarlo?'],
+  ['Non festeggiate troppo presto. Un\'anima di lupo non si seppellisce.','La luna la nutre, notte dopo notte. Dopo la luna piena {b} camminerà ancora.','Mi troverà sveglia.']];
+function* animaDelLupo(){ const r=PLACES[R.loc].r; if(!debole(r)||(FIELD.ucciso!==r&&Math.random()>.34)) return; const D=pick(DIALOGHI_ANIMA).map(s=>s.replaceAll('{b}',CAPIBRANCO[r])); yield say('capo',D[0]); yield say('capo',D[1]); yield say('astra',D[2]); }
 
 /* ---------- viceregina e guerriero lupo ---------- */
 const DIALOGHI_LUNA=[
   ['La Luna veglia su {v}, Astra. Nessuno alza più la voce.','Il lupo dorme davanti alla mia porta. Per ora.','Date loro un motivo per restare, non solo per tacere.'],
   ['I tributi sono contati, venticinque ori. Nessuno ha protestato.','Nessuno protesta mai, da quando lui cammina di notte.','Il silenzio non è pace. Ricordatevelo.'],
   ['A {v} chiudono le finestre quando passiamo.','Ma i bambini lasciano il pane al lupo. Loro non hanno paura.','Allora cominciate dai bambini.']];
-const capoDi=i=>{ const L=R.lune&&R.lune[i]; return !L?`Capovillaggio: ${CAPI[i][0]}`:L.m?`Viceregina: ${L.m.nome}, con ${L.g.nome}, ${L.g.f?'guerriera':'guerriero'} lupo`:`Capovillaggio: ${CAPI[i][0]}. ${L.g.nome} custodisce lo spirito del lupo e aspetta una maga.`; };
-function testoBranco(v){ if(!v.r) return ''; const n=CAPIBRANCO[v.r], primo=REGOLE.capobranco.dalGiorno-1, g=Math.max(primo,(R.capi||{})[v.r]||0); if(debole(v.r)) return `Mannari deboli e nessun capobranco fino al ${fmtDate(R.deboli[v.r],false)}.`; return R.day<g?`${n}, il capobranco, ${g===primo?'si mostrerà dal':'torna il'} ${fmtDate(g,false)}.`:`${n}, il capobranco, si mostra dove ci sono almeno ${REGOLE.capobranco.puntiMin.toLocaleString('it-IT')} punti mannari.`; }
+const DIALOGHI_COPPIA=[
+  ['Benvenuta a casa nostra, Astra. {v} impara in fretta.','Ogni sera qualcuno in più ci saluta. Ogni sera un ribelle in meno.','Anche quando sbaglio io?'],
+  ['Il tributo è pronto, e nessuno ha dovuto gridare.','Governare in due è più facile: quando uno perde la pazienza, l\'altro la trova.','Tenetene un po\' anche per me.'],
+  ['Ci avete sposati davanti alla Luna. Ora la Luna guarda anche {v}.','Noi li calmiamo un passo alla volta. Ma basta poco per agitarli di nuovo.','Camminerò piano.']];
+const capoDi=i=>{ const L=R.lune&&R.lune[i]; return !L?`Capovillaggio: ${CAPI[i][0]}`:L.coppia?`Viceregina: ${L.m.nome} ${L.cognome}, con ${L.g.nome}`:L.m?`Viceregina: ${L.m.nome}, con ${L.g.nome}, ${L.g.f?'guerriera':'guerriero'} lupo`:`Capovillaggio: ${CAPI[i][0]}. ${L.g.nome} custodisce lo spirito del lupo e aspetta una maga.`; };
+function testoBranco(v){ if(!v.r) return ''; const n=CAPIBRANCO[v.r], primo=REGOLE.capobranco.dalGiorno-1, g=Math.max(primo,(R.capi||{})[v.r]||0); if(debole(v.r)) return `Mannari deboli. ${n}, il capobranco, torna dopo la luna piena, il ${fmtDate(R.deboli[v.r],false)}.`; return R.day<g?`${n}, il capobranco, ${g===primo?'si mostrerà dal':'torna il'} ${fmtDate(g,false)}.`:`${n}, il capobranco, si mostra dove ci sono almeno ${REGOLE.capobranco.puntiMin.toLocaleString('it-IT')} punti mannari.`; }
 const comeMaga=s=>({tipo:'maga',st:s,arma:null}), comeLupo=s=>({tipo:'guerriero',st:s,arma:'spada'});
-function drawLupo(s,x,f,n,u=''){ drawMember(comeLupo(s),x,GY,f,n,false,u); glow(x+f*9,GY-102,15,'255,70,40',.85); glow(x,GY-60,70,'150,100,255',.22); }
+function drawLupo(s,x,f,n,u=''){ if(s.sposo){ drawMember({tipo:'guerriero',st:s,arma:s.arma},x,GY,f,n,false,u); return; } drawMember(comeLupo(s),x,GY,f,n,false,u); glow(x+f*9,GY-102,15,'255,70,40',.85); glow(x,GY-60,70,'150,100,255',.22); }
 function drawViceregno(t){ // vivono nel villaggio, accanto alla locanda
   const L=R.lune&&R.lune[R.loc], F=FIELD; if(!L||F.party) return; const x=(LOC.inn?LOC.inn.x:900)+150; if(Math.abs(x-G.cam.x)>halfW()+200) return;
   drawLupo(L.g,x+62,-1,-1); if(L.m) drawMember(comeMaga(L.m),x,GY,-1,-1,false); ctx.textAlign='center'; ctx.font='700 15px "Cormorant Garamond",Georgia,serif'; ctx.lineWidth=3.4; ctx.strokeStyle='rgba(6,8,16,.85)'; ctx.fillStyle='#e6dcff';

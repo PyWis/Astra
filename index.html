@@ -44,7 +44,7 @@
   <div id="side"><h2 id="vName"></h2><p id="vReg"></p><p id="vCapo"></p><p id="vBranco"></p><p id="lunaTxt" class="hidden"></p>
     <div class="reb" id="infRow"><span>Punti mannari</span><b id="vInf" style="color:#c7b3f2"></b></div>
     <h3>Viaggio</h3><div id="mounts"></div><div id="crewPick"></div><p id="goTxt"></p><button id="goBtn" class="main"></button>
-    <div id="missBox"></div>
+    <div id="missBox"></div><div id="viceBox" class="hidden"></div>
     <div id="taxBox"><div class="reb" style="margin-top:18px"><span>Ribelli</span><b id="vReb"></b></div><div class="bar" id="rBox"><i id="vRebBar"></i></div>
     <h3>Imposta in ori</h3><div id="taxes"></div><p id="taxNote" style="color:var(--gold)">Le imposte si decidono dal trono.</p><p id="vPaura" style="color:#ff9d8a">Oltre 10.000 punti mannari: i ribelli aumentano del 5% al giorno.</p><p id="vFor"></p><p id="vWhen"></p><button id="allBtn"></button></div>
     <h3>I 3 villaggi più invasi</h3><div id="top3"></div>
@@ -70,7 +70,7 @@
 <div id="look" class="overlay hidden" role="dialog" aria-label="Aspetto di Astra"><div class="card"><canvas id="lookC" role="img" aria-label="Anteprima di Astra"></canvas><div><h2>Aspetto di Astra</h2>
   <h3>Acconciatura</h3><div id="stili"></div><h3>Colore dei capelli</h3><div id="tinte"></div><p id="lookTxt"></p><div class="btns"><button id="lookOk" class="main"></button><button id="lookX">Annulla</button></div></div></div></div>
 <div id="crew" class="overlay hidden" role="dialog" aria-label="La compagnia"><div class="card"><div id="crewTop"><h2>La compagnia</h2><button id="crewX">Chiudi</button></div><p id="rayTxt"></p>
-  <div id="crewG"><div><h3 id="hG"></h3><div id="slotG" class="slots"></div><h3 id="hM"></h3><div id="slotM" class="slots"></div></div><div id="crewR"><canvas id="crewC" role="img" aria-label="Ritratto"></canvas><div id="crewD"></div></div></div></div></div>
+  <div id="crewG"><div><h3 id="hG"></h3><div id="slotG" class="slots"></div><h3 id="hM"></h3><div id="slotM" class="slots"></div><h3 id="hF"></h3><div id="slotF" class="slots"></div></div><div id="crewR"><canvas id="crewC" role="img" aria-label="Ritratto"></canvas><div id="crewD"></div></div></div></div></div>
 <div id="finale" class="overlay hidden" role="dialog" aria-labelledby="fTit"><div class="card"><h2 id="fTit">I sei collari sono di Astra</h2><div class="sub">Finale provvisorio: la storia continuerà</div><p id="fTxt"></p>
   <dl><dt>Giorni di regno</dt><dd id="fG"></dd><dt>Karma</dt><dd id="fK"></dd><dt>Ribelli in media</dt><dd id="fR"></dd></dl>
   <div class="btns"><button id="fCont" class="main">Continua il regno</button><button id="fNuova">Nuova partita</button></div></div></div>
@@ -87,6 +87,7 @@
 <script src="js/villaggi.js"></script>
 <script src="js/compagnia.js"></script>
 <script src="js/missioni.js"></script>
+<script src="js/famiglie.js"></script>
 <script src="js/boschi.js"></script>
 <script src="js/pozioni.js"></script>
 <script src="js/luna.js"></script>
@@ -96,6 +97,8 @@
 <script src="js/finale.js"></script>
 <script src="js/carri.js"></script>
 <script src="js/fenrir.js"></script>
+<script src="js/diana.js"></script>
+<script src="js/catena.js"></script>
 <script src="js/acciaio.js"></script>
 <script src="js/officina.js"></script>
 <script src="js/dev.js"></script>

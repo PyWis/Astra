@@ -27,21 +27,23 @@ function bottoniOpere(libero){
 }
 
 /* ---------- i fabbri: una scelta del reclutamento ---------- */
+// la catena di Fenrir chiede i sei anelli, oltre all'acciaio (catena.js)
+const CATENA={n:'Catena invisibile',get acciaio(){ return REGOLE.catena.acciaio; }}, operaDi=k=>k==='catena'?CATENA:REGOLE.opere[k];
 const opereUtili=()=>R.acciaio.kg>=REGOLE.opere.moneta.acciaio;
-function opzioneFabbri(n){ const F=REGOLE.officina; return {t:`Offrite lavoro come fabbri: ${F.ori} ori`,fabbri:true,d:`Tre guerrieri lavorano l'acciaio invisibile per ${F.giorni} giorni.${inLuna(R.loc)?'':` Ribelli −${-F.ribelli}% qui`}`,no:n<F.fabbri?`Servono almeno ${F.fabbri} guerrieri liberati.`:R.gold<F.ori?`Servono ${F.ori} ori: ne hai ${R.gold}.`:!opereUtili()?`Servono almeno ${REGOLE.opere.moneta.acciaio} kg di acciaio invisibile: ne hai ${R.acciaio.kg}.`:''}; }
-const CHE_FA={moneta:'Una signora dei boschi la cambia con karma +1000.',obelisco:'In un villaggio, per 7 giorni: fino a 5000 punti mannari in meno al giorno.',armatura:'Astra è invulnerabile per una notte.',zodiaco:'Cambia il segno di una maga.'};
+function opzioneFabbri(n){ const F=REGOLE.officina; return {t:`Offrite lavoro come fabbri: ${F.ori} ori`,fabbri:true,d:`Tre guerrieri lavorano l'acciaio invisibile per ${F.giorni} giorni.${lunaFissa(R.loc)?'':` Ribelli −${-F.ribelli}% qui`}`,no:n<F.fabbri?`Servono almeno ${F.fabbri} guerrieri liberati.`:R.gold<F.ori?`Servono ${F.ori} ori: ne hai ${R.gold}.`:!opereUtili()?`Servono almeno ${REGOLE.opere.moneta.acciaio} kg di acciaio invisibile: ne hai ${R.acciaio.kg}.`:''}; }
+const CHE_FA={catena:'I fabbri uniscono i sei anelli delle signore dei boschi. Serve a liberare Fenrir.',moneta:'Una signora dei boschi la cambia con karma +1000.',obelisco:'In un villaggio, per 7 giorni: fino a 5000 punti mannari in meno al giorno.',armatura:'Astra è invulnerabile per una notte.',zodiaco:'Cambia il segno di una maga.'};
 function* scegliOpera(){
-  const L=Object.entries(REGOLE.opere), q=askOpts(`Che cosa devono costruire? Acciaio invisibile: ${R.acciaio.kg} kg`,[...L.map(([k,X])=>({t:`${X.n}: ${X.acciaio} kg`,d:CHE_FA[k],no:R.acciaio.kg<X.acciaio})),{t:'Indietro',d:'Scegli qualcos\'altro.'}]); yield q.done; const k=L[q.get()]?.[0]; return k?avviaLavoro(k):false;
+  const L=[...(catenaDaUnire()?[['catena',CATENA]]:[]),...Object.entries(REGOLE.opere)], q=askOpts(`Che cosa devono costruire? Acciaio invisibile: ${R.acciaio.kg} kg`,[...L.map(([k,X])=>({t:`${X.n}: ${X.acciaio} kg`,d:CHE_FA[k],no:R.acciaio.kg<X.acciaio})),{t:'Indietro',d:'Scegli qualcos\'altro.'}]); yield q.done; const k=L[q.get()]?.[0]; return k?avviaLavoro(k):false;
 }
 function avviaLavoro(k){
-  const F=REGOLE.officina, X=REGOLE.opere[k], n=PLACES[R.loc].n, fine=R.day+F.giorni; if(R.gold<F.ori||R.acciaio.kg<X.acciaio) return false;
+  const F=REGOLE.officina, X=operaDi(k), n=PLACES[R.loc].n, fine=R.day+F.giorni; if(R.gold<F.ori||R.acciaio.kg<X.acciaio) return false;
   R.gold-=F.ori; R.acciaio.kg-=X.acciaio; addReb(R.loc,F.ribelli); OP().lavori.push({k,fine}); suono('parata');
   R.log.unshift({d:R.day,n,msg:`tre fabbri al lavoro: ${X.n.toLowerCase()}`,bad:false}); R.log.length=Math.min(R.log.length,40); news(`Tre fabbri partono per il castello. ${X.n}: pronta il ${fmtDate(fine,false)}`.replace('o della luna: pronta','o della luna: pronto')); updateHUD(); save(); return true;
 }
 
 /* ---------- ogni alba: opere finite, obelischi, armatura ---------- */
 function albaOfficina(){
-  const O=OP(), X=REGOLE.opere.obelisco, note=[]; for(const l of O.lavori.filter(l=>R.day>=l.fine)){ O.opere[l.k]++; note.push(`Al castello: ${quante(l.k,1)}`); } O.lavori=O.lavori.filter(l=>R.day<l.fine);
+  const O=OP(), X=REGOLE.opere.obelisco, note=[]; for(const l of O.lavori.filter(l=>R.day>=l.fine)){ if(l.k==='catena'){ note.push(catenaPronta()); continue; } O.opere[l.k]++; note.push(`Al castello: ${quante(l.k,1)}`); } O.lavori=O.lavori.filter(l=>R.day<l.fine);
   for(const id of Object.keys(O.obelischi)){ const i=+id, n=PLACES[i].n, was=R.v[i].reb, giu=Math.min(X.punti,R.inf[i]), k=Math.round(giu*X.karma); R.inf[i]-=giu; G.karma+=k; addReb(i,X.ribelli); if(R.inf[i]<X.pochi) addReb(i,X.ribelli); sfoltisci(i);
     const r=R.v[i].reb-was; note.push(`Obelisco di ${n}: −${giu.toLocaleString('it-IT')} punti mannari, karma ${signed(k)}${r?`, ribelli −${-r}%`:''}`); if(R.day>=O.obelischi[id].fine){ delete O.obelischi[id]; note.push(`L'obelisco di ${n} si spegne`); } }
   if(O.armatura===R.day) note.push('Questa notte Astra è invulnerabile'); return note;
@@ -70,7 +72,7 @@ const invulnerabile=()=>!!R&&R.on&&OP().armatura===R.day;
 function indossa(){ const O=OP(); if(!O.opere.armatura||O.armatura>R.day) return false; O.opere.armatura--; O.armatura=R.day+1; suono('parata'); news(`Astra indossa l'armatura: sarà invulnerabile la notte del ${fmtDate(R.day+1,false)}`); save(); return true; }
 const maghePerZodiaco=()=>R.team.filter(m=>isMaga(m)&&m.liv>1&&m.stato==='castello');
 function cambiaSegno(m,s){ if(!OP().opere.zodiaco||m.segno===s) return false; OP().opere.zodiaco--; m.segno=s; suono('luce'); G.flash=.3; news(`Le stelle si spostano: ${m.nome} è ora del segno ${SEGNI[s]}`); save(); return true; }
-function statoOfficina(){ const O=OP(), pronte=Object.keys(O.opere).filter(k=>O.opere[k]).map(k=>quante(k,O.opere[k])), L=O.lavori.map(l=>`${REGOLE.opere[l.k].n.toLowerCase()} (${fmtDate(l.fine,false)})`); return `Officina. Acciaio invisibile: ${R.acciaio.kg} kg. Pronte: ${pronte.join(', ')||'nessuna opera'}.${L.length?` In lavorazione: ${L.join(', ')}.`:''}`; }
+function statoOfficina(){ const O=OP(), pronte=Object.keys(O.opere).filter(k=>O.opere[k]).map(k=>quante(k,O.opere[k])), L=O.lavori.map(l=>`${operaDi(l.k).n.toLowerCase()} (${fmtDate(l.fine,false)})`); return `Officina. Acciaio invisibile: ${R.acciaio.kg} kg. Pronte: ${pronte.join(', ')||'nessuna opera'}.${L.length?` In lavorazione: ${L.join(', ')}.`:''}`; }
 function* officina(){
   G.free=false; seatUI();
   for(;;){
