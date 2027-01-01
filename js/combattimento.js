@@ -18,9 +18,9 @@ const nearInn=()=>LOC!==HALL&&LOC.inn&&!P.down&&Math.abs(P.x-LOC.inn.x)<70;
 // solo il resto che non basta per un altro mannaro: sempre il minimo possibile, mai più di 19
 function rollPack(p){ const a=[], c2=costOf(2), c1=costOf(1); const n2=rint(0,Math.floor(p/c2)); p-=n2*c2; const n1=Math.floor(p/c1); p-=n1*c1; for(let i=0;i<n2;i++) a.push(2); for(let i=0;i<n1;i++) a.push(1); for(let i=0;i<Math.floor(p/costOf(0));i++) a.push(0); for(let i=a.length-1;i>0;i--){ const j=rint(0,i); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function enterPlace(){
-  const pl=PLACES[R.loc], pts=Math.floor(R.inf[R.loc]/10)*10; capo=capoQui(pl,pts), pack=rollPack(pts-(capo?REGOLE.capobranco.costo:0)); LOC=buildPlace(pl,pack.length+(capo?1:0)); SPR.clear(); R.inf[R.loc]=0;
-  if(!R.due) R.saved=[];
-  FIELD={start:pts,foes:placePack(pack),beasts:[],mx:MOUNT_X,mf:1,mph:0,mgo:false,call:false,mates:makeMates(),crew:aboard().filter(m=>m.arma&&!spent(m)),arrows:[],sassi:[],onde:[],quiet:0,say:2,orbs:[],floats:[],ray:null,cd:[0,0,0,0],done:!pack.length&&!capo,after:0,hint:false};
+  const pl=PLACES[R.loc], pts=Math.floor(R.inf[R.loc]/10)*10; B=R.battaglia&&R.battaglia.loc===R.loc?R.battaglia:null, nuovi=Math.max(0,pts-(B?puntiDi(B.foes):0)), capo=!B&&capoQui(pl,pts), pack=rollPack(nuovi-(capo?REGOLE.capobranco.costo:0)); R.battaglia=null; LOC=buildPlace(pl,pack.length+(B?B.foes.length:capo?1:0)); SPR.clear(); R.inf[R.loc]=0;
+  if(!R.due&&!B) R.saved=[];
+  FIELD={start:nuovi+(B?B.premio:0),foes:[...(B?riprendi(B,pl):[]),...placePack(pack)],beasts:[],mx:MOUNT_X,mf:1,mph:0,mgo:false,call:false,mates:makeMates(),crew:aboard().filter(m=>m.arma&&!spent(m)),arrows:[],sassi:[],onde:[],quiet:0,say:2,orbs:[],floats:[],ray:null,cd:[0,0,0,0],done:!pack.length&&!capo&&!B,after:0,hint:false};
   if(capo) addCapo(FIELD.foes,pl);
   Object.assign(P,{x:300,y:GY,vx:0,vy:0,f:1,ground:true,over:null,down:false,dash:0,dashCd:0,guard:0,guardCd:0,scansa:0,inv:1.5,off:0,auto:null}); Object.assign(G,{seated:false,view:null,free:true,circle:null,beam:null,orb:null,wolf:null,king:null,crown:null,cling:0,blue:0,parts:[],rings:[],eyes:0}); G.cam.x=halfW(); keys={}; initChains();
   document.body.classList.add('field'); $('skills').classList.remove('hidden'); $('help').classList.add('hidden');
@@ -97,9 +97,10 @@ function updateField(dt){
   if(G.circle){ const c=G.circle; c.t+=dt; c.k=clamp(c.t/.16,0,1); c.a=clamp(1-(c.t-.35)/.5,0,1); if(c.a<=0) G.circle=null; }
   if(F.ray&&(F.ray.t+=dt)>.42) F.ray=null;
   updateTiri(dt); updateMagie(dt);
-  G.cling=0; F.quiet+=dt; if(F.quiet>16&&leftCount()&&!P.down){ F.quiet=0; const f=F.foes.filter((q,_,a)=>!q.rifugio||a.length===1).reduce((a,b)=>Math.abs(b.x-P.x)<Math.abs(a.x-P.x)?b:a); suono('lontano',f.x); news(f.x>P.x?'Un ululato, verso destra →':'← Un ululato, verso sinistra'); }
+  G.cling=0; F.quiet+=dt; if(F.quiet>16&&!F.meet&&leftCount()&&!P.down){ F.quiet=0; const f=F.foes.filter((q,_,a)=>!q.rifugio||a.length===1).reduce((a,b)=>Math.abs(b.x-P.x)<Math.abs(a.x-P.x)?b:a); suono('lontano',f.x); news(f.x>P.x?'Un ululato, verso destra →':'← Un ululato, verso sinistra'); }
   let busy=F.foes.filter(f=>f.st==='leap'||f.st==='crouch').length;
   for(const f of F.foes.slice()){
+    if(F.tregua){ f.hide=false; f.st='run'; f.f=Math.sign(f.x-P.x)||1; f.x+=f.f*(f.l?430:330)*dt; f.ph+=dt*(f.l?14:17); f.vy=(f.vy||0)+1750*dt; f.y=Math.min(GY,f.y+f.vy*dt); if(f.y>=GY) f.vy=0; continue; }   // all'alba scappano tutti
     const m=REGOLE.mannari[f.l], dx=P.x-f.x, ad=Math.abs(dx), dir=Math.sign(dx)||1; f.t-=dt; f.cd-=dt; f.bt=(f.bt||0)-dt; f.hurt=Math.max(0,f.hurt-dt);
     if(!f.awake){ if(f.hide?ad<165:ad<SIGHT[f.l]){ f.awake=true; F.quiet=0; suono(f.l?'ringhio':'cucciolo',f.x); avvisa(f); if(f.hide){ f.hide=false; f.st='leap'; f.vy=-420; f.vx=dir*230; f.bit=false; shake(4); dust(f.x,GY,10); } } else if(!f.hide){ if(Math.random()<dt*.35) f.f*=-1; if(Math.abs(f.x-f.home)>130) f.f=Math.sign(f.home-f.x); f.x+=f.f*f.sp*.28*dt; f.ph+=dt*(f.l?3:7); } continue; }
     if(ad<700&&!f.rifugio) F.quiet=0;

@@ -125,6 +125,7 @@ function drawHall(t){
   for(const x of WINDOWS) if(vis(x,90)){ const br=x===WIN_X&&G.broken; sprite('glass'+br,x,WY,WW+4,WH+2,WW/2+2,1,()=>paintGlass(br)); }
   for(let i=1;i<8;i++) if(vis(i*400,60)){ sprite('col',i*400,-200,108,FL+212,54,200,paintColumn); sprite('ban',i*400,96,68,206,34,8,paintBanner); }
   for(let x=Math.floor(x0/400)*400;x<x1;x+=400) sprite('floor',x,FL,402,620,0,0,paintFloor);
+  if(vis(BACHECA.x,80)) drawBacheca(t);
   // luce della luna dalle vetrate
   ctx.save(); ctx.globalCompositeOperation='lighter'; for(const x of WINDOWS) if(vis(x,260)){ const a=.17+.02*Math.sin(t*.7+x); ctx.fillStyle=lin(0,WY,0,GY+30,`rgba(135,180,245,${a})`,`rgba(120,165,235,${a*.18})`); fillPoly([[x-WW/2,WY+90],[x+WW/2,WY+90],[x+WW/2+100,GY+34],[x-WW/2+30,GY+34]]); glow(x+65,GY+10,150,'140,185,245',.3,24); } ctx.restore();
   // lampadari

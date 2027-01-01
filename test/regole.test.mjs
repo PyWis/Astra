@@ -105,7 +105,7 @@ test('i capibranco compaiono solo dal settimo giorno',()=>{
 });
 test('dal settimo giorno una fata ricorda i collari, ogni sette giorni, finché mancano',()=>{
   const g=nuovoGioco(); g('G.dawn=0; R.day=5; passi(2)'); ok(g('R.ricordo'),undefined); g('R.day=6; updateReign(1/60); update(1/60)'); ok(g('!!G.fata'),true); g('passi(20)'); ok(g('R.ricordo'),6); ok(g('!!G.fata'),false); ok(g('G.karma'),0); ok(g('loadSave().ricordo'),6);
-  g('R.day=12; updateReign(1/60); update(1/60)'); ok(g('!!G.fata'),false); g('R.finale=true; R.collari={N:1,NE:1,E:1,S:1,SO:1,O:1}; R.day=13; updateReign(1/60); update(1/60)'); ok(g('!!G.fata'),false);
+  g('R.day=12; updateReign(1/60); update(1/60)'); ok(g('!!G.fata'),false); g('R.finale=true; R.collari={N:1,NE:1,E:1,S:1,SO:1,O:1}; R.appesi={...R.collari}; R.day=13; updateReign(1/60); update(1/60)'); ok(g('!!G.fata'),false);
 });
 const tieni=(i,s)=>`FIELD.cd=[0,0,0,0]; premi(${i}); for(let k=0;k<${Math.round(s*60)};k++) updateMagie(1/60); lascia(${i});`;
 const campo='inCampo(0,0); FIELD.beasts=[]; P.x=1500; P.f=1; G.vita=1000;';
@@ -152,4 +152,42 @@ test('con tutti e sei i collari arriva il finale, una volta sola, e il regno pu�
 test('crescita dei mannari tra 80 e 750 a notte, e paura al 5% oltre 10.000 punti',()=>{
   const g=nuovoGioco(); ok(g('Array.from({length:3000},growth).every(n=>n>=80&&n<=750&&n%10===0)'),true);
   g('R.inf.fill(0); R.inf[0]=10000; R.inf[1]=10010; R.v[0].reb=R.v[1].reb=20; fearNight()'); ok(g('R.v[0].reb+"|"+R.v[1].reb'),'20|25'); ok(readFileSync(new URL('../index.html',import.meta.url),'utf8').includes(`aumentano del ${g('REGOLE.paura.ribelli')}% al giorno`),true);
+});
+const finoADomani='for(let i=0;i<1500&&R.day===d0;i++){ updateReign(1/60); update(1/60); if(talk){ talk.n=1e4; nextBubble(); } }';
+test('all\'alba la battaglia si sospende e alle 18 tornano gli stessi mannari, a vita piena, più i nuovi punti',()=>{
+  const g=nuovoGioco(); g("R.day=10; R.gold=50; inCampo(0,6000); FIELD.beasts=[]; G.vita=1e6; var pg=FIELD.foes.filter(f=>f.tipo!=='capo')[0]; freeFoe(pg); FIELD.foes.forEach(f=>{ if(f.l) f.hp=1; }); R.saved=[nameWarrior(newWarrior('man'))]; var chi=f=>[f.l,f.tipo,f.max,f.seed].join(), prima=FIELD.foes.map(chi), resto=leftPoints(), d0=R.day, oro=R.gold; R.h=29.999; updateReign(1); update(1/60)");
+  ok(g('!!FIELD.tregua'),true); ok(g('R.day===d0'),true); g(finoADomani); ok(g('R.day===d0+1&&R.h<18.1&&R.loc===0'),true); ok(g('prima.every(k=>FIELD.foes.some(f=>chi(f)===k))'),true); ok(g('FIELD.foes.every(f=>f.hp===f.max)'),true);
+  const nuovi=g('leftPoints()-resto'); ok(nuovi>=80&&nuovi<=750,true); ok(g('FIELD.start'),6000+nuovi); ok(g('R.saved.length'),1); ok(g('oro-R.gold'),1);
+  g('save(); var k1=FIELD.foes.map(chi).sort().join(";"), s1=FIELD.start; beginReign(loadSave())'); ok(g('FIELD.foes.map(chi).sort().join(";")===k1&&FIELD.start===s1&&R.saved.length===1'),true);
+  g("for(const f of FIELD.foes.slice()) freeFoe(f,'uccidi')"); ok(g('R.due===s1'),true);
+});
+test('chi lascia il villaggio non riprende la vecchia battaglia, e un villaggio già libero non si sospende',()=>{
+  const g=nuovoGioco(); g('inCampo(0,3000); sel=1; R.h=19; depart(); while(R.trip) updateReign(1/30)'); ok(g('R.loc'),1); ok(g('FIELD.start===leftPoints()'),true);
+  g('inCampo(0,0); var d0=R.day; R.h=29.999; updateReign(1)'); ok(g('R.day===d0+1'),true);
+});
+test('da un bosco, se è troppo tardi per ogni villaggio, si va sempre a dormire nel più vicino',()=>{
+  const g=nuovoGioco(); for(let b=28;b<34;b++){ g(`R.due=null; inCampo(${b},3000); R.gold=20; R.h=20`); ok(g('rifugio()'),-1); g('R.h=29.8; var v=rifugio(), d0=R.day'); ok(g('v>=0&&v<28'),true); ok(g('tripInfo(v).no'),''); ok(g('!!tripInfo((v+9)%28).no'),true);
+    g('sleep(); for(let i=0;i<600&&R.trip;i++) updateReign(1/30)'); ok(g('R.loc===v&&R.day===d0+1&&R.h===18&&!R.trip'),true); }
+});
+test('il guerriero con la spada, senza più vita, si ritira nella carrozza e combatte di nuovo solo in un altro luogo',()=>{
+  for(const arma of ['spada']){
+    const g=nuovoGioco(); g(`R.day=3; R.gold=50; R.team=[{id:1,nome:'Ivar',tipo:'guerriero',stato:'carrozza',liv:1,miss:{scudo:0,spada:0,arco:0},uccisi:0,raggi:0,segno:0}]; var m=R.team[0]; equip(m,'${arma}'); var arrivo=i=>{ R.loc=i; R.mount='carrozza'; R.inf[i]=3000; enterPlace(); return FIELD.mates.length; }; arrivo(0)`); ok(g('m.ric'),4);
+    g("var q=FIELD.mates[0]; takeBite(q,5000,{x:0})"); ok(g('m.hp+"|"+m.ric+"|"+q.st'),'0|4|fugge'); g('G.vita=1e6; for(let i=0;i<300;i++) update(1/60)'); ok(g('m.hp+"|"+blocker()'),'0|null');
+    g('newNight()'); ok(g('R.loc+"|"+FIELD.mates.length+"|"+m.hp'),'0|0|0'); g('save(); beginReign(loadSave()); m=R.team[0]'); ok(g('FIELD.mates.length'),0);
+    for(let k=3;k>=0;k--){ ok(g(`arrivo(${4-k})`),1); ok(g('m.hp===m.max&&m.ric'),k); g('takeBite(FIELD.mates[0],5000,{x:0})'); }
+    ok(g('arrivo(6)'),0); g('teamHome()'); ok(g('m.stato'),'riposo'); g('R.day+=3; teamNight()'); ok(g('m.stato+"|"+(m.hp===m.max)+"|"+m.ric'),'castello|true|4');
+  }
+});
+test('la spada restituisce 60 danni a ogni morso',()=>{
+  const g=nuovoGioco(); g("R.team=[{id:1,nome:'Ivar',tipo:'guerriero',stato:'carrozza',liv:1,miss:{scudo:0,spada:0,arco:0}}]; equip(R.team[0],'spada'); inCampo(0,3000); var f=nemico('',600); takeBite(FIELD.mates[0],10,f)"); ok(g('f.hp'),840); ok(g('R.team[0].hp'),240);
+});
+test('lo scudo non ha ritorni: a vita zero resta nella carrozza e poi dorme tre giorni, anche nei vecchi salvataggi',()=>{
+  const g=nuovoGioco(); g("R.team=[{id:1,nome:'Ivar',tipo:'guerriero',stato:'carrozza',liv:1,miss:{scudo:0,spada:0,arco:0}}]; var m=R.team[0]; equip(m,'scudo')"); ok(g('m.ric'),0);
+  for(const ric of [0,4]){ g(`m.ric=${ric}; m.hp=m.max; m.stato='carrozza'; inCampo(0,3000); takeBite(FIELD.mates[0],5000,{x:0})`); ok(g('FIELD.mates[0].st'),'fugge'); g('inCampo(1,3000)'); ok(g('FIELD.mates.length+"|"+m.hp'),'0|0'); g('teamHome()'); ok(g('m.stato+"|"+(m.day-R.day)'),'riposo|3'); }
+});
+test('i collari conquistati vanno nella bacheca quando Astra torna sul trono, e ci restano',()=>{
+  const g=nuovoGioco(); g('R.day=10; R.ricordo=10; passi(1)'); ok(g('JSON.stringify(R.appesi)'),'{}');
+  g('R.collari={N:1,S:1}; inCampo(0,0); passi(2)'); ok(g('daAppendere().join()'),'N,S'); g('FIELD=null; R.loc=HOME; onThrone(); passi(.5)'); ok(g('G.fata&&!G.free'),true);
+  const h=g('R.h'); g('passi(1)'); ok(g('R.h'),h); g('passi(6)'); ok(g('Object.keys(R.appesi).join()'),'N,S'); ok(g('!G.fata&&G.free&&!G.volo'),true); ok(g('loadSave().appesi.S'),1);
+  g('var v=loadSave(); beginReign(v)'); ok(g('daAppendere().length'),0); g('delete v.appesi; beginReign(v)'); ok(g('daAppendere().length'),2);
 });

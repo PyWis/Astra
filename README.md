@@ -37,6 +37,12 @@ Ogni notte dura dalle 18 alle 6; un minuto di gioco dura un secondo e sulla mapp
 2. **Nei villaggi e nei boschi** si cercano e si sconfiggono i mannari. I sei capibranco, uno per cultura, compaiono dal settimo giorno e hanno tre destini possibili. Le fate ricordano ogni tanto che servono tutti e sei i loro collari.
 3. **Dopo la liberazione** di un villaggio si sceglie il compenso, poi che cosa fare dei guerrieri liberati. Nei boschi vivono le signore che vendono le pozioni.
 
+Se alle 6 in un villaggio restano mannari, la battaglia si sospende: i mannari scappano e il capovillaggio ospita Astra senza farle pagare la locanda. Alle 18 tornano gli stessi mannari con la vita piena, più quelli dei nuovi punti della notte. Il premio conta tutti i punti mannari affrontati dall'inizio della battaglia.
+
+I guerrieri con scudo o spada non si curano durante la battaglia: a vita zero si ritirano nella carrozza. Chi ha la spada torna a combattere, con la vita piena, nel luogo successivo: può farlo 4 volte, poi deve dormire tre giorni al castello. Chi ha lo scudo non ha ritorni e deve dormire subito.
+
+Da un bosco, se è troppo tardi per raggiungere un villaggio prima dell'alba, si può sempre andare a dormire nel villaggio più vicino.
+
 A mezzanotte l'esattore passa in un villaggio diverso, dal giorno 1 al 28 del mese.
 
 ### Karma, ori e ribelli
@@ -75,7 +81,7 @@ Il cerchio di luce lascia sempre ad Astra almeno 1 punto di vita: se non basta p
 
 ### Come finisce
 
-- **Astra ottiene tutti e sei i collari:** tornata sul trono, vede il finale positivo, per ora provvisorio. Poi può continuare il regno o ricominciare.
+- **Astra ottiene tutti e sei i collari:** tornata sul trono, li vede riuniti nella bacheca accanto al trono, dove ogni collare conquistato prende il suo posto. Poi vede il finale positivo, per ora provvisorio. Poi può continuare il regno o ricominciare.
 - Astra muore in battaglia.
 - 14 villaggi arrivano al 100% di ribelli e il castello viene invaso.
 - Passano 366 giorni. Con tutti e sei i collari l'anno si chiude bene; senza, per ora è un game over. La fase 3 è in progetto.
@@ -115,6 +121,8 @@ I file in `js/` sono script normali che condividono le stesse variabili: l'ordin
 | `luoghi.js`, `villaggi.js`, `boschi.js` | luoghi, capivillaggio, signore dei boschi |
 | `compagnia.js`, `missioni.js` | reclutamento, racconto, armi, missioni, nozze |
 | `magie.js` | magie di luce e d'ombra, aure, fate al castello, ricordo dei collari |
+| `alba.js` | battaglia sospesa all'alba, ospitalità, rifugio dai boschi |
+| `bacheca.js` | bacheca dei sei collari nella sala del trono |
 | `luna.js`, `rivolta.js`, `finale.js` | destino dei capibranco, regno della Luna, invasione, finale dei collari |
 | `figure.js` | disegno dei personaggi |
 | `musica.js`, `suoni.js` | musica ed effetti sonori generati dal codice |

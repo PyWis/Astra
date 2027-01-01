@@ -6,7 +6,7 @@ Object.assign(REGOLE,{
   castello:{guerrieri:8,maghe:4}, attesa:7, riposo:3,
   recluta:{guerriero:{ori:100,karma:500,ribelli:20,kg:250},maga:{ori:100,karma:500,ribelli:50,kg:100}},
   racconto:{ori:50,qui:-10,oltre:70,altrove:-50},     // per ogni guerriero inviato: ribelli in meno qui e in un villaggio oltre il 70%
-  arma:{scudo:{n:'Scudo',vita:1000,missioni:25},spada:{n:'Spada',vita:250,danno:20,ricariche:4,missioni:50},arco:{n:'Arco',danno:10,ogni:2,gittata:950,missioni:100},pugnale:{n:'Pugnale',uccisioni:50}},
+  arma:{scudo:{n:'Scudo',vita:1000,missioni:25},spada:{n:'Spada',vita:250,danno:60,ricariche:4,missioni:50},arco:{n:'Arco',danno:10,ogni:2,gittata:950,missioni:100},pugnale:{n:'Pugnale',uccisioni:50}},
   raggi:{piena:40,vicina:20,maga:500}});
 const NOMI={
   N:[['Bjorn','Leif','Ivar','Sigurd','Harald','Torstein','Egil','Ragnar','Haakon','Ulf'],['Freydis','Sigrid','Ingrid','Gudrun','Solveig','Ragnhild','Thora','Yrsa','Hilda','Svanhild']],
@@ -23,7 +23,7 @@ function nameWarrior(w){ const pl=PLACES[R.loc]; w.r=pl.r||pick(Object.keys(NOMI
 
 const isMaga=m=>m.tipo==='maga', kgOf=m=>REGOLE.recluta[m.tipo].kg, aboard=()=>R.team.filter(m=>m.stato==='carrozza'), sumKg=a=>a.reduce((s,m)=>s+kgOf(m),0), countOf=t=>R.team.filter(m=>m.tipo===t).length;
 const roomFor=t=>countOf(t)<REGOLE.castello[t==='maga'?'maghe':'guerrieri'];
-const ready=m=>!isMaga(m)&&m.stato==='castello'&&m.arma&&!spent(m)&&(!m.sposo||byId(m.sposo)?.stato==='castello'), kgPair=m=>kgOf(m)+(m.sposo?REGOLE.recluta.maga.kg:0), spent=m=>m.arma==='scudo'?m.hp<=0:m.arma==='spada'?m.hp<=0&&m.ric<=0:false;
+const ready=m=>!isMaga(m)&&m.stato==='castello'&&m.arma&&!spent(m)&&(!m.sposo||byId(m.sposo)?.stato==='castello'), kgPair=m=>kgOf(m)+(m.sposo?REGOLE.recluta.maga.kg:0), ritorni=m=>REGOLE.arma[m.arma]?.ricariche?m.ric:0, spent=m=>!!m.max&&m.hp<=0&&!ritorni(m);   // solo la spada ha ritorni
 const goalOf=m=>{ const A=REGOLE.arma[m.arma]; return !A?null:m.arma==='pugnale'?[m.uccisi,A.uccisioni,'mannari uccisi']:[m.miss[m.arma],A.missioni,'missioni']; };
 // l'arma è definitiva: dopo la prima scelta non si cambia
 function equip(m,a){ if(m.arma) return; m.vite=m.vite||{}; if(m.arma) m.vite[m.arma]=[m.hp,m.ric]; m.arma=a; const A=REGOLE.arma[a], o=m.vite[a]; m.max=A.vita||0; m.hp=o?o[0]:m.max; m.ric=o?o[1]:A.ricariche||0; }
@@ -68,19 +68,23 @@ function* recruit(w,liberati=w.length){
 /* ---------- le notti al castello ---------- */
 const moonDist=()=>{ const a=moonAge()*29.53; return Math.min(a,29.53-a); }, raysTonight=()=>{ const d=moonDist(); return d<=3.02?REGOLE.raggi.piena:d<=10.02?REGOLE.raggi.vicina:0; };
 function teamNight(){ // chiamata dopo l'alba, con il nuovo giorno
-  const inn=[]; for(const m of R.team){ if(m.stato==='viaggio'&&R.day>=m.day){ m.stato='castello'; inn.push(m.nome); } if(m.stato==='riposo'&&R.day>=m.day){ m.stato='castello'; m.vite={}; if(m.arma){ const A=REGOLE.arma[m.arma]; m.hp=m.max=A.vita||0; m.ric=A.ricariche||0; } } }
+  const inn=[]; for(const m of R.team){ if(m.stato==='viaggio'&&R.day>=m.day){ m.stato='castello'; inn.push(m.nome); } if(m.stato==='riposo'&&R.day>=m.day){ m.stato='castello'; m.vite={}; if(m.arma){ const A=REGOLE.arma[m.arma]; m.hp=m.max=A.vita||0; m.ric=A.ricariche||0; delete m.fermo; } } }
   return inn.length?`${inn.join(', ')} ${inn.length>1?'sono arrivati':'è al'} ${inn.length>1?'al ':''}castello`:'';
 }
-function teamHome(){ for(const m of aboard()){ m.stato='castello'; if(spent(m)) rest(m); } }
+function teamHome(){ for(const m of aboard()){ m.stato='castello'; delete m.fermo; if(spent(m)) rest(m); } }
 function rest(m){ m.stato='riposo'; m.day=R.day+REGOLE.riposo; m.prep=false; }
 
 /* ---------- in missione ---------- */
 const seenFoe=(f,x,r)=>!f.hide&&!f.rifugio&&Math.abs(f.x-x)<r;
-function makeMates(){ return aboard().filter(m=>m.arma&&!spent(m)).map((m,i)=>({m,x:MOUNT_X+70+i*34,y:GY,f:1,ph:i,go:false,cd:1,t:0,st:m.arma==='arco'?'torre':'segue'})); }
+// chi perde tutta la vita si ritira nella carrozza (m.fermo = il luogo) e non combatte più lì, nemmeno la notte dopo.
+// quando Astra arriva in un altro luogo, chi ha la spada usa una ricarica e torna in campo con la vita piena; lo scudo deve dormire
+function ripresa(){ for(const m of aboard()) if(m.max&&m.hp<=0&&ritorni(m)>0&&m.fermo!==R.loc){ m.ric--; m.hp=m.max; delete m.fermo; } }
+const inCarrozza=m=>!!m.max&&m.hp<=0;
+function makeMates(){ ripresa(); return aboard().filter(m=>m.arma&&!inCarrozza(m)).map((m,i)=>({m,x:MOUNT_X+70+i*34,y:GY,f:1,ph:i,go:false,cd:1,t:0,st:m.arma==='arco'?'torre':'segue'})); }
 function blocker(){ const a=FIELD.mates?FIELD.mates.filter(q=>q.st==='segue'&&(q.m.arma==='scudo'||q.m.arma==='spada')&&Math.abs(q.x-P.x)<260):[]; return a.length?pick(a):null; }
 // scudo e spada prendono i morsi al posto di Astra
 function takeBite(q,d,by){ const m=q.m, F=FIELD; m.hp=Math.max(0,m.hp-d); q.hurt=.25; float(q.x,GY-150,'−'+d,'#ffc08a'); burst(q.x+Math.sign(by.x-q.x)*18,GY-62,4,.4); if(m.arma==='spada'&&!by.k&&F.foes.includes(by)){ q.swing=.25; hit(by,REGOLE.arma.spada.danno,0,true); }
-  if(m.hp<=0){ if(m.arma==='spada'&&m.ric>0){ m.ric--; m.hp=m.max; float(q.x,GY-175,`Ricarica: ancora ${m.ric}`,'#9ff0b4'); } else { q.st='fugge'; news(`${m.nome} non regge più e scappa verso la carrozza`); } save(); } }
+  if(m.hp<=0){ m.fermo=R.loc; q.st='fugge'; news(`${m.nome} non regge più e si ritira nella carrozza${ritorni(m)>0?': combatterà nel prossimo luogo':', poi dovrà dormire tre giorni'}`); save(); } }
 function towerNear(x){ return LOC.towers.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x)?b:a,LOC.towers[0]); }
 function updateMates(dt){
   const F=FIELD; if(!F.mates) return; const near=F.foes.filter(f=>f.awake&&!f.hide).reduce((a,f)=>!a||Math.abs(f.x-P.x)<Math.abs(a.x-P.x)?f:a,null), side=near&&Math.abs(near.x-P.x)<520?Math.sign(near.x-P.x)||1:P.f; let front=0;
@@ -119,7 +123,7 @@ function matePose(m,n,u,sw){ const p=clone(n>=0?runPose(n/8*TAU):UMORE[u||'']); 
 function paintMember(m,n,u,sw){ const p=matePose(m,n,u,sw); if(isMaga(m)) paintMage(m.st,p); else { paintWarrior(m.st,p); if(m.arma) paintWeapon(m.arma,skel(p),sw); } }
 function drawMember(m,x,y,f,n,sw,u=''){ ctx.fillStyle='rgba(0,0,0,.42)'; ell(x,y+3,24,5); ctx.save(); ctx.translate(x,y+1); ctx.scale(f,1); sprite(`m${m.tipo}${styleKey(m.st)}${m.arma}${n}${u}${+!!sw}`,0,0,190,170,92,152,()=>rimmed(0,0,90,150,96,14,isMaga(m)?'rgba(200,190,255,.85)':'rgba(180,215,255,.75)',clamp(DPR*SC*ZMAX,.6,2),()=>{ ctx.scale(1.72,1.72); paintMember(m,n,u,sw); })); ctx.restore(); }
 function drawMates(t,tower){ const F=FIELD; if(!F.mates) return; for(const q of F.mates){ if((q.st==='torre')!==tower) continue; const m=q.m; ctx.save(); ctx.globalAlpha=clamp(1-(q.gone||0),0,1)*(q.fade??1); drawMember(m,q.x,q.st==='torre'?q.y-12:GY,q.f,q.go?Math.floor(((q.ph/TAU)%1)*8):-1,q.swing>0); ctx.restore(); if(tower) continue; if(q.hurt>0) glow(q.x,GY-60,60,'255,120,80',q.hurt*2.4);
-    ctx.textAlign='center'; ctx.font='700 14px "Cormorant Garamond",Georgia,serif'; ctx.lineWidth=3; ctx.strokeStyle='rgba(6,8,16,.8)'; ctx.strokeText(m.nome,q.x,GY-136); ctx.fillStyle='#dcefff'; ctx.fillText(m.nome,q.x,GY-136); if(m.max){ ctx.fillStyle='rgba(6,8,14,.8)'; ctx.fillRect(q.x-26,GY-130,52,7); ctx.fillStyle='#6fb7e8'; ctx.fillRect(q.x-25,GY-129,50*m.hp/m.max,5); if(m.arma==='spada') for(let i=0;i<m.ric;i++){ ctx.fillStyle='#9ff0b4'; ell(q.x-18+i*12,GY-118,2.6,2.6); } } }
+    ctx.textAlign='center'; ctx.font='700 14px "Cormorant Garamond",Georgia,serif'; ctx.lineWidth=3; ctx.strokeStyle='rgba(6,8,16,.8)'; ctx.strokeText(m.nome,q.x,GY-136); ctx.fillStyle='#dcefff'; ctx.fillText(m.nome,q.x,GY-136); if(m.max){ ctx.fillStyle='rgba(6,8,14,.8)'; ctx.fillRect(q.x-26,GY-130,52,7); ctx.fillStyle='#6fb7e8'; ctx.fillRect(q.x-25,GY-129,50*m.hp/m.max,5); for(let i=0;i<ritorni(m);i++){ ctx.fillStyle='#9ff0b4'; ell(q.x-18+i*12,GY-118,2.6,2.6); } } }
   if(!tower) for(const o of F.arrows){ ctx.save(); ctx.translate(o.x,o.y); ctx.rotate(o.a||0); ctx.strokeStyle='#e9dfc6'; ctx.lineWidth=2.4; line(-20,0,8,0); fillPoly([[8,-3.4],[16,0],[8,3.4]],'#dfe8f4'); ctx.restore(); } }
 // nella sala del trono: guerrieri davanti alla pedana, maghe a destra
 function drawGuests(){ if(!R||!R.on) return; const wed=G.wed||[]; for(const q of wed) drawMember(q.m,q.x,GY-81,1,-1,false); const a=R.team.filter(m=>m.stato==='castello'&&!wed.some(q=>q.m===m)); a.filter(m=>!isMaga(m)).forEach((m,i)=>drawMember(m,2245-i*62,GY-3,1,-1,false)); a.filter(isMaga).forEach((m,i)=>drawMember(m,2905+(i%2)*46+(i>1?100:0),GY-3,-1,-1,false)); }
@@ -128,7 +132,7 @@ function drawGuests(){ if(!R||!R.on) return; const wed=G.wed||[]; for(const q of
 let crewSel=null;
 function openCrew(){ if(!R||!R.on||LOC!==HALL||G.mode!=='play'||mapOpen||talk) return; G.mode='crew'; keys={}; if(!R.team.some(m=>m.id===crewSel)) crewSel=R.team[0]?.id??null; renderCrew(); $('crew').classList.remove('hidden'); $('crewX').focus({preventScroll:true}); }
 function closeCrew(){ if(G&&G.mode==='crew') G.mode='play'; $('crew').classList.add('hidden'); document.activeElement?.blur(); }
-const statoTxt=m=>m.stato==='viaggio'?`Arriva il ${fmtDate(m.day,false)}`:m.stato==='riposo'?`Dorme fino al ${fmtDate(m.day,false)}`:m.stato==='carrozza'?'Sulla carrozza':m.stato==='missione'?'In missione':isMaga(m)?'Al castello':!m.arma?'Senza arma':spent(m)?'Deve riposare':'Pronto'.replace(/o$/,m.f?'a':'o');
+const statoTxt=m=>m.stato==='viaggio'?`Arriva il ${fmtDate(m.day,false)}`:m.stato==='riposo'?`Dorme fino al ${fmtDate(m.day,false)}`:m.stato==='carrozza'?(inCarrozza(m)?`Ferit${m.f?'a':'o'}, sulla carrozza`:'Sulla carrozza'):m.stato==='missione'?'In missione':isMaga(m)?'Al castello':!m.arma?'Senza arma':spent(m)?'Deve riposare':'Pronto'.replace(/o$/,m.f?'a':'o');
 function renderCrew(){
   const slot=(m,t)=>{ const b=el('button','slot'); if(!m){ b.disabled=true; b.append(el('span','','Posto libero')); return b; } b.append(el('b','',m.nome+(m.liv>1?' · liv. 2':'')),el('span','',(m.arma?REGOLE.arma[m.arma].n+' · ':'')+statoTxt(m))); b.classList.toggle('on',m.id===crewSel); b.onclick=()=>{ crewSel=m.id; renderCrew(); }; return b; };
   const G1=R.team.filter(m=>!isMaga(m)), G2=R.team.filter(isMaga); $('slotG').replaceChildren(...Array.from({length:8},(_,i)=>slot(G1[i]))); $('slotM').replaceChildren(...Array.from({length:4},(_,i)=>slot(G2[i])));
@@ -139,7 +143,7 @@ function renderCrew(){
   d.append(el('p','',statoTxt(m)+'.')); const bar=(a,b,x,c)=>{ d.append(el('p','lab',`${x}: ${a} / ${b}`)); const o=el('div','bar'), i=el('i'); i.style.cssText=`left:0;width:${clamp(a/b,0,1)*100}%;background:${c}`; o.append(i); d.append(o); };
   if(isMaga(m)){ if(m.liv<2) bar(Math.floor(m.raggi),REGOLE.raggi.maga,'Raggi di luna','#b9c8f5'); d.append(el('p','',m.liv<2?'Ogni notte i raggi del castello si dividono fra le maghe presenti.':'Può partire in missione con un guerriero: scegli un luogo sulla mappa.')); pairInfo(m,d); }
   else { const box=el('div'); box.id='arms'; if(m.arma) box.append(el('p','segno',REGOLE.arma[m.arma].n)); else for(const [k,A] of Object.entries(REGOLE.arma)){ const b=el('button','',A.n); b.disabled=!home; let sure=false; b.onclick=()=>{ if(!sure){ for(const x of box.children) x.textContent=Object.values(REGOLE.arma)[[...box.children].indexOf(x)].n; sure=true; b.textContent=`Confermi ${A.n.toLowerCase()}?`; return; } equip(m,k); SPR.clear(); save(); renderCrew(); }; box.append(b); } d.append(el('h3','','Arma'),box);
-    d.append(el('p','',{scudo:'Si mette davanti ad Astra e prende i morsi. A vita zero scappa e deve dormire tre giorni.',spada:'Prende i morsi e a ogni morso restituisce 20 danni. Si ricarica da sola 4 volte, poi deve dormire tre giorni.',arco:'Sale su una torre e colpisce un bersaglio con 10 danni ogni 2 secondi.',pugnale:'Uccide il primo mannaro di livello 2 che Astra vede, uno per missione.'}[m.arma]||'Scegli un\'arma. La scelta è definitiva.'));
+    d.append(el('p','',{scudo:'Si mette davanti ad Astra e prende i morsi. A vita zero si ritira nella carrozza e deve dormire tre giorni al castello.',spada:'Prende i morsi e a ogni morso restituisce 60 danni. A vita zero si ritira nella carrozza e torna a combattere nel luogo successivo: può farlo 4 volte, poi deve dormire tre giorni.',arco:'Sale su una torre e colpisce un bersaglio con 10 danni ogni 2 secondi.',pugnale:'Uccide il primo mannaro di livello 2 che Astra vede, uno per missione.'}[m.arma]||'Scegli un\'arma. La scelta è definitiva.'));
     if(m.max) bar(m.hp,m.max,'Vita'+(m.arma==='spada'?` (ricariche ${m.ric})`:''),'#6fb7e8'); const g=goalOf(m); if(g&&m.liv<2) bar(g[0],g[1],'Livello 2, '+g[2],'#e8c97a'); const hurt=m.max&&(m.hp<m.max||m.ric<(REGOLE.arma[m.arma].ricariche||0)); if(hurt&&home){ const b=el('button','','Fai dormire tre giorni'); b.onclick=()=>{ rest(m); save(); renderCrew(); }; d.append(b); } }
   if(!isMaga(m)) pairInfo(m,d);
   if(home&&!(m.sposo&&byId(m.sposo)?.stato!=='castello')){ const b=el('button','out',m.sposo?'Congeda la coppia':'Congeda'); let sure=false; b.onclick=()=>{ if(!sure){ sure=true; b.textContent=m.sposo?'Confermi? La coppia non tornerà':`Confermi? ${m.nome} non tornerà`; return; } R.team=R.team.filter(x=>x!==m&&x.id!==m.sposo); crewSel=R.team[0]?.id??null; save(); renderCrew(); }; d.append(b); }
