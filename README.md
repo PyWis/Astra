@@ -20,6 +20,8 @@ Scarica il progetto e apri `index.html` con un doppio clic. Non c'è nulla da in
 | Azione del luogo (mappa, locanda) | M, E o X |
 | Compagnia, Aspetto (al castello) | G, C |
 | Usare l'anello (dal trono, dopo la missione di Fenrir) | F |
+| Fenrir elimina un mannaro (in battaglia, dopo le nozze) | F |
+| Curare Fenrir con il karma (in battaglia o dal trono) | R |
 | Musica, Suoni, Pausa | N, B, P o Esc |
 
 Il Tiro parte dritto dalla parte in cui guarda Astra; la posizione del mouse non conta.
@@ -107,6 +109,16 @@ Parte dopo il primo matrimonio, quando la prima missione è finita. Accanto al t
 | da 0 in su | Fenrir è libero. Al castello Diana celebra le nozze e il regno continua verso la fase 4 |
 
 Dalle nozze con Astra in poi Fenrir è un guerriero, alto 1,3 volte Astra, e sta accanto al trono. Con Ecate, invece, resta lupo.
+
+### Fenrir in battaglia (fase 3)
+
+Dopo le nozze Fenrir accompagna Astra in ogni villaggio e in ogni bosco. Non occupa posti e non pesa sulla cavalcatura. Resta a casa solo nel villaggio della missione di Babieca, che Astra deve liberare da sola.
+
+- **Vita 2000.** Prende i morsi al posto di Astra, come gli altri guerrieri con la spada.
+- **Attacco doppio.** A ogni morso restituisce 120 danni invece di 60.
+- **Due eliminazioni per battaglia.** Finché è in vita, con F abbatte all'istante un mannaro vicino: prima quelli di livello 2, poi quelli di livello 1. I capibranco no. Se la battaglia riprende la notte dopo, le eliminazioni usate non tornano.
+- **La cura.** Con R Astra gli ridà 500 punti vita in cambio di 250 punti karma. Il karma non può scendere sotto zero.
+- **Se cade,** torna al castello e dorme tre giorni, poi ha di nuovo la vita piena. Astra può rimetterlo in piedi prima, curandolo dal trono. Le ferite, invece, non guariscono da sole.
 
 ### Karma, ori e ribelli
 
@@ -212,6 +224,7 @@ I file in `js/` sono script normali che condividono le stesse variabili: l'ordin
 | `famiglie.js` | guerriero fisso, posti, cognomi, case, livello 3 |
 | `diana.js` | fase 3: Diana e la seconda missione di Fenrir |
 | `catena.js` | fase 3: l'elisir, la catena invisibile, la mano nella bocca di Fenrir e le nozze |
+| `sposo.js` | fase 3: Fenrir in battaglia, le eliminazioni e la cura con il karma |
 | `carri.js` | fase 3: i carri di Freya, di Apollo e del Dagda, e Babieca |
 | `fenrir.js` | fase 3: la prima missione di Fenrir, il castello oscuro ed Ecate |
 | `acciaio.js` | acciaio invisibile dei boschi |

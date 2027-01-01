@@ -60,6 +60,14 @@ Le regole sono nel README. Scelte fatte durante lo sviluppo, da cambiare se non 
 - Ecate non c'è durante le ultime due visite. Dopo le nozze l'anello non si usa più.
 - Fenrir diventa un guerriero al momento delle nozze con Astra. Se sposa Ecate resta lupo.
 
+### Già nel gioco: Fenrir in battaglia (`js/sposo.js`)
+
+Le regole sono nel README, i numeri in `REGOLE.sposo`. Decisi: 2000 di vita, attacco doppio con la spada, 2 eliminazioni finché è in vita, cura con il karma. Scelte fatte durante lo sviluppo, da cambiare se non convincono:
+
+- Le 2 eliminazioni valgono per ogni battaglia, le comanda Astra e non toccano i capibranco.
+- La cura costa 250 punti karma per 500 di vita e non può portare il karma sotto zero.
+- Se cade dorme tre giorni. Con il karma negativo combatte lo stesso, ma Astra non può curarlo.
+
 ### Storia decisa
 
 - Diana è la madre di Astra e di Ecate.
@@ -68,7 +76,7 @@ Le regole sono nel README. Scelte fatte durante lo sviluppo, da cambiare se non 
 - La sorella si chiama Ecate e regna nel castello oscuro, dall'altro lato della valle. Ci si arriva con l'anello.
 - Entrambe amano Fenrir, un guerriero metà lupo e metà umano. Ora è al guinzaglio della sorella e Astra cerca di liberarlo.
 - Il vero guinzaglio non è la catena ma la fiducia. Astra gli mette la mano nella bocca per dimostrarlo.
-- **Karma da 0 in su:** Fenrir si fida, è libero e sposa Astra. Il combattimento insieme è ancora da fare.
+- **Karma da 0 in su:** Fenrir si fida, è libero e sposa Astra. Dopo le nozze combattono insieme.
 - **Karma negativo:** mettere la mano è un **game over**, e Fenrir sposa Ecate.
 - **L'avviso:** se il karma è negativo, Fenrir ringhia prima che Astra metta la mano.
 
@@ -82,7 +90,6 @@ Le regole sono nel README. Scelte fatte durante lo sviluppo, da cambiare se non 
 ### Da decidere
 
 - Che cosa succede nella fase 4, dopo le nozze di Astra e Fenrir. Per ora il regno continua come prima.
-- Se e come Fenrir combatte con Astra: per ora sta accanto al trono.
 - Che cosa cambia al livello 3: per ora si vede soltanto nel pannello della compagnia.
 - Il capobranco norreno si chiama Fenrulf, molto simile a Fenrir: cambiarlo o farne un indizio.
 

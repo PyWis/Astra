@@ -107,7 +107,8 @@ function press(code){
   if(LOC!==HALL&&!talk&&!choosing){ if(/^Shift/.test(code)){ schiva(); return; } if(code==='KeyS'||code==='ArrowDown'){ para(); return; } }
   if(G.fata&&(code==='KeyC'||code==='KeyG')) return;
   if(code==='KeyC'){ openLook(); return; }
-  if(code==='KeyF'){ if(!talk) usaAnello(); return; }
+  if(code==='KeyR'){ curaFenrir(); return; }
+  if(code==='KeyF'){ if(LOC!==HALL) elimina(); else if(!talk) usaAnello(); return; }
   if(code==='KeyG'){ openCrew(); return; }
   if(choosing){ const n=/^(?:Digit|Numpad)(\d)$/.exec(code), i=n&&(+n[1]||10); if(i&&i<=nChoice) choosing(i-1); return; }
   if(talk){ if(['Enter','Space','ArrowRight','KeyX'].includes(code)) nextBubble(); return; }

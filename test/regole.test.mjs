@@ -418,3 +418,20 @@ test('la mano con il karma negativo: Fenrir ringhia, si può rinunciare; altrime
 test('un matrimonio celebrato prima della missione di Fenrir non va perso quando la missione comincia',()=>{
   const g=conFenrir(); g('R.fenrir.nozze=true; R.carri.avuti=["apollo"]; for(let i=28;i<34;i++) R.inf[i]=300; fino(()=>R.fenrir.fase===1,30)'); ok(g('R.fenrir.fase+"|"+R.fenrir.nozze'),'1|true');
 });
+/* ---------- Fenrir in battaglia, dopo le nozze ---------- */
+const conSposo=()=>{ const g=conCatena(5); g("var arrivo=i=>{ R.loc=i; R.mount='guerra'; R.inf[i]=3000; enterPlace(); P.inv=99; return FIELD.mates.find(q=>q.m.fenrir); }"); return g; };
+test('Fenrir combatte solo dopo le nozze: 2000 di vita, il doppio del danno della spada, nessun posto occupato',()=>{
+  const p=conCatena(3); ok(p('inCampo(0,3000); FIELD.mates.length'),0);
+  const g=conSposo(); g("var q=arrivo(0), f=nemico('',600); takeBite(q,10,f)"); ok(g("q.m.hp+'|'+q.m.max+'|'+(f.max-f.hp)+'|'+R.team.length"),'1990|2000|120|0'); g('render(1); q.go=true; q.swing=1; render(1)');
+  g('save(); beginReign(loadSave())'); ok(g('fenrirGuerriero().hp'),1990); g("R.carri.attiva={k:'babieca',loc:4,maga:0}"); ok(g('!!arrivo(4)'),false);
+});
+test('Fenrir elimina due mannari per battaglia, i più grossi, mai un capobranco',()=>{
+  const g=conSposo(); g("var q=arrivo(0), a=nemico('',500,1), b={...a,l:2,x:620}, c={...b,tipo:'capo',x:450}; FIELD.foes.push(b,c); for(const f of FIELD.foes) f.st='stun',f.t=99; press('KeyF'); fino(()=>q.m.mosse<2,5)"); ok(g('FIELD.foes.includes(b)+"|"+FIELD.foes.includes(a)+"|"+q.st'),'false|true|segue');
+  g("press('KeyF'); fino(()=>q.m.mosse<1,5)"); ok(g('FIELD.foes.length+"|"+q.m.mosse'),'1|0'); g("FIELD.foes.push({...a}); press('KeyF')"); ok(g('q.st+"|"+FIELD.foes.length'),'segue|2');
+  ok(g("fenrirInCampo(true)[0].m.mosse+'|'+arrivo(1).m.mosse"),'0|2'); g("nemico('capo',500); FIELD.foes[0].tipo='capo'; q=fenrirQui(); press('KeyF')"); ok(g('q.st+"|"+q.m.mosse'),'segue|2');
+});
+test('Astra cura Fenrir con il karma, mai sotto zero; se cade dorme tre giorni o si cura dal trono',()=>{
+  const g=conSposo(); g("G.karma=600; var q=arrivo(0), f=nemico('',900); press('KeyR')"); ok(g('G.karma'),600); g("q.m.hp=1700; press('KeyR')"); ok(g('q.m.hp+"|"+G.karma'),'2000|350'); g("q.m.hp=1000; press('KeyR'); press('KeyR')"); ok(g('q.m.hp+"|"+G.karma'),'1500|100');
+  g("G.karma=900; takeBite(q,9999,f); press('KeyR'); press('KeyF')"); ok(g('q.m.hp+"|"+q.st+"|"+G.karma+"|"+blocker()'),'0|fugge|900|null'); ok(g('!!arrivo(1)'),false); g('R.day+=2'); ok(g('!!arrivo(1)'),false); g('R.day++'); ok(g('arrivo(1).m.hp'),2000);
+  g("takeBite(fenrirQui(),9999,{x:0}); R.loc=HOME; FIELD=null; runScene(null); onThrone(); R.ricordo=R.day; Object.assign(G,{mode:'play',seated:true,free:true}); press('KeyR')"); ok(g('fenrirGuerriero().hp+"|"+G.karma'),'500|650');
+});

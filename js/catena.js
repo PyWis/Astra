@@ -59,10 +59,10 @@ const fenrirInScena=()=>G.oscuro?.fen||G.sposo, fenrirTesta=()=>{ const F=fenrir
 
 // dalle nozze con Astra in poi (con Ecate resta lupo): un guerriero dai capelli grigio ferro, 1,3 volte Astra e più alto di tutti gli altri
 const ALTO=CS*1.3, FENRIR_UOMO={f:false,o:1,h:1,c:5,s:0,p:false,b:.5}, POSA_UOMO={lean:.01,hip:-30.7,L:[[-.16,.08],[.2,.12]],A:[[-.1,.3],[.34,.55]]};
-function paintFenrirUomo(catena){
-  const p=POSA_UOMO, s=skel(p), at=s.at; blob([at(19,3),at(19,-5),at(6,-8),[-13,-8],[-15,-1],[-4,-2],at(2,-2)],'#5a1f2c'); paintWarrior(FENRIR_UOMO,p);
+function paintFenrirUomo(catena,p=POSA_UOMO,sw=false){
+  const s=skel(p), at=s.at; blob([at(19,3),at(19,-5),at(6,-8),[-13,-8],[-15,-1],[-4,-2],at(2,-2)],'#5a1f2c'); paintWarrior(FENRIR_UOMO,p);
   blob([at(21.5,-7),at(22,3),at(17.5,8),at(14.5,1),at(15.5,-8)],'#8d97aa'); fur({x:at(19,-6)[0],y:at(19,-6)[1]},{x:at(18,7)[0],y:at(18,7)[1]},3.4,3.4,4.2,'#b4bdcc',17,9); ctx.fillStyle='#ffc44a'; ell(s.hd.x+3.3,s.hd.y-.7,.75,.65); ctx.fillStyle='#1a1208'; ell(s.hd.x+3.45,s.hd.y-.7,.28,.45);
-  if(catena==='astra'){ ctx.strokeStyle='rgba(225,242,255,.95)'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.ellipse(...at(20.5,.6),4.6,1.6,.1,-.2,Math.PI+.2); ctx.stroke(); } paintWeapon('spada',s);
+  if(catena==='astra'){ ctx.strokeStyle='rgba(225,242,255,.95)'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.ellipse(...at(20.5,.6),4.6,1.6,.1,-.2,Math.PI+.2); ctx.stroke(); } paintWeapon('spada',s,sw);
 }
 function diventaUomo(F){ F.uomo=true; F.vivo=0; suono('luce'); G.flash=.5; G.rings.push({x:F.x,y:F.y-90,r:20,v:300,t:0,d:.9,flat:1}); for(let i=0;i<50;i++) G.parts.push({x:F.x+rnd(-70,70),y:F.y-rnd(0,220),vx:rnd(-50,50),vy:rnd(-90,-10),g:0,t:0,d:rnd(.7,1.6),r:rnd(3,7),c:'200,215,240',a:.9}); }
 
@@ -154,11 +154,11 @@ function* nozzeDiAstra(){
   R.fenrir.passo=5; R.log.unshift({d:R.day,n:'Castello',msg:'Astra e Fenrir si sposano',bad:false}); R.log.length=Math.min(R.log.length,40); save(); suono('vittoria'); festa(2640,['255,225,160','255,170,190','200,225,255']); cuoreFenrir(F); yield wait(1.6); cuoreFenrir(F);
   yield say('fenrir','Guarda. Mani. Me le ero dimenticate.'); yield say('astra','Sei rimasto troppo alto.');
   yield say('fenrir','Ecate verrà a cercarmi.'); yield say('astra','Troverà occupato.');
-  yield tween(1.1,k=>{ d.a=1-k; }); G.diana=null; P.over=null; G.fata=false; G.free=true; sitDown(); news('Astra e Fenrir sono sposati: la storia continua verso la fase 4');
+  yield tween(1.1,k=>{ d.a=1-k; }); G.diana=null; P.over=null; G.fata=false; G.free=true; sitDown(); news('Astra e Fenrir sono sposati: da stanotte Fenrir combatte con lei');
 }
 // dopo le nozze Fenrir, guerriero, sta accanto al trono
 const FENRIR_CASA=2712;
-function updateSposo(dt){ const casa=!!R?.on&&LOC===HALL&&!G.oscuro&&passoFenrir()===5; if(casa&&!G.sposo) G.sposo=mkFenrir(FENRIR_CASA,'piedi',{y:GY-80,f:-1,catena:'astra',uomo:true}); else if(G.sposo&&(LOC!==HALL||G.oscuro)) G.sposo=null; if(G.sposo) updateFenrir(G.sposo,dt); }
+function updateSposo(dt){ const casa=!!R?.on&&LOC===HALL&&!G.oscuro&&passoFenrir()===5; if(casa&&!G.sposo) G.sposo=mkFenrir(FENRIR_CASA,'piedi',{y:GY-80,f:-1,catena:'astra',uomo:true}); else if(G.sposo&&(LOC!==HALL||G.oscuro)) G.sposo=null; if(G.sposo) updateFenrir(G.sposo,dt); fenrirBtns(); }
 
 /* ---------- disegno ---------- */
 function maglie(a,n,chiara,alfa){ // dodici maglie fra due punti; quella di Astra è quasi invisibile
