@@ -82,7 +82,7 @@ const folk=(x,panic)=>({k:Math.random()<.5?'man':'woman',x,y:GY,vy:0,f:1,goal:fa
 /* ---------- compenso ---------- */
 function askReward(){
   const p=R.due, k=Math.max(1,Math.round(p*REGOLE.compenso.karma)), g=Math.floor(p*REGOLE.compenso.oriPerMille/1000), v=R.v[R.loc], n=PLACES[R.loc].n; keys={}; mouse.down=false;
-  fillChoice(`${n} è libero: c'erano ${p.toLocaleString('it-IT')} punti mannari. Che cosa chiedi in cambio?`,[{t:'Nessun compenso',d:`Karma +${k}${inLuna(R.loc)?'':`, ribelli ${REGOLE.compenso.ribelli}%`}`.replace('-','−')},{t:`${g} ${g===1?'oro':'ori'}`,d:`Karma −${k}. Il villaggio paga 10 ori ogni 1000 punti mannari.`}]);
+  fillChoice(`${n} è libero: c'erano ${p.toLocaleString('it-IT')} punti mannari. Che cosa chiedi in cambio?`,[{t:'Nessun compenso',d:`Karma +${k}${lunaFissa(R.loc)?'':`, ribelli ${REGOLE.compenso.ribelli}%`}`.replace('-','−')},{t:`${g} ${g===1?'oro':'ori'}`,d:`Karma −${k}. Il villaggio paga 10 ori ogni 1000 punti mannari.`}]);
   $('choice').classList.remove('hidden'); $('skills').classList.add('hidden'); seatUI();
   choosing=i=>{ choosing=null; $('choice').classList.add('hidden'); $('skills').classList.remove('hidden'); R.due=null; if(i===0){ addReb(R.loc,REGOLE.compenso.ribelli); addKarma(k,`${n} non dimenticherà`); } else { R.gold+=g; addKarma(-k,`${n} paga ${g} ${g===1?'oro':'ori'}`); } save(); };
 }

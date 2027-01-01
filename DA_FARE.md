@@ -45,6 +45,7 @@ Le regole sono nel README. Scelte fatte durante lo sviluppo, da cambiare se non 
 Le regole sono nel README. Scelte fatte durante lo sviluppo, da cambiare se non convincono:
 
 - La casa la sceglie il gioco: il villaggio della maga, poi quello del guerriero, poi uno delle loro terre. Gli sposi restano disponibili per missioni e battaglie, e partono dal castello.
+- Una coppia che governa un villaggio parte subito, non costa nulla e non torna. Il villaggio diventa la sua casa: se ci vive un'altra famiglia, si scambiano. La paura dei mannari non fa salire i ribelli, perché non è una scelta di Astra.
 - Togliere un guerriero fisso senza sostituirlo richiede un posto libero fra gli 8 di Astra.
 - Se una coppia viene congedata, il suo cognome e la sua casa tornano liberi.
 - Se il primo matrimonio arriva prima della fine della prima missione di Fenrir, Diana aspetta.
@@ -122,7 +123,7 @@ Prima si misura la fluidità su telefoni veri. Si passa a WebGL per luci e parti
 - Una volta sconfitto, Astra sceglie:
   1. **Ucciderlo**: muore il corpo, ma il capobranco è l'anima di un lupo che la luna fa crescere. Torna la prima notte dopo la luna piena successiva, quanti che siano i giorni; fino ad allora i mannari della regione hanno vita e morso dimezzati. Il collare non si ottiene. Lo raccontano i capivillaggio (`DIALOGHI_ANIMA`, `js/luna.js`).
   2. **Togliergli il collare**: karma +1000, una volta sola per cultura. Torna dopo 28 giorni e da allora ha vita e morso normali.
-  3. **Spostare il suo spirito in un guerriero del villaggio**: karma −2500. La prossima maga reclutata diventa viceregina e il villaggio entra nel regno della Luna: ribelli fissi allo 0% e tributo fisso di 25 ori al mese. Il capobranco può tornare subito.
+  3. **Spostare il suo spirito in un guerriero del villaggio**: karma −2500. La prossima maga reclutata diventa viceregina e il villaggio entra nel regno della Luna: ribelli fissi allo 0% e tributo fisso di 25 ori al mese. Il capobranco torna dopo la luna piena successiva, ma intanto i mannari non si indeboliscono.
 - Dal settimo giorno, finché mancano collari, una fata lo ricorda: al castello ogni 7 giorni e a volte nei boschi. Con tutti e sei i collari c'è un finale provvisorio (`js/finale.js`), da sostituire con la fase 3.
 - I numeri sono in `REGOLE.capobranco` (`js/nemici.js`), `REGOLE.destino` e `REGOLE.viceregno` (`js/luna.js`).
 

@@ -37,7 +37,7 @@ Il re non crede ad Astra. Ci sono tre modi di convincerlo, e il karma di partenz
 Ogni notte dura dalle 18 alle 6; un minuto di gioco dura un secondo e sulla mappa il tempo è fermo.
 
 1. **Dal trono** si apre la mappa, si decidono le imposte, si mandano in missione le coppie di maghe e guerrieri e si sceglie dove andare.
-2. **Nei villaggi e nei boschi** si cercano e si sconfiggono i mannari. I sei capibranco, uno per cultura, compaiono dal settimo giorno e hanno tre destini possibili. Chi viene ucciso torna dopo la luna piena successiva: è l'anima di un lupo, e la luna la fa crescere. Le fate ricordano ogni tanto che servono tutti e sei i loro collari.
+2. **Nei villaggi e nei boschi** si cercano e si sconfiggono i mannari. I sei capibranco, uno per cultura, compaiono dal settimo giorno e hanno tre destini possibili. Chi viene ucciso, o perde lo spirito, torna dopo la luna piena successiva: è l'anima di un lupo, e la luna la fa crescere. Le fate ricordano ogni tanto che servono tutti e sei i loro collari.
 3. **Dopo la liberazione** di un villaggio si sceglie il compenso, poi che cosa fare dei guerrieri liberati. Nei boschi vivono le signore che vendono le pozioni.
 
 Se alle 6 in un villaggio restano mannari, la battaglia si sospende: i mannari scappano e il capovillaggio ospita Astra senza farle pagare la locanda. Alle 18 tornano gli stessi mannari con la vita piena, più quelli dei nuovi punti della notte. Il premio conta tutti i punti mannari affrontati dall'inizio della battaglia.
@@ -55,6 +55,7 @@ Chi ha il pugnale colpisce il primo mannaro di livello 2 e poi scappa: torna a c
 3. **Le nozze.** Una maga e il suo guerriero fisso con almeno 100 punti missione possono chiedere ad Astra di sposarli. Astra celebra il matrimonio e sceglie il cognome fra 10, metà per ciascuna delle due culture. Due famiglie non possono avere lo stesso cognome.
 4. **La casa.** Gli sposi liberano i loro posti al castello. Ogni villaggio ospita una famiglia sola: 28 in tutto.
 5. **Il livello 3.** Ci arrivano insieme, quando sono sposati ed entrambi al livello 2.
+6. **Il governo di un villaggio.** Dal trono, sulla mappa, Astra può mandare una coppia sposata a governare un villaggio. La maga diventa viceregina e il villaggio entra nel regno della Luna, con 25 ori fissi al mese. I ribelli non si azzerano: calano del 2% ogni notte, ma le scelte di Astra possono farli salire. La coppia non torna al castello.
 
 ### I carri speciali (fase 3)
 

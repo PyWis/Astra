@@ -28,7 +28,7 @@ function bottoniOpere(libero){
 
 /* ---------- i fabbri: una scelta del reclutamento ---------- */
 const opereUtili=()=>R.acciaio.kg>=REGOLE.opere.moneta.acciaio;
-function opzioneFabbri(n){ const F=REGOLE.officina; return {t:`Offrite lavoro come fabbri: ${F.ori} ori`,fabbri:true,d:`Tre guerrieri lavorano l'acciaio invisibile per ${F.giorni} giorni.${inLuna(R.loc)?'':` Ribelli −${-F.ribelli}% qui`}`,no:n<F.fabbri?`Servono almeno ${F.fabbri} guerrieri liberati.`:R.gold<F.ori?`Servono ${F.ori} ori: ne hai ${R.gold}.`:!opereUtili()?`Servono almeno ${REGOLE.opere.moneta.acciaio} kg di acciaio invisibile: ne hai ${R.acciaio.kg}.`:''}; }
+function opzioneFabbri(n){ const F=REGOLE.officina; return {t:`Offrite lavoro come fabbri: ${F.ori} ori`,fabbri:true,d:`Tre guerrieri lavorano l'acciaio invisibile per ${F.giorni} giorni.${lunaFissa(R.loc)?'':` Ribelli −${-F.ribelli}% qui`}`,no:n<F.fabbri?`Servono almeno ${F.fabbri} guerrieri liberati.`:R.gold<F.ori?`Servono ${F.ori} ori: ne hai ${R.gold}.`:!opereUtili()?`Servono almeno ${REGOLE.opere.moneta.acciaio} kg di acciaio invisibile: ne hai ${R.acciaio.kg}.`:''}; }
 const CHE_FA={moneta:'Una signora dei boschi la cambia con karma +1000.',obelisco:'In un villaggio, per 7 giorni: fino a 5000 punti mannari in meno al giorno.',armatura:'Astra è invulnerabile per una notte.',zodiaco:'Cambia il segno di una maga.'};
 function* scegliOpera(){
   const L=Object.entries(REGOLE.opere), q=askOpts(`Che cosa devono costruire? Acciaio invisibile: ${R.acciaio.kg} kg`,[...L.map(([k,X])=>({t:`${X.n}: ${X.acciaio} kg`,d:CHE_FA[k],no:R.acciaio.kg<X.acciaio})),{t:'Indietro',d:'Scegli qualcos\'altro.'}]); yield q.done; const k=L[q.get()]?.[0]; return k?avviaLavoro(k):false;

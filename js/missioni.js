@@ -50,7 +50,7 @@ function renderMission(){
   if(on) P1(`${byId(on.a)?.nome} e ${byId(on.g)?.nome} sono in cammino: arrivo alle ${fmtHour(on.h1)}.`);
   if(R.loc!==HOME){ if(!on) P1('Le missioni si decidono dal trono.'); return; } if(on) return;
   if(acciaioA(sel)) P1(`Qui ci sono ${acciaioA(sel)} kg di acciaio invisibile: Astra deve andare a prenderli.`); if(pl.forest&&R.acciaio.kg) P1(`Acciaio invisibile recuperato: ${R.acciaio.kg} kg.`);
-  const inf=R.inf[sel], reb=pl.forest?0:R.v[sel].reb, canC=inf>M.puntiMin, canT=!pl.forest&&reb>=M.ribelliMin; canA=!pl.forest&&reb>0&&!inLuna(sel); if(!canC&&!canT&&!canA&&!pl.forest){ P1('Nessun ribelle da ascoltare, e meno di 5.000 punti mannari.'); return; }
+  const inf=R.inf[sel], reb=pl.forest?0:R.v[sel].reb, canC=inf>M.puntiMin, canT=!pl.forest&&reb>=M.ribelliMin; canA=!pl.forest&&reb>0&&!lunaFissa(sel); if(!canC&&!canT&&!canA&&!pl.forest){ P1('Nessun ribelle da ascoltare, e meno di 5.000 punti mannari.'); return; }
   const A=freeMages(); if(!A.length){ P1('Serve una maga di livello 2 al castello.'); return; } if(!A.some(m=>m.id===misA)) misA=A[0].id; const a=byId(misA), W=freeWar(a); if(!W.some(m=>m.id===misG)) misG=W[0]?.id??null; const g=byId(misG);
   const chips=(L,cur,set)=>{ const d=el('div','chips'); d.append(...L.map(m=>{ const b=el('button','',m.nome+(m.liv>1?' '+GLIFI[m.segno]+'\uFE0E':'')); b.setAttribute('aria-pressed',m.id===cur); b.onclick=()=>{ set(m.id); renderPanel(); }; return b; })); box.append(d); };
   P1('Maga'); chips(A,misA,i=>{ misA=i; }); P1('Guerriero'); if(!g){ P1(a.sposo||a.fisso?`${byId(a.sposo||a.fisso)?.nome} non è al castello.`:'Nessun guerriero libero al castello.'); return; } chips(W,misG,i=>{ misG=i; });
@@ -66,7 +66,7 @@ function drawPairs(t){ for(const q of R.mis){ const b=PLACES[q.to], k=clamp((R.h
 NAMES.maga=''; NAMES.sposo='';
 function pairInfo(m,d){ // nel pannello della compagnia
   const maga=isMaga(m), N=REGOLE.missione.nozze;
-  if(m.sposo){ const s=byId(m.sposo); if(!s) return; d.append(el('p','segno',`Spos${m.f?'ata':'ato'} con ${s.nome}. Nessuno può separarli.`),el('p','',`${m.cognome?`Famiglia ${m.cognome}. `:''}Casa: ${PLACES[m.casa]?.n}.${m.liv<3?' Livello 3 quando entrambi saranno al livello 2.':''}`));
+  if(m.sposo){ const s=byId(m.sposo); if(!s) return; d.append(el('p','segno',`Spos${m.f?'ata':'ato'} con ${s.nome}. Nessuno può separarli.`),el('p','',`${m.cognome?`Famiglia ${m.cognome}. `:''}Casa: ${PLACES[m.casa]?.n}.${m.liv<3?' Livello 3 quando entrambi saranno al livello 2.':''}${m.stato==='viceregno'?'':' Possono governare un villaggio: sceglilo sulla mappa.'}`));
     if(!m.cognome){ const b=el('button','main','Scegli il cognome della famiglia'); b.onclick=()=>{ closeCrew(); runScene(maga?soloCognome(m,s):soloCognome(s,m)); }; d.append(b); } return; }
   if(maga&&puoAvereFisso(m)){ // si può cambiare quando si vuole: i punti missione di ogni coppia restano
     const L=candidatiFissi(m), via=m.stato==='missione'; d.append(el('h3','','Guerriero fisso')); if(!L.length) d.append(el('p','','Nessun guerriero disponibile.'));

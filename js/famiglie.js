@@ -53,3 +53,23 @@ function sistemaFamiglie(){ for(const {a,g} of famiglie()){ if(a.casa===undefine
 
 /* ---------- livello 3: sposati, ed entrambi almeno di livello 2 ---------- */
 function livelloCoppia(m){ const s=byId(m.sposo); if(!s||m.liv!==2||s.liv!==2) return false; m.liv=s.liv=3; return true; }
+
+/* ---------- una coppia sposata governa un villaggio ---------- */
+// stesso effetto della viceregina con il guerriero lupo, ma i ribelli non si azzerano: calano ogni notte e risalgono per le scelte di Astra
+const coppieLibere=()=>famiglie().filter(f=>f.a.stato==='castello'&&f.g.stato==='castello');
+// il villaggio diventa la loro casa; se ci vive un'altra famiglia, le due si scambiano la casa
+const puoGovernare=i=>i<28&&R.loc===HOME&&!R.trip&&!R.lune[i];
+function mandaCoppia(a,i){
+  const g=byId(a?.sposo); if(!g||!puoGovernare(i)||a.stato!=='castello'||g.stato!=='castello') return false;
+  const altra=famigliaA(i); if(altra&&altra.a!==a) altra.a.casa=altra.g.casa=a.casa; a.casa=g.casa=i; for(const m of [a,g]){ m.stato='viceregno'; m.prep=false; }
+  R.lune[i]={m:{...a.st,nome:a.nome},g:{...g.st,nome:g.nome,f:g.f,arma:g.arma,sposo:true},dal:R.day,coppia:a.id,cognome:a.cognome||''};
+  const n=PLACES[i].n; R.log.unshift({d:R.day,n,msg:`${a.nome} e ${g.nome} governano il villaggio`,bad:false}); R.log.length=Math.min(R.log.length,40); news(`${a.nome} è viceregina di ${n}, con ${g.nome}: ${REGOLE.viceregno.tributo} ori fissi e ribelli ${signed(REGOLE.viceregno.calo)}% ogni notte`); suono('luce'); save(); return true;
+}
+function caloCoppie(){ for(const i in R.lune) if(R.lune[i].coppia) addReb(+i,REGOLE.viceregno.calo); }
+let viceA=null, viceSicura=null;   // coppia scelta; villaggio in attesa di conferma
+function renderViceregno(){
+  const box=$('viceBox'), L=coppieLibere(), ok=puoGovernare(sel)&&L.length>0; box.classList.toggle('hidden',!ok); box.replaceChildren(); if(!ok) return; if(!L.some(f=>f.a.id===viceA)) viceA=L[0].a.id; const f=L.find(f=>f.a.id===viceA), chiave=viceA+'-'+sel, n=PLACES[sel].n;
+  const d=el('div','chips'); d.append(...L.map(x=>{ const b=el('button','',x.a.cognome||`${x.a.nome} e ${x.g.nome}`); b.setAttribute('aria-pressed',x===f); b.onclick=()=>{ viceA=x.a.id; viceSicura=null; renderPanel(); }; return b; }));
+  const b=el('button','act'); b.append(el('b','',viceSicura===chiave?'Confermi? Non torneranno al castello':`Manda ${f.a.nome} e ${f.g.nome}`),el('span','',`Regno della Luna: ${REGOLE.viceregno.tributo} ori fissi al mese, ribelli ${signed(REGOLE.viceregno.calo)}% ogni notte. Non partiranno più in missione o in battaglia`));
+  b.onclick=()=>{ if(viceSicura!==chiave) viceSicura=chiave; else { viceSicura=null; mandaCoppia(f.a,sel); updateHUD(); } renderPanel(); }; box.append(el('h3','',`Una coppia per governare ${n}`),d,b);
+}

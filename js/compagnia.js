@@ -33,11 +33,11 @@ function checkLevel(m){ const g=goalOf(m); if(g&&g[0]>=g[1]) levelUp(m); }
 
 /* ---------- raccontare la storia di Astra: partono tutti i guerrieri liberati, il karma non cambia ---------- */
 // ogni guerriero va in un villaggio diverso, dal più ribelle; a parità, dal più vicino
-const meteRacconto=n=>VILLAGES.filter(v=>v.i!==R.loc&&!inLuna(v.i)&&R.v[v.i].reb>REGOLE.racconto.oltre).sort((a,b)=>R.v[b.i].reb-R.v[a.i].reb||dKm(a,PLACES[R.loc])-dKm(b,PLACES[R.loc])).slice(0,n);
+const meteRacconto=n=>VILLAGES.filter(v=>v.i!==R.loc&&!lunaFissa(v.i)&&R.v[v.i].reb>REGOLE.racconto.oltre).sort((a,b)=>R.v[b.i].reb-R.v[a.i].reb||dKm(a,PLACES[R.loc])-dKm(b,PLACES[R.loc])).slice(0,n);
 const raccontoUtile=L=>L.length>0||R.v[R.loc].reb>0;
 function opzioneRacconto(n){
   const C=REGOLE.racconto, L=meteRacconto(n), no=!raccontoUtile(L)?`Qui non ci sono ribelli e nessun altro villaggio è oltre il ${C.oltre}%.`:R.gold<C.ori?`Servono ${C.ori} ori: ne hai ${R.gold}.`:'';
-  return {t:`Andate a raccontare la storia di Astra: ${C.ori} ori`,d:no||`${n===1?'Parte l\'unico guerriero':`Partono tutti e ${n}`}. ${inLuna(R.loc)?'':`Ribelli −${-C.qui*n}% qui`}${L.length?`${inLuna(R.loc)?'Ribelli':','} −${-C.altrove}% a ${L.map(v=>v.n).join(', ')}`:''}.`,no,racconto:true};
+  return {t:`Andate a raccontare la storia di Astra: ${C.ori} ori`,d:no||`${n===1?'Parte l\'unico guerriero':`Partono tutti e ${n}`}. ${lunaFissa(R.loc)?'':`Ribelli −${-C.qui*n}% qui`}${L.length?`${lunaFissa(R.loc)?'Ribelli':','} −${-C.altrove}% a ${L.map(v=>v.n).join(', ')}`:''}.`,no,racconto:true};
 }
 function racconta(n){
   const C=REGOLE.racconto, L=meteRacconto(n), qui=PLACES[R.loc].n; if(!raccontoUtile(L)||R.gold<C.ori) return false;
@@ -135,7 +135,7 @@ function drawGuests(){ if(!R||!R.on) return; const wed=G.wed||[]; for(const q of
 let crewSel=null;
 function openCrew(){ if(!R||!R.on||LOC!==HALL||G.mode!=='play'||mapOpen||talk) return; G.mode='crew'; keys={}; if(!R.team.some(m=>m.id===crewSel)) crewSel=R.team[0]?.id??null; renderCrew(); $('crew').classList.remove('hidden'); $('crewX').focus({preventScroll:true}); }
 function closeCrew(){ if(G&&G.mode==='crew') G.mode='play'; $('crew').classList.add('hidden'); document.activeElement?.blur(); }
-const statoTxt=m=>m.stato==='viaggio'?`Arriva il ${fmtDate(m.day,false)}`:m.stato==='riposo'?`Dorme fino al ${fmtDate(m.day,false)}`:m.stato==='carrozza'?(inCarrozza(m)?`Ferit${m.f?'a':'o'}, sulla carrozza`:'Sulla carrozza'):m.stato==='seguito'?'Segue Astra a cavallo':m.stato==='missione'?'In missione':isMaga(m)?'Al castello':!m.arma?'Senza arma':spent(m)?'Deve riposare':'Pronto'.replace(/o$/,m.f?'a':'o');
+const statoTxt=m=>m.stato==='viceregno'?`Governa ${PLACES[m.casa].n}`:m.stato==='viaggio'?`Arriva il ${fmtDate(m.day,false)}`:m.stato==='riposo'?`Dorme fino al ${fmtDate(m.day,false)}`:m.stato==='carrozza'?(inCarrozza(m)?`Ferit${m.f?'a':'o'}, sulla carrozza`:'Sulla carrozza'):m.stato==='seguito'?'Segue Astra a cavallo':m.stato==='missione'?'In missione':isMaga(m)?'Al castello':!m.arma?'Senza arma':spent(m)?'Deve riposare':'Pronto'.replace(/o$/,m.f?'a':'o');
 function renderCrew(){
   const slot=(m,t='Posto libero')=>{ const b=el('button','slot'); if(!m){ b.disabled=true; b.append(el('span','',t)); return b; } b.append(el('b','',nomeIntero(m)+(m.liv>1?` · liv. ${m.liv}`:'')),el('span','',(m.arma?REGOLE.arma[m.arma].n+' · ':'')+statoTxt(m))); b.classList.toggle('on',m.id===crewSel); b.onclick=()=>{ crewSel=m.id; renderCrew(); }; return b; };
   const G1=R.team.filter(m=>!isMaga(m)&&occupaPosto(m)), G2=R.team.filter(m=>isMaga(m)&&occupaPosto(m)), F=famiglie(); $('slotG').replaceChildren(...Array.from({length:Math.max(8,G1.length)},(_,i)=>slot(G1[i]))); $('slotM').replaceChildren(...Array.from({length:Math.max(4,G2.length)},(_,i)=>[slot(G2[i]),slot(byId(G2[i]?.fisso),G2[i]?.liv===1?'Guerriero fisso dal livello 2':'Guerriero fisso: nessuno')]).flat());

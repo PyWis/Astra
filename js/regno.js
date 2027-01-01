@@ -71,7 +71,7 @@ function updateReign(dt){
 function newNight(){
   if(R.h<REGOLE.arrivoEsattore) collect();
   const away=R.loc!==HOME, notes=[], ospite=away&&!!(R.battaglia=istantanea()); if(away){ R.inf[R.loc]+=leftPoints(); FIELD=null; }
-  notes.push(...dawnTeam()); R.day++; R.h=REGOLE.tramonto; G.dawn=1.25; suono('alba'); { const s=teamNight(); if(s) notes.push(s); } R.inf=R.inf.map((p,i)=>p+arrivi(i)); notes.push(...albaOfficina()); { const s=fearNight(); if(s) notes.push(s); } { const s=avvisoRivolta(); if(s) notes.push(s); } notteCarri();
+  notes.push(...dawnTeam()); R.day++; R.h=REGOLE.tramonto; G.dawn=1.25; suono('alba'); { const s=teamNight(); if(s) notes.push(s); } R.inf=R.inf.map((p,i)=>p+arrivi(i)); notes.push(...albaOfficina()); caloCoppie(); { const s=fearNight(); if(s) notes.push(s); } { const s=avvisoRivolta(); if(s) notes.push(s); } notteCarri();
   if(away){
     if(PLACES[R.loc].forest){ const f=PLACES[R.loc]; R.loc=villaggioVicino(f.i); notes.push(`Alba: Astra si rifugia a ${PLACES[R.loc].n}`); } else notes.push(ospite?`Ospite di ${PLACES[R.loc].n}${R.battaglia?': la battaglia riprende':''}`:`Astra ha dormito a ${PLACES[R.loc].n}`);
     const m=REGOLE.cavalcature[R.mount], c=(ospite?0:REGOLE.locanda)+(m?m.c:0), p=pay(c), voci=[!ospite&&'locanda',m?.c&&m.d].filter(Boolean); if(voci.length) notes.push(`${voci.join(' e ')} ${p?'−'+p:'0'} ${p===1?'oro':'ori'}`); }
@@ -91,7 +91,7 @@ function collect(){
   const g=today(); if(g>28) return;
   const V=VILLAGES[g-1], v=R.v[g-1], t=v.tax, luna=inLuna(g-1), no=!luna&&t>0&&Math.random()<pRefuse(v.reb), was=v.reb; let msg;
   if(luna){ R.gold+=REGOLE.viceregno.tributo; msg=`tributo della Luna, ${REGOLE.viceregno.tributo} ori`; } else if(t===0) msg='nessuna imposta, l\'esattore riparte'; else if(no) msg=`rifiuta di pagare ${t} ori`; else { R.gold+=t; msg=`paga ${t} ori`; if(REGOLE.karma[t]){ G.karma+=REGOLE.karma[t]; msg+=`, karma ${signed(REGOLE.karma[t])}`; } }
-  addReb(g-1,REGOLE.ribelli[t]); const dr=v.reb-was; if(dr) msg+=`, ribelli ${signed(dr)}%`; v.last=no?'no':luna?REGOLE.viceregno.tributo:t;
+  if(!luna) addReb(g-1,REGOLE.ribelli[t]); const dr=v.reb-was; if(dr) msg+=`, ribelli ${signed(dr)}%`; v.last=no?'no':luna?REGOLE.viceregno.tributo:t;
   R.log.unshift({d:R.day,n:V.n,msg,bad:no}); R.log.length=Math.min(R.log.length,40); R.flash=3.2; R.fv={i:g-1,t:no?'Rifiuta!':luna?`+${REGOLE.viceregno.tributo} ori`:t?`+${t} ori`:'0 ori',bad:no};
   news(`${V.n}: ${msg}`,no); updateHUD(); save(); renderPanel();
 }

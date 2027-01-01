@@ -46,7 +46,7 @@ function* meeting(){
   F.party=[mk('capo',0,{f:!!CAPI[R.loc][1],c:R.loc}),...w.map((s,q)=>mk('giovane',q+1,s))]; if(luna){ Object.assign(F.party[0],{maga:true,st:luna.m}); F.party.push(Object.assign(mk('giovane',w.length+1,luna.g),{lupo:true})); } G.view={x:P.x+dir*175,z:1,g:G.cam.g>.75?.8:.7};
   yield ()=>F.party.every(q=>!q.go);
   F.party.forEach(q=>q.umore=q.maga||q.lupo?'':B.umore); yield wait(.45);
-  let k; do k=rint(0,4); while(k===lastDlg[i]); lastDlg[i]=k; const D=(luna?pick(DIALOGHI_LUNA):B.capo[k]).map(s=>s.replaceAll('{v}',n));
+  let k; do k=rint(0,4); while(k===lastDlg[i]); lastDlg[i]=k; const D=(luna?pick(luna.coppia?DIALOGHI_COPPIA:DIALOGHI_LUNA):B.capo[k]).map(s=>s.replaceAll('{v}',n));
   yield say('capo',D[0]); yield say('capo',D[1]);
   if(w.length){ F.speaker=1+rint(0,w.length-1); const g=F.party[F.speaker]; NAMES.giovane=`${g.st.nome}, ${g.st.f?'guerriera':'guerriero'}`; yield say('giovane',pick(B.giovani).replaceAll('{o}',g.st.f?'a':'o')); }
   yield say('astra',D[2]); yield* animaDelLupo(); if(babiecaQui()) yield* scambio();
