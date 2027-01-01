@@ -43,7 +43,7 @@ const SIGNORE=[
 NAMES.spirito='';
 const lastSig=[-1,-1,-1,-1,-1,-1];
 
-const spirito=()=>LOC===HALL?G.spirito:FIELD&&FIELD.spirit;
+const spirito=()=>G.strega||(LOC===HALL?G.spirito:FIELD&&FIELD.spirit);
 function scintille(s){ const y=GY-floorH(s.x); for(let k=0;k<46;k++) G.parts.push({x:s.x+rnd(-60,60),y:y-rnd(0,190),vx:rnd(-25,25),vy:rnd(-60,-10),g:0,t:0,d:rnd(.7,1.7),r:rnd(3,8),c:s.Z.glow,a:.9}); G.rings.push({x:s.x,y,r:10,v:150,t:0,d:.8,flat:.22}); }
 function* spiritMeeting(){
   const F=FIELD, i=R.loc-28, Z=SIGNORE[i]; F.meet=true; G.free=false; G.talked=true; keys={}; mouse.down=false; P.inv=99; seatUI(); $('skills').classList.add('hidden');
@@ -95,6 +95,7 @@ function paintSpirit(Z,t){
   if(old){ ctx.strokeStyle='#8a6a48'; ctx.lineWidth=1.8; line(H.x+1,H.y+22,H.x+1,H.y-20); ctx.fillStyle='#f2efe4'; blob([[H.x-3,H.y-16],[H.x+1,H.y-28],[H.x+5,H.y-16],[H.x+1,H.y-11]]); }
   if(id==='dama'||id==='sidhe'||id==='laume'||id==='huldra'){ const c=Z.glow; ctx.fillStyle=`rgba(${c},.95)`; id==='laume'?blob([[H.x,H.y-8],[H.x+5,H.y-6],[H.x+5,H.y-1],[H.x+1,H.y+1],[H.x-2,H.y-3]]):star(H.x+3,H.y-5,4.4+Math.sin(t*3)); }
 }
-function drawSpirit(t){ const s=spirito(); if(!s) return; const g0=GY-floorH(s.x), y=g0+(s.Z.id==='dama'||s.Z.id==='sidhe'?-9+Math.sin(t*1.7)*4:0), k=DPR*S2(); glow(s.x,g0-70,150,s.Z.glow,.42*s.a,130); glow(s.x,g0+4,90,s.Z.glow,.35*s.a,18); ctx.save(); ctx.globalAlpha=s.a*(s.Z.id==='dama'?.86:1); rimmed(s.x,y,110,190,90,30,`rgba(${s.Z.glow},.9)`,k,()=>{ ctx.translate(s.x,y); ctx.scale(s.f*1.95,1.95); paintSpirit(s.Z,t); }); ctx.restore();
+function drawSpirit(t){ for(const s of G.streghe||[spirito()]) if(s) drawSignora(s,t); }
+function drawSignora(s,t){ const g0=GY-floorH(s.x), y=g0+(s.Z.id==='dama'||s.Z.id==='sidhe'?-9+Math.sin(t*1.7)*4:0), k=DPR*S2(); glow(s.x,g0-70,150,s.Z.glow,.42*s.a,130); glow(s.x,g0+4,90,s.Z.glow,.35*s.a,18); ctx.save(); ctx.globalAlpha=s.a*(s.Z.id==='dama'?.86:1); rimmed(s.x,y,110,190,90,30,`rgba(${s.Z.glow},.9)`,k,()=>{ ctx.translate(s.x,y); ctx.scale(s.f*1.95,1.95); paintSpirit(s.Z,t); }); ctx.restore();
   for(let i=0;i<9;i++){ const q=(t*.22+i/9)%1; glow(s.x+Math.sin(i*2.3+t)*55,GY-10-q*190,4.5,s.Z.glow,.9*s.a*Math.sin(q*Math.PI)); } }
 

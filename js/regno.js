@@ -44,7 +44,7 @@ const GATES=[3,11,21,25].map(i=>[CASTLE,VILLAGES[i]]);
 const PLACES=[...VILLAGES,...FORESTS.map(([n,x,y],i)=>({i:28+i,n,x,y,forest:true})),Object.assign(CASTLE,{i:34})], HOME=34;
 const rint=(a,b)=>Math.floor(rnd(a,b+1)), growth=()=>10*rint(REGOLE.infestazione[0]/10,REGOLE.infestazione[1]/10);
 let R=null, mapOpen=false, sel=0;
-function newReign(){ R={on:false,day:0,h:REGOLE.tramonto,look:{...LOOK0},team:[],idN:0,raggi:0,mis:[],coppie:{},luna:-1,poz:[0,0],capi:{},deboli:{},collari:{},appesi:{},lune:{},noti:[],trip:null,loc:HOME,mount:null,pick:'cavallo',due:null,inf:Array.from({length:34},growth),gold:REGOLE.tesoroIniziale,v:VILLAGES.map(v=>({reb:v.reb,tax:5,last:null})),log:[],flash:0,done:false}; }
+function newReign(){ R={on:false,day:0,h:REGOLE.tramonto,look:{...LOOK0},team:[],idN:0,raggi:0,mis:[],coppie:{},luna:-1,poz:[0,0],capi:{},deboli:{},collari:{},appesi:{},lune:{},carri:nuoviCarri(),noti:[],trip:null,loc:HOME,mount:null,pick:'cavallo',due:null,inf:Array.from({length:34},growth),gold:REGOLE.tesoroIniziale,v:VILLAGES.map(v=>({reb:v.reb,tax:5,last:null})),log:[],flash:0,done:false}; }
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const dateOf=n=>new Date(Date.UTC(1351,2,13+n));
 const fmtDate=(n,y=true)=>{ const d=dateOf(n); return `${d.getUTCDate()} ${MESI[d.getUTCMonth()]}${y?' '+d.getUTCFullYear():''}`; };
@@ -61,7 +61,7 @@ function updateReign(dt){
   if(!R.on){ if(G.mode==='play') R.h=Math.min(20.5,R.h+dt/60); return; }
   if(G.mode!=='play') return; missionTick(); R.flash=Math.max(0,R.flash-dt);
   if(R.trip){ const T=R.trip, h0=R.h; R.h=Math.min(T.h1,R.h+dt*(T.h1-T.h0)/T.dur); if(h0<REGOLE.arrivoEsattore&&R.h>=REGOLE.arrivoEsattore) collect(); if(R.h>=T.h1) arrive(); return; }
-  if(controllaRivolta()||controllaBacheca()||controllaFinale()||controllaRicordo()) return;
+  if(controllaRivolta()||controllaBacheca()||controllaFinale()||controllaRicordo()||controllaCarri()) return;
   if(mapOpen||choosing||(R.due&&LOC!==HALL)||(LOC!==HALL&&FIELD&&FIELD.meet)||G.wed||G.fata) return;            // consultare la mappa non costa tempo
   const h0=R.h; R.h+=dt*REGOLE.minutiAlSecondo/60;
   if(h0<REGOLE.arrivoEsattore&&R.h>=REGOLE.arrivoEsattore) collect();
@@ -71,10 +71,10 @@ function updateReign(dt){
 function newNight(){
   if(R.h<REGOLE.arrivoEsattore) collect();
   const away=R.loc!==HOME, notes=[], ospite=away&&!!(R.battaglia=istantanea()); if(away){ R.inf[R.loc]+=leftPoints(); FIELD=null; }
-  notes.push(...dawnTeam()); R.day++; R.h=REGOLE.tramonto; G.dawn=1.25; suono('alba'); { const s=teamNight(); if(s) notes.push(s); } R.inf=R.inf.map(p=>p+growth()); { const s=fearNight(); if(s) notes.push(s); } { const s=avvisoRivolta(); if(s) notes.push(s); }
+  notes.push(...dawnTeam()); R.day++; R.h=REGOLE.tramonto; G.dawn=1.25; suono('alba'); { const s=teamNight(); if(s) notes.push(s); } R.inf=R.inf.map(p=>p+growth()); { const s=fearNight(); if(s) notes.push(s); } { const s=avvisoRivolta(); if(s) notes.push(s); } notteCarri();
   if(away){
     if(PLACES[R.loc].forest){ const f=PLACES[R.loc]; R.loc=villaggioVicino(f.i); notes.push(`Alba: Astra si rifugia a ${PLACES[R.loc].n}`); } else notes.push(ospite?`Ospite di ${PLACES[R.loc].n}: la battaglia riprende`:`Astra ha dormito a ${PLACES[R.loc].n}`);
-    const m=REGOLE.cavalcature[R.mount], c=(ospite?0:REGOLE.locanda)+(m?m.c:0), p=pay(c); notes.push(`${ospite?'':'locanda e '}${m?m.d:'cavallo'} ${p?'−'+p:'0'} ${p===1?'oro':'ori'}`); }
+    const m=REGOLE.cavalcature[R.mount], c=(ospite?0:REGOLE.locanda)+(m?m.c:0), p=pay(c), voci=[!ospite&&'locanda',m?.c&&m.d].filter(Boolean); if(voci.length) notes.push(`${voci.join(' e ')} ${p?'−'+p:'0'} ${p===1?'oro':'ori'}`); }
   if(R.day>=REGOLE.giorniRegno){ endReign(); return; }
   if(R.loc===HOME){ if(LOC!==HALL) onThrone(); } else enterPlace();
   if(notes.length) news(notes.join(' · ')); sel=R.loc===HOME?(today()<=28?today()-1:0):R.loc; seatUI(); updateHUD(); save(); renderPanel();
@@ -82,9 +82,9 @@ function newNight(){
 /* ---------- viaggi ---------- */
 const astraPos=()=>{ const a=PLACES[R.loc]; if(!R.trip) return a; const b=PLACES[R.trip.to], k=(R.h-R.trip.h0)/(R.trip.h1-R.trip.h0); return {x:lerp(a.x,b.x,k),y:lerp(a.y,b.y,k),f:b.x>=a.x?1:-1}; };
 const fmtDur=h=>{ const m=Math.round(h*60); return m<60?`${m} min`:`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')} min`; };
-function tripInfo(to){ const m=REGOLE.cavalcature[R.loc===HOME?R.pick:R.mount], km=dKm(PLACES[R.loc],PLACES[to]), hours=km/m.v; let no='', dorme=to===rifugio(); if(R.loc===HOME&&R.gold<m.c) no=`Servono ${m.c} ${m.c===1?'oro':'ori'} per la cavalcatura.`; else if(!dorme&&R.h+hours>=REGOLE.alba) no='Arriveresti dopo l\'alba: aspetta la prossima notte.'; return {m,km,hours,no,dorme}; }
-function depart(){ if(R.trip||sel===R.loc) return; const q=tripInfo(sel); if(q.no) return; if(R.loc===HOME){ R.mount=R.pick; pay(q.m.c); if(R.mount==='carrozza') for(const m of R.team) if(m.prep&&ready(m)){ m.stato='carrozza'; const s=m.sposo&&byId(m.sposo); if(s) s.stato='carrozza'; } } else { R.inf[R.loc]+=leftPoints(); FIELD=null; } R.due=null; save(); R.trip={to:sel,h0:R.h,h1:q.dorme?REGOLE.alba:R.h+q.hours,dorme:q.dorme,dur:CALM?.2:clamp(.9+q.km*.09,1.2,3.4)}; renderPanel(); centerOn(PLACES[sel]); }
-function arrive(){ if(R.trip.dorme){ R.trip=null; closeMap(); newNight(); return; } R.loc=R.trip.to; R.trip=null; closeMap(); G.dawn=0; G.t=0; if(R.loc===HOME){ R.mount=null; teamHome(); onThrone(); news('Astra è di nuovo sul trono.'); } else enterPlace(); seatUI(); updateHUD(); save(); }
+function tripInfo(to){ const k=(R.loc===HOME?R.pick:R.mount)||'cavallo', m=REGOLE.cavalcature[k], km=dKm(PLACES[R.loc],PLACES[to]), hours=km/velocita(k); let no='', dorme=to===rifugio(); if(R.loc===HOME&&R.gold<m.c) no=`Servono ${m.c} ${m.c===1?'oro':'ori'} per la cavalcatura.`; else if(!dorme&&R.h+hours>=REGOLE.alba) no='Arriveresti dopo l\'alba: aspetta la prossima notte.'; return {m,km,hours,no,dorme}; }
+function depart(){ if(R.trip||sel===R.loc||(R.loc!==HOME&&!R.mount)) return; if(R.loc===HOME&&portaKg(R.pick)) alleggerisci(); const q=tripInfo(sel); if(q.no) return; if(R.loc===HOME){ R.mount=R.pick; pay(q.m.c); { const a=missioneDi('dagda'), s=a&&byId(a.maga); if(s) s.stato='seguito'; } if(portaKg(R.mount)) for(const m of R.team) if(m.prep&&ready(m)){ m.stato='carrozza'; const s=m.sposo&&byId(m.sposo); if(s) s.stato='carrozza'; } } else { R.inf[R.loc]+=leftPoints(); FIELD=null; } R.due=null; save(); R.trip={to:sel,h0:R.h,h1:q.dorme?REGOLE.alba:R.h+q.hours,dorme:q.dorme,dur:CALM?.2:clamp(.9+q.km*.09,1.2,3.4)}; if(R.mount==='babieca') R.carri.galoppo=R.day; renderPanel(); centerOn(PLACES[sel]); }
+function arrive(){ if(R.trip.dorme){ R.trip=null; closeMap(); newNight(); return; } R.loc=R.trip.to; R.trip=null; closeMap(); G.dawn=0; G.t=0; if(R.loc===HOME){ R.mount=null; teamHome(); R.carri.chiedi=true; onThrone(); news('Astra è di nuovo sul trono.'); } else enterPlace(); seatUI(); updateHUD(); save(); }
 const nightOver=()=>R.loc===HOME||(!PLACES[R.loc].forest&&leftCount()===0);
 function sleep(){ const i=rifugio(); if(i>=0){ sel=i; depart(); return; } if(!nightOver()||R.trip) return; closeMap(); newNight(); }
 function collect(){
@@ -104,12 +104,12 @@ const avgReb=()=>Math.round(R.v.reduce((a,v)=>a+v.reb,0)/28), forecast=()=>Math.
 
 /* ---------- salvataggio nel browser (comodità: il gioco funziona anche senza) ---------- */
 const SAVE='astra1351';
-function save(){ if(!R.on) return; try{ if(R.done) localStorage.removeItem(SAVE); else localStorage.setItem(SAVE,JSON.stringify({ver:1,vita:G.vita,karma:G.karma,scelta:G.scelta,day:R.day,h:R.trip?R.trip.h0:R.h,gold:R.gold,v:R.v,log:R.log,look:R.look,team:R.team,idN:R.idN,raggi:R.raggi,mis:R.mis,coppie:R.coppie,luna:R.luna,poz:R.poz,capi:R.capi,deboli:R.deboli,collari:R.collari,appesi:R.appesi,lune:R.lune,noti:R.noti,ricordo:R.ricordo,finale:R.finale,battaglia:istantanea(),loc:R.loc,mount:R.mount,due:R.due,saved:R.saved||[],visti:R.visti||[],inf:R.inf.map((p,i)=>i===R.loc?p+leftPoints():p)})); }catch(_){} }
+function save(){ if(!R.on) return; try{ if(R.done) localStorage.removeItem(SAVE); else localStorage.setItem(SAVE,JSON.stringify({ver:1,vita:G.vita,karma:G.karma,scelta:G.scelta,day:R.day,h:R.trip?R.trip.h0:R.h,gold:R.gold,v:R.v,log:R.log,look:R.look,team:R.team,idN:R.idN,raggi:R.raggi,mis:R.mis,coppie:R.coppie,luna:R.luna,poz:R.poz,capi:R.capi,deboli:R.deboli,collari:R.collari,appesi:R.appesi,lune:R.lune,carri:R.carri,noti:R.noti,ricordo:R.ricordo,finale:R.finale,battaglia:istantanea(),loc:R.loc,mount:R.mount,due:R.due,saved:R.saved||[],visti:R.visti||[],inf:R.inf.map((p,i)=>i===R.loc?p+leftPoints():p)})); }catch(_){} }
 function loadSave(){ try{ const s=JSON.parse(localStorage.getItem(SAVE)); return s&&s.ver===1&&s.v.length===28?s:null; }catch(_){ return null; } }
 
 /* ---------- dal trono alla mappa ---------- */
 function beginReign(s){
-  if(s){ start(true); runScene(null); G.free=true; G.king=null; G.crown=null; G.scelta=s.scelta; G.vita=s.vita; G.karma=s.karma; G.broken=s.scelta==='attesa'; R.look={...LOOK0,...s.look}; onThrone(); Object.assign(R,{day:s.day,h:s.h,gold:s.gold,v:s.v,log:s.log,mount:s.mount||null,due:s.due||null,saved:s.saved||[],visti:s.visti||[],team:s.team||[],idN:s.idN||0,raggi:s.raggi||0,mis:s.mis||[],coppie:s.coppie||{},luna:s.luna??-1,poz:s.poz||[0,0],capi:s.capi||{},deboli:s.deboli||{},collari:s.collari||{},appesi:s.appesi||{},lune:s.lune||{},noti:s.noti||[],ricordo:s.ricordo,finale:s.finale,battaglia:s.battaglia||null}); if(s.inf) R.inf=s.inf; R.loc=s.loc??HOME; }
+  if(s){ start(true); runScene(null); G.free=true; G.king=null; G.crown=null; G.scelta=s.scelta; G.vita=s.vita; G.karma=s.karma; G.broken=s.scelta==='attesa'; R.look={...LOOK0,...s.look}; onThrone(); Object.assign(R,{day:s.day,h:s.h,gold:s.gold,v:s.v,log:s.log,mount:s.mount||null,due:s.due||null,saved:s.saved||[],visti:s.visti||[],team:s.team||[],idN:s.idN||0,raggi:s.raggi||0,mis:s.mis||[],coppie:s.coppie||{},luna:s.luna??-1,poz:s.poz||[0,0],capi:s.capi||{},deboli:s.deboli||{},collari:s.collari||{},appesi:s.appesi||{},lune:s.lune||{},carri:{...nuoviCarri(),...s.carri},noti:s.noti||[],ricordo:s.ricordo,finale:s.finale,battaglia:s.battaglia||null}); if(s.inf) R.inf=s.inf; R.loc=s.loc??HOME; }
   R.on=true; G.mode='play'; G.free=true; G.eyes=1; G.view={x:THRONE_X,z:1,g:.8}; for(const g of G.guards) g.tgt=KING.stand,g.fear=0;
   $('end').classList.add('hidden'); for(const i of ['hud','pauseBtn']) $(i).classList.remove('hidden'); $('touch').classList.toggle('hidden',!IS_TOUCH); $('help').classList.add('hidden');
   sel=today()<=28?today()-1:0; if(R.loc!==HOME) enterPlace(); seatUI(); updateHUD(); save(); document.activeElement?.blur();

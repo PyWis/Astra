@@ -33,4 +33,4 @@ function* tregua(){
 /* ---------- dai boschi, quando è troppo tardi per ogni villaggio ---------- */
 const villaggioVicino=i=>VILLAGES.slice().sort((a,b)=>dKm(a,PLACES[i])-dKm(b,PLACES[i]))[0].i;
 // il villaggio più vicino, se da questo bosco non se ne raggiunge più nessuno prima dell'alba; altrimenti −1
-function rifugio(){ if(!R||R.trip||!PLACES[R.loc].forest) return -1; const i=villaggioVicino(R.loc); return R.h+dKm(PLACES[R.loc],PLACES[i])/REGOLE.cavalcature[R.mount||'cavallo'].v>=REGOLE.alba?i:-1; }
+function rifugio(){ if(!R||R.trip||!PLACES[R.loc].forest) return -1; const i=villaggioVicino(R.loc); return R.h+dKm(PLACES[R.loc],PLACES[i])/velocita(R.mount||'cavallo')>=REGOLE.alba?i:-1; }
