@@ -10,6 +10,15 @@ Modifiche decise e rimandate. Quando una è pronta, si toglie da qui.
 - La fase 3 conterrà anche gli **eventi narrativi**: il ritorno del re, i processi, la peste, i tradimenti, le richieste dei villaggi, e più peso alla scelta iniziale nella sala del trono.
 - Nel codice la fine del regno passa tutta da `endReign('anno' | 'morte' | 'rivolta')`, in `js/regno.js`.
 
+### Già nel gioco: i tre carri (`js/carri.js`)
+
+Le regole sono nel README. Scelte fatte durante lo sviluppo, da cambiare se non convincono:
+
+- La proposta arriva dopo il finale provvisorio dei collari. Una sola missione alla volta, e una missione accettata non si annulla.
+- Freya: contano solo i boschi liberati dopo aver accettato, e sulla mappa sono segnati.
+- Apollo: i villaggi del regno della Luna sono esclusi. Non si riparte finché il villaggio non è libero, e il furto prende il posto del compenso e del reclutamento.
+- Dagda: un mannaro di livello 2 sconfitto finisce in catene invece di tornare umano. I capibranco e i boschi non contano.
+
 ### Storia decisa
 
 - Astra è una maga che viene dalla Luna. È nata insieme a sua sorella mentre la Luna era nel segno dei Gemelli.

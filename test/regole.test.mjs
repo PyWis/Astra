@@ -191,3 +191,37 @@ test('i collari conquistati vanno nella bacheca quando Astra torna sul trono, e 
   const h=g('R.h'); g('passi(1)'); ok(g('R.h'),h); g('passi(6)'); ok(g('Object.keys(R.appesi).join()'),'N,S'); ok(g('!G.fata&&G.free&&!G.volo'),true); ok(g('loadSave().appesi.S'),1);
   g('var v=loadSave(); beginReign(v)'); ok(g('daAppendere().length'),0); g('delete v.appesi; beginReign(v)'); ok(g('daAppendere().length'),2);
 });
+/* ---------- fase 3: i carri ---------- */
+const conSquadra=()=>{ const g=nuovoGioco(); g(`R.day=20; R.ricordo=20; R.finale=true; R.collari={N:1,NE:1,E:1,S:1,SO:1,O:1}; R.appesi={...R.collari}; R.idN=9; G.vita=1e6;
+  var membro=(id,tipo,arma,liv=1,arrivo=id)=>{ const m={id,nome:'M'+id,f:tipo==='maga',r:'N',v:'Ulfheim',st:newWarrior('woman'),tipo,arma:null,liv,hp:0,max:0,ric:0,miss:{scudo:0,spada:0,arco:0},uccisi:0,raggi:0,segno:1,stato:'castello',arrivo}; if(arma) equip(m,arma); R.team.push(m); return m; };
+  var fino=(c,s=40)=>{ for(let i=0;i<s*60&&!c();i++){ G.dawn=0; updateReign(1/60); update(1/60); updateCam(1/60); if(talk){ talk.n=1e4; nextBubble(); } } return c(); };
+  var scegli=re=>{ fino(()=>choosing); const B=[...$('choice').lastElementChild.children], i=B.findIndex(b=>re.test(b.children[0].textContent)); choosing(i); return i; };
+  var libera=()=>{ for(const f of FIELD.foes.slice()) freeFoe(f); };`); return g; };
+test('il pugnale colpisce una volta e scappa; torna solo in un altro luogo',()=>{
+  const g=conSquadra(); g("var p=membro(1,'guerriero','pugnale'); p.stato='carrozza'; R.mount='carrozza'; R.loc=0; R.inf[0]=3000; enterPlace(); P.inv=99; var q=FIELD.mates[0], a=nemico('',500), b={...a,x:700}; FIELD.foes.push(b); FIELD.beasts=[]; fino(()=>q.st==='fugge',5)"); ok(g('FIELD.foes.length+"|"+p.uccisi+"|"+q.st'),'1|1|fugge');
+  g('P.inv=99; fino(()=>!FIELD.mates.length,9)'); ok(g('FIELD.mates.length+"|"+FIELD.foes.length'),'0|1'); g('newNight()'); ok(g('R.loc+"|"+FIELD.mates.length'),'0|0'); g('R.loc=1; enterPlace()'); ok(g('FIELD.mates.length'),1);
+});
+test('la maga di livello 1 arrivata per ultima propone i carri, aspetta, e richiede a ogni ritorno',()=>{
+  const g=conSquadra(); g("membro(1,'maga',null,1,5); membro(2,'maga',null,1,9); membro(3,'maga',null,2,12)"); ok(g('proponente().id'),2); g('delete R.collari.N; fino(()=>scene,2)'); ok(g('!!scene'),false); g('R.collari.N=1'); g('scegli(/non ora/); fino(()=>!scene)'); ok(g('R.carri.attende&&!R.carri.attiva'),true);
+  g('fino(()=>scene,3)'); ok(g('!!scene'),false); g('R.loc=0; R.mount="cavallo"; FIELD=null; R.trip={to:HOME}; arrive()'); ok(g('fino(()=>choosing)&&!!choosing'),true); ok(g("$('choice').lastElementChild.children[1].disabled"),true);
+});
+test('Freya: sei boschi liberati, il dono delle sei signore, la maga sale di livello e il carro rallenta se è carico',()=>{
+  const g=conSquadra(); g("var m=membro(1,'maga'); scegli(/Freya/); fino(()=>!scene)"); ok(g('R.carri.attiva.k'),'freya');
+  for(let b=28;b<33;b++) g(`R.due=null; R.mount='cavallo'; R.loc=${b}; R.inf[${b}]=400; enterPlace(); libera()`); ok(g('R.carri.attiva.boschi.length+"|"+m.liv'),'5|1'); g('R.loc=32; R.inf[32]=400; enterPlace(); libera()'); ok(g('R.carri.attiva.boschi.length'),5); g('save(); beginReign(loadSave()); m=byId(1)'); ok(g('R.carri.attiva.boschi.length'),5);
+  g('R.loc=33; R.inf[33]=400; enterPlace(); libera(); fino(()=>G.streghe?.length===6)'); ok(g('G.streghe.length'),6); g('fino(()=>!scene&&!FIELD.meet)'); ok(g('R.carri.avuti.join()+"|"+m.liv+"|"+R.mount+"|"+!!G.streghe'),'freya|2|freya|false');
+  ok(g('velocita("freya")'),20); g("var w=membro(5,'guerriero','spada'); w.stato='carrozza'"); ok(g('velocita("freya")'),10); ok(g('portaKg("freya")'),1000);
+});
+test('Apollo: serve un villaggio fino al 25%, poi pugnale e arco rubano il carro e si torna al castello',()=>{
+  const g=conSquadra(); g("var m=membro(1,'maga'), p=membro(2,'guerriero','pugnale'), a=membro(3,'guerriero','arco'); R.v.forEach(v=>v.reb=26)"); ok(g('!!opzioniCarri()[1].no'),true); g('R.v[2].reb=25; R.v[7].reb=5; R.lune[7]={m:{},g:{}}'); ok(g('villaggioDelSole().i+"|"+opzioniCarri()[1].no'),'2|');
+  g('R.inf[2]=500; scegli(/Apollo/); fino(()=>LOC!==HALL)'); ok(g('R.loc+"|"+FIELD.start+"|"+R.mount+"|"+FIELD.mates.length'),'2|7000|null|2'); ok(g('nearMount()'),false); g('sel=5; depart()'); ok(g('!!R.trip'),false);
+  g('save(); beginReign(loadSave()); G.vita=1e6'); ok(g('R.loc===2&&furtoQui()&&FIELD.start===7000'),true); g('R.h=20; G.karma=0; libera(); fino(()=>LOC===HALL)'); ok(g('R.carri.avuti.join()+"|"+G.karma+"|"+byId(1).liv+"|"+R.loc+"|"+byId(2).stato+byId(3).stato+"|"+R.due'),'apollo|-1000|2|34|castellocastello|null'); ok(g('R.h>20&&R.h<30'),true);
+});
+test('Dagda: la maga incatena sei mannari di livello 2, che non tornano umani, e diventa la cocchiera',()=>{
+  const g=conSquadra(); g("var m=membro(1,'maga'); scegli(/Dagda/); fino(()=>!scene); sel=0; R.pick='cavallo'; R.h=18; depart(); while(R.trip) updateReign(1/30)"); ok(g('m.stato+"|"+!!magaInCampo()'),'seguito|true');
+  g("var due=n=>{ FIELD.foes=[]; for(let i=0;i<n;i++){ const a=FIELD.foes, f=nemico('',900+i*60); FIELD.foes=[...a,f]; } R.saved=[]; FIELD.beasts=[]; }; due(4); G.karma=0; libera()"); ok(g('R.carri.attiva.presi+"|"+R.saved.length+"|"+FIELD.beasts.length+"|"+G.karma'),'4|0|0|0');
+  g('R.due=null; R.loc=28; enterPlace()'); ok(g('!!magaInCampo()'),false); g('R.loc=1; R.inf[1]=3000; enterPlace(); due(3); G.karma=0; libera()'); ok(g('R.carri.attiva.presi'),6); ok(g("R.saved.length+FIELD.beasts.filter(b=>b.w).length>0"),true); g('R.saved=[]; fino(()=>choosing); choosing(1); fino(()=>!R.carri.attiva)'); g('fino(()=>!scene)');
+  ok(g('R.carri.avuti.join()+"|"+R.team.length+"|"+R.carri.cocchiera.nome+"|"+R.mount+"|"+(G.karma<=-5000)'),'dagda|0|M1|dagda|true'); ok(g('velocita("dagda")+"|"+portaKg("dagda")'),'25|500');
+});
+test('dopo il primo carro, gli altri due tornano solo con la luna piena',()=>{
+  const g=conSquadra(); g("membro(1,'maga'); R.carri.avuti=['freya']; R.carri.chiedi=false; fino(()=>scene,2)"); ok(g('!!scene'),false); g('while(!lunaPiena()) newNight(); fino(()=>choosing)'); ok(g("[...$('choice').lastElementChild.children].length"),3); g('scegli(/non ora/); fino(()=>!scene); newNight(); fino(()=>scene,2)'); ok(g('!!scene'),false);
+});

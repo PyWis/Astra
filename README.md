@@ -43,6 +43,20 @@ I guerrieri con scudo o spada non si curano durante la battaglia: a vita zero si
 
 Da un bosco, se è troppo tardi per raggiungere un villaggio prima dell'alba, si può sempre andare a dormire nel villaggio più vicino.
 
+Chi ha il pugnale colpisce il primo mannaro di livello 2 e poi scappa: torna a colpire nel luogo successivo.
+
+### I carri speciali (fase 3)
+
+Con i sei collari, l'ultima maga di livello 1 arrivata al castello propone un carro. Astra può farla aspettare: la maga lo richiede a ogni ritorno al castello. Dopo il primo carro, a ogni luna piena una maga di livello 1 propone quelli che mancano.
+
+| Carro | Missione | Velocità | Carico | Karma |
+|---|---|---|---|---|
+| Freya | liberare i 6 boschi; nell'ultimo le 6 signore dei boschi regalano Bygul e Trjegul | 20 km/h, 10 con qualcuno a bordo | 1000 kg | – |
+| Apollo | liberare il villaggio meno ribelle (al massimo 25%), portato a 7000 punti mannari, con un pugnale e un arco | 15 km/h | 1000 kg | −1000 |
+| Dagda | la maga segue Astra nei villaggi e incatena 6 mannari di livello 2 | 25 km/h | 500 kg | −5000 |
+
+Con Freya e Apollo la maga passa subito al livello 2. Con il Dagda diventa la cocchiera e libera un posto fra le quattro maghe. I carri non costano nulla al giorno.
+
 A mezzanotte l'esattore passa in un villaggio diverso, dal giorno 1 al 28 del mese.
 
 ### Karma, ori e ribelli
@@ -123,6 +137,7 @@ I file in `js/` sono script normali che condividono le stesse variabili: l'ordin
 | `magie.js` | magie di luce e d'ombra, aure, fate al castello, ricordo dei collari |
 | `alba.js` | battaglia sospesa all'alba, ospitalità, rifugio dai boschi |
 | `bacheca.js` | bacheca dei sei collari nella sala del trono |
+| `carri.js` | fase 3: i carri di Freya, di Apollo e del Dagda |
 | `luna.js`, `rivolta.js`, `finale.js` | destino dei capibranco, regno della Luna, invasione, finale dei collari |
 | `figure.js` | disegno dei personaggi |
 | `musica.js`, `suoni.js` | musica ed effetti sonori generati dal codice |

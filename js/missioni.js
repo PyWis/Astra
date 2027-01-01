@@ -12,7 +12,7 @@ Object.assign(REGOLE,{
   raggiAstra:4});                                   // i raggi per il karma valgono 4 volte quelli delle maghe
 const ELEMENTI=['fuoco','terra','aria','acqua'], byId=id=>R.team.find(m=>m.id===id), pairKey=(a,g)=>a.id+'-'+g.id, pairPts=(a,g)=>R.coppie[pairKey(a,g)]||0;
 const affinity=(a,g)=>a.segno===g.segno?REGOLE.missione.punti.segno:a.segno%4===g.segno%4?REGOLE.missione.punti.elemento:REGOLE.missione.punti.altro;
-const freeMages=()=>R.team.filter(m=>isMaga(m)&&m.liv>1&&m.stato==='castello'), freeWar=a=>R.team.filter(m=>!isMaga(m)&&m.stato==='castello'&&(a&&a.sposo?m.id===a.sposo:!m.sposo));
+const freeMages=()=>R.team.filter(m=>isMaga(m)&&m.liv>1&&m.stato==='castello'&&missioneDi('dagda')?.maga!==m.id), freeWar=a=>R.team.filter(m=>!isMaga(m)&&m.stato==='castello'&&(a&&a.sposo?m.id===a.sposo:!m.sposo));
 let misA=null, misG=null;
 
 /* ---------- partenza, arrivo, ritorno ---------- */
@@ -70,7 +70,7 @@ function* wedding(a,g){
   yield say('sposo','Da oggi nessuno ci manderà più in viaggio da soli.');
   news(`${a.nome} e ${g.nome} sono spos${a.f&&g.f?'e':'i'}`); G.wed=null; G.free=true; save(); seatUI();
 }
-const wedHead=w=>G.wed?[G.wed[w==='maga'?0:1].x,GY-78-134]:null;
+const wedHead=w=>{ const q=G.wed?.[w==='maga'?0:1]; if(q) return [q.x,GY-78-134]; const f=w==='maga'&&magaInCampo(); return f?[f.x,GY-150]:null; };
 
 /* ---------- raggi di luna per il karma di Astra ---------- */
 const karmaRays=()=>raysTonight()*REGOLE.raggiAstra;

@@ -7,9 +7,9 @@ const MOUNT_X=190, SIZE={0:.4,1:.74,2:1.14}, SPEEDS={0:[170,230],1:[135,175],2:[
 const costOf=l=>REGOLE.mannari[l].costo;
 const leftCount=()=>FIELD?FIELD.foes.length:0;
 const leftPoints=()=>FIELD?FIELD.foes.reduce((a,f)=>a+(f.costo||costOf(f.l)),0):0;
-const nearMount=()=>LOC!==HALL&&!P.down&&Math.abs(P.x-mountX())<mountGap()+45;
+const nearMount=()=>LOC!==HALL&&!!R.mount&&!P.down&&Math.abs(P.x-mountX())<mountGap()+45;
 // la cavalcatura: dove si trova e a che distanza si ferma da Astra
-const mountX=()=>FIELD?FIELD.mx:MOUNT_X, mountGap=()=>R.mount==='carrozza'?235:105;
+const mountX=()=>FIELD?FIELD.mx:MOUNT_X, mountGap=()=>R.mount==='dagda'?400:portaKg(R.mount)?235:105;
 function callMount(){ const F=FIELD, d=Math.sign(P.x-F.mx)||1, far=halfW()+260; if(Math.abs(P.x-F.mx)>far) F.mx=clamp(P.x-d*far,-300,LOC.w+300); F.call=true; F.mgo=true; }
 function updateMount(dt){ const F=FIELD; if(!F.call) return; const d=P.x-F.mx, a=Math.abs(d), gap=mountGap(); if(!F.mgo&&a>gap+150) F.mgo=true; if(F.mgo){ if(a<=gap){ F.mgo=false; return; } F.mf=Math.sign(d); const st=Math.min(a-gap+1,(R.mount==='guerra'?380:320)*dt); F.mx+=F.mf*st; F.mph+=dt*10.5; if(Math.random()<dt*7) dust(F.mx-F.mf*30,GY,1); } }
 const nearInn=()=>LOC!==HALL&&LOC.inn&&!P.down&&Math.abs(P.x-LOC.inn.x)<70;
@@ -20,7 +20,7 @@ function rollPack(p){ const a=[], c2=costOf(2), c1=costOf(1); const n2=rint(0,Ma
 function enterPlace(){
   const pl=PLACES[R.loc], pts=Math.floor(R.inf[R.loc]/10)*10; B=R.battaglia&&R.battaglia.loc===R.loc?R.battaglia:null, nuovi=Math.max(0,pts-(B?puntiDi(B.foes):0)), capo=!B&&capoQui(pl,pts), pack=rollPack(nuovi-(capo?REGOLE.capobranco.costo:0)); R.battaglia=null; LOC=buildPlace(pl,pack.length+(B?B.foes.length:capo?1:0)); SPR.clear(); R.inf[R.loc]=0;
   if(!R.due&&!B) R.saved=[];
-  FIELD={start:nuovi+(B?B.premio:0),foes:[...(B?riprendi(B,pl):[]),...placePack(pack)],beasts:[],mx:MOUNT_X,mf:1,mph:0,mgo:false,call:false,mates:makeMates(),crew:aboard().filter(m=>m.arma&&!spent(m)),arrows:[],sassi:[],onde:[],quiet:0,say:2,orbs:[],floats:[],ray:null,cd:[0,0,0,0],done:!pack.length&&!capo&&!B,after:0,hint:false};
+  FIELD={start:nuovi+(B?B.premio:0),foes:[...(B?riprendi(B,pl):[]),...placePack(pack)],beasts:[],mx:MOUNT_X,mf:1,mph:0,mgo:false,call:false,mates:makeMates(!!B),crew:aboard().filter(m=>m.arma&&!spent(m)),arrows:[],sassi:[],onde:[],quiet:0,say:2,orbs:[],floats:[],ray:null,cd:[0,0,0,0],done:!pack.length&&!capo&&!B,after:0,hint:false};
   if(capo) addCapo(FIELD.foes,pl);
   Object.assign(P,{x:300,y:GY,vx:0,vy:0,f:1,ground:true,over:null,down:false,dash:0,dashCd:0,guard:0,guardCd:0,scansa:0,inv:1.5,off:0,auto:null}); Object.assign(G,{seated:false,view:null,free:true,circle:null,beam:null,orb:null,wolf:null,king:null,crown:null,cling:0,blue:0,parts:[],rings:[],eyes:0}); G.cam.x=halfW(); keys={}; initChains();
   document.body.classList.add('field'); $('skills').classList.remove('hidden'); $('help').classList.add('hidden');
@@ -63,14 +63,14 @@ function hit(f,d,kick,soft){
 }
 // il mannaro sconfitto torna quello che era
 function freeFoe(f,destino){
-  const F=FIELD, i=F.foes.indexOf(f); if(i<0) return; F.foes.splice(i,1); suono('libera',f.x); if(f.tipo!=='capo'||destino==='uccidi') prezzoOscuro(f); const c=chest(f); burst(c.x,c.y,f.l===2?46:f.l?26:8,f.l===2?.9:.6); G.rings.push({x:f.x,y:f.y-30,r:12,v:f.l===2?330:190,t:0,d:.45,flat:1});
+  const F=FIELD, i=F.foes.indexOf(f); if(i<0) return; F.foes.splice(i,1); suono('libera',f.x); const preso=catturabile(f); if(!preso&&(f.tipo!=='capo'||destino==='uccidi')) prezzoOscuro(f); const c=chest(f); burst(c.x,c.y,f.l===2?46:f.l?26:8,f.l===2?.9:.6); G.rings.push({x:f.x,y:f.y-30,r:12,v:f.l===2?330:190,t:0,d:.45,flat:1});
   const capo=f.tipo==='capo', k=capo?'wolf':f.l===0?'puppy':f.l===1?(Math.random()<REGOLE.lupo.probabilita?'wolf':'dog'):Math.random()<REGOLE.donne?'woman':'man';
-  let goal=f.x<LOC.w/2?-120:LOC.w+120; const human=k==='man'||k==='woman'; if(human&&LOC.houses.length) goal=farDoor(f.x); else if(LOC.houses.length) goal=LOC.houses.reduce((a,h)=>Math.abs(h.door-f.x)<Math.abs(a-f.x)?h.door:a,LOC.houses[0].door);
-  if(destino!=='uccidi') F.beasts.push({k,x:f.x,y:f.y,vy:-140,f:f.f,goal,t:0,cd:1,hp:REGOLE.lupo.vita,w:human?nameWarrior(newWarrior(k)):null,ph:rnd(0,6),seed:Math.random(),wait:human?.9:k==='wolf'?.5:.35,cry:human?pick(['Grazie!','Sono libero!','Il cielo ti protegga!'].map(s=>k==='woman'?s.replace('libero','libera'):s)):null});
+  let goal=f.x<LOC.w/2?-120:LOC.w+120; const human=!preso&&(k==='man'||k==='woman'); if(preso) cattura(f); if(human&&LOC.houses.length) goal=farDoor(f.x); else if(LOC.houses.length) goal=LOC.houses.reduce((a,h)=>Math.abs(h.door-f.x)<Math.abs(a-f.x)?h.door:a,LOC.houses[0].door);
+  if(destino!=='uccidi'&&!preso) F.beasts.push({k,x:f.x,y:f.y,vy:-140,f:f.f,goal,t:0,cd:1,hp:REGOLE.lupo.vita,w:human?nameWarrior(newWarrior(k)):null,ph:rnd(0,6),seed:Math.random(),wait:human?.9:k==='wolf'?.5:.35,cry:human?pick(['Grazie!','Sono libero!','Il cielo ti protegga!'].map(s=>k==='woman'?s.replace('libero','libera'):s)):null});
   if(capo&&destino!=='uccidi'){ const b=F.beasts[F.beasts.length-1]; b.t=b.calm=.01; }
   if(human){ R.saved=R.saved||[]; R.saved.push(F.beasts[F.beasts.length-1].w); }
   if(k==='wolf'&&!capo&&!F.hint){ F.hint=true; news('Era un lupo: ucciderlo costa 10 punti karma, ma con la Cura si calma e se ne va'); }
-  if(!leftCount()&&!F.done){ F.done=true; F.after=1.6; R.due=PLACES[R.loc].forest?null:F.start; G.flash=.5; shake(8); G.rings.push({x:P.x,y:GY-20,r:40,v:1100,t:0,d:.9,flat:.4}); missionDone(); suono('vittoria'); news(`${PLACES[R.loc].n} è liber${PLACES[R.loc].forest&&/^Bosco/.test(PLACES[R.loc].n)?'o':PLACES[R.loc].forest?'a':'o'} dai mannari`); save(); }
+  if(!leftCount()&&!F.done){ F.done=true; F.after=1.6; R.due=PLACES[R.loc].forest?null:F.start; G.flash=.5; shake(8); G.rings.push({x:P.x,y:GY-20,r:40,v:1100,t:0,d:.9,flat:.4}); missionDone(); suono('vittoria'); news(`${PLACES[R.loc].n} è liber${PLACES[R.loc].forest&&/^Bosco/.test(PLACES[R.loc].n)?'o':PLACES[R.loc].forest?'a':'o'} dai mannari${boscoLiberato()}`); save(); }
 }
 function bite(range,by,scale=0){ // ogni mannaro ha il suo conto: un morso al secondo ciascuno
   if(P.inv>0||by.bt>0||P.down||G.mode!=='play'||evitato(by)) return; by.bt=REGOLE.morsoOgni-.02; const d=rint(...range), shieldman=blocker(); if(shieldman){ takeBite(shieldman,d,by); return; } P.hitT=.35; suono('ferita'); G.vita=Math.max(0,G.vita-d); P.vx=clamp(P.vx+(P.x<by.x?-1:1)*(60+scale*30),-260,260); float(P.x,P.y-130,'−'+d,'#ff8a76'); shake(5+scale*4); for(let i=0;i<9;i++) G.parts.push({x:P.x,y:P.y-60,vx:rnd(-160,160),vy:rnd(-160,40),g:500,t:0,d:.5,r:rnd(3,6),c:'255,90,70',a:.8}); updateHUD(); if(G.vita<=0&&!salvavita()) die(); else rifletti(by,d); }
@@ -92,7 +92,7 @@ function updateField(dt){
   const F=FIELD; if(!F) return; P.inv=Math.max(0,(P.inv||0)-dt); P.hitT=Math.max(0,(P.hitT||0)-dt); for(let i=0;i<4;i++) F.cd[i]=Math.max(0,F.cd[i]-dt);
   if(P.over){ P.castT-=dt; if(P.castT<=0&&!P.down) P.over=null; } if(mouse.down) cast(0,true);
   if(F.faint){ F.faint-=dt; if(F.faint<=0){ F.faint=0; gameOver(); return; } }
-  if(F.after>0&&!P.down){ F.after-=dt; if(F.after<=0){ if(R.due) runScene(meeting()); else if(LOC.kind==='forest') runScene(spiritMeeting()); else callMount(); } }
+  if(F.after>0&&!P.down){ F.after-=dt; if(F.after<=0){ if(R.due) runScene(furtoQui()?furto():meeting()); else if(LOC.kind==='forest'){ if(!(missioneDi('freya')&&compiuta())) runScene(spiritMeeting()); } else callMount(); } }
   updateParty(dt); updateMates(dt); updateMount(dt);
   if(G.circle){ const c=G.circle; c.t+=dt; c.k=clamp(c.t/.16,0,1); c.a=clamp(1-(c.t-.35)/.5,0,1); if(c.a<=0) G.circle=null; }
   if(F.ray&&(F.ray.t+=dt)>.42) F.ray=null;
