@@ -71,7 +71,7 @@ function updateReign(dt){
 function newNight(){
   if(R.h<REGOLE.arrivoEsattore) collect();
   const away=R.loc!==HOME, notes=[], ospite=away&&!!(R.battaglia=istantanea()); if(away){ R.inf[R.loc]+=leftPoints(); FIELD=null; }
-  notes.push(...dawnTeam()); R.day++; R.h=REGOLE.tramonto; G.dawn=1.25; suono('alba'); { const s=teamNight(); if(s) notes.push(s); } R.inf=R.inf.map(p=>p+growth()); notes.push(...albaOfficina()); { const s=fearNight(); if(s) notes.push(s); } { const s=avvisoRivolta(); if(s) notes.push(s); } notteCarri();
+  notes.push(...dawnTeam()); R.day++; R.h=REGOLE.tramonto; G.dawn=1.25; suono('alba'); { const s=teamNight(); if(s) notes.push(s); } R.inf=R.inf.map((p,i)=>p+arrivi(i)); notes.push(...albaOfficina()); { const s=fearNight(); if(s) notes.push(s); } { const s=avvisoRivolta(); if(s) notes.push(s); } notteCarri();
   if(away){
     if(PLACES[R.loc].forest){ const f=PLACES[R.loc]; R.loc=villaggioVicino(f.i); notes.push(`Alba: Astra si rifugia a ${PLACES[R.loc].n}`); } else notes.push(ospite?`Ospite di ${PLACES[R.loc].n}${R.battaglia?': la battaglia riprende':''}`:`Astra ha dormito a ${PLACES[R.loc].n}`);
     const m=REGOLE.cavalcature[R.mount], c=(ospite?0:REGOLE.locanda)+(m?m.c:0), p=pay(c), voci=[!ospite&&'locanda',m?.c&&m.d].filter(Boolean); if(voci.length) notes.push(`${voci.join(' e ')} ${p?'−'+p:'0'} ${p===1?'oro':'ori'}`); }

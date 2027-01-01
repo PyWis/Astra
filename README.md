@@ -79,6 +79,8 @@ Da quel momento, dal trono, il pulsante «Usa l'anello» (tasto F) riporta nel c
 | no | negativo | altro vino: karma −1000 |
 | no | da 0 in su | la caccia |
 
+Ogni bicchiere di vino che Astra beve, compreso il primo, aumenta per sempre del 20% i punti mannari che arrivano ogni giorno nei villaggi: due bicchieri +40%, tre +60%. I boschi non cambiano. Il totale si legge nel pannello della mappa, sotto «La valle».
+
 A mezzanotte l'esattore passa in un villaggio diverso, dal giorno 1 al 28 del mese.
 
 ### Karma, ori e ribelli
