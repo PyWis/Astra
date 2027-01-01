@@ -91,12 +91,17 @@ A mezzanotte l'esattore passa in un villaggio diverso, dal giorno 1 al 28 del me
 |---|---|---|
 | Imposta a 0 | −10% quando passa l'esattore | nessuna entrata |
 | Nessun compenso dopo la liberazione | −5% | gli ori del compenso (il karma sale) |
+| Ascoltare i ribelli (missione delle maghe) | −5% | 2 ori per la missione |
 | Cura gratuita delle maghe | −10% | 5 ori per la missione (karma +50) |
 | **Raccontare la storia di Astra** | per ogni guerriero: −10% nel villaggio appena liberato e −50% in un villaggio oltre il 70% | 50 ori in tutto |
 | Schiacciare i ribelli | −75% | 5 ori e karma −500 |
 | Regno della Luna | fissi allo 0% | karma −2500, più il costo della maga |
 
 **Raccontare la storia di Astra** è l'alternativa al reclutamento: partono sempre tutti i guerrieri liberati, ognuno verso un villaggio diverso, a cominciare dai più ribelli. Il karma non cambia.
+
+### Gira per i boschi
+
+È una missione delle maghe che si sceglie selezionando un bosco. La maga trova da 2 a 10 kg di acciaio invisibile e li lascia lì; costa 5 ori, come le altre missioni. Astra deve andare nel bosco a prenderlo: ogni recupero vale karma +10. L'acciaio aspetta, e più missioni nello stesso bosco si sommano.
 
 ### Luce e ombra
 
@@ -164,6 +169,7 @@ I file in `js/` sono script normali che condividono le stesse variabili: l'ordin
 | `bacheca.js` | bacheca dei sei collari nella sala del trono |
 | `carri.js` | fase 3: i carri di Freya, di Apollo e del Dagda, e Babieca |
 | `fenrir.js` | fase 3: la prima missione di Fenrir, il castello oscuro ed Ecate |
+| `acciaio.js` | acciaio invisibile dei boschi |
 | `luna.js`, `rivolta.js`, `finale.js` | destino dei capibranco, regno della Luna, invasione, finale dei collari |
 | `figure.js` | disegno dei personaggi |
 | `musica.js`, `suoni.js` | musica ed effetti sonori generati dal codice |

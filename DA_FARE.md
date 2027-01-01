@@ -10,6 +10,10 @@ Modifiche decise e rimandate. Quando una è pronta, si toglie da qui.
 - La fase 3 conterrà anche gli **eventi narrativi**: il ritorno del re, i processi, la peste, i tradimenti, le richieste dei villaggi, e più peso alla scelta iniziale nella sala del trono.
 - Nel codice la fine del regno passa tutta da `endReign('anno' | 'morte' | 'rivolta')`, in `js/regno.js`.
 
+### Da decidere: l'acciaio invisibile
+
+Le maghe lo trovano nei boschi e Astra lo recupera (`js/acciaio.js`). Il gioco ne conta i chili in `R.acciaio.kg`, ma per ora non serve a nulla: manca che cosa farne.
+
 ### Già nel gioco: i tre carri (`js/carri.js`)
 
 Le regole sono nel README. Scelte fatte durante lo sviluppo, da cambiare se non convincono:
