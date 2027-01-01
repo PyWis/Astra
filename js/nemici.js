@@ -25,7 +25,7 @@ function addCapo(foes,pl){
 }
 const forza=(q,f)=>q.map(n=>Math.round(n*((f&&f.str)||1))), morsoDi=f=>forza(REGOLE.mannari[f.l].morso,f);
 function setSt(f,st,t){ f.st=st; f.t=f.t0=t; }
-function avvisa(f){ if(!f.tipo||(R.noti||(R.noti=[])).includes(f.tipo==='capo'?f.nome:f.tipo)) return; R.noti.push(f.tipo==='capo'?f.nome:f.tipo); news(f.tipo==='capo'?`${f.nome}, il capobranco delle ${REGIONS[f.reg].n}! Salta le onde che manda sul terreno`:TIPI[f.tipo].avviso,true); }
+function avvisa(f){ if(!f.tipo||(R.noti||(R.noti=[])).includes(f.tipo==='capo'?f.nome:f.tipo)) return; R.noti.push(f.tipo==='capo'?f.nome:f.tipo); news(f.tipo==='capo'&&R.deboli?.[f.reg]?`${f.nome} è tornato: la luna piena ha fatto crescere la sua anima`:f.tipo==='capo'?`${f.nome}, il capobranco delle ${REGIONS[f.reg].n}! Salta le onde che manda sul terreno`:TIPI[f.tipo].avviso,true); }
 
 // i comportamenti speciali. Restituisce true se ha già mosso il mannaro in questo istante
 function mossaSpeciale(f,dt,dx,ad,dir){

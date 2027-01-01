@@ -71,7 +71,7 @@ const collariMancanti=()=>Object.keys(CAPIBRANCO).filter(r=>!R.collari[r]);
 const ricordoDovuto=()=>R.day>=REGOLE.capobranco.dalGiorno-1&&collariMancanti().length>0&&R.day-(R.ricordo??-99)>=REGOLE.capobranco.ricordo;
 const RICORDI=[
   ['Sei capibranco, sei collari, Astra. Ti servono tutti.','Li porterò via uno per uno.'],
-  ['Non uccidere i capibranco: la morte li trattiene solo una luna. Il collare, invece, resta tuo.','Allora prenderò i collari.'],
+  ['Non uccidere i capibranco: la morte li trattiene solo fino alla luna piena. Il collare, invece, resta tuo.','Allora prenderò i collari.'],
   ['Stanotte il vento portava un tintinnio di ferro. Finché portano quei collari, la valle non avrà pace.','Lo sento anch\'io.'],
   ['Il capobranco esce solo dove i mannari sono tanti. Cercalo lì, e togligli il collare.','So dove cercare.']];
 function* parlaCollari(){ const L=collariMancanti(), D=pick(RICORDI); R.ricordo=R.day; if(!L.length) return; yield say('spirito',D[0]); yield say('spirito',L.length===1?`Te ne manca uno solo: quello di ${CAPIBRANCO[L[0]]}.`:`Te ne mancano ${L.length}: ${L.map(r=>CAPIBRANCO[r]).join(', ')}.`); yield say('astra',D[1]); }

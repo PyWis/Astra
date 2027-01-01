@@ -34,10 +34,10 @@ test('a metà vita si nasconde, è intoccabile e torna quando resta l\'ultimo',(
   g('FIELD.foes=[c]; update(1/60)'); ok(g('c.hide'),false); ok(g('Math.abs(c.x-P.x)<500'),true); g('hit(c,10)'); ok(g('c.hp===h-10'),true);
 });
 test('se è già solo a metà vita non si nasconde',()=>{ const g=nuovoGioco(); g(`${scontro} FIELD.foes=[c]; hit(c,Math.ceil(c.max*.6))`); ok(g('!!c.rifugio'),false); });
-test('ucciderlo: 28 giorni senza capobranco e mannari dimezzati solo nella sua regione',()=>{
+test('ucciderlo: niente capobranco e mannari dimezzati, solo nella sua regione, fino a dopo la luna piena',()=>{
   const g=nuovoGioco(); g(scontro+scegli(0)); ok(g('leftCount()'),0); ok(g('R.due'),5000); ok(g('G.karma'),0);
   g('inCampo(1,9000)'); ok(g(`!!${capo}`),false); ok(g('FIELD.foes.filter(f=>f.l===2).every(f=>f.max<=500&&morsoDi(f).join()==="30,90")'),true); g('inCampo(9,9000)'); ok(g(`!!${capo}&&FIELD.foes[0].str===1`),true);
-  g('R.day=33; inCampo(1,9000)'); ok(g(`!!${capo}`),false); g('R.day=34; inCampo(1,9000)'); ok(g(`!!${capo}&&${capo}.str===1.5&&FIELD.foes[0].str===1`),true);
+  g('R.day=30; inCampo(1,9000)'); ok(g(`!!${capo}`),false); g('R.day=31; inCampo(1,9000)'); ok(g(`!!${capo}&&${capo}.str===1.5&&FIELD.foes[0].str===1`),true);
 });
 test('il collare: karma +1000 una volta sola, poi torna dopo una luna',()=>{
   const g=nuovoGioco(); g(scontro+scegli(1)); ok(g('G.karma'),1000); g('R.day=33; inCampo(0,5000)'); ok(g(`!!${capo}`),false); g('R.day=34; '+scontro); ok(g('opzioniCapo(c).map(o=>!!o.no).join()'),'false,true,false');
@@ -359,4 +359,21 @@ test('Diana arriva dopo il primo matrimonio e solo a prima missione di Fenrir fi
 });
 test('un vecchio salvataggio con una coppia già sposata riceve una casa e può scegliere il cognome',()=>{
   const g=sposi(); g('sciogliFisso(a); a.sposo=2; w.sposo=1; delete R.fenrir.nozze; save(); beginReign(loadSave())'); ok(g("PLACES[byId(1).casa].n+'|'+byId(2).liv+'|'+R.fenrir.nozze"),'Ulfheim|3|true'); g('runScene(soloCognome(byId(1),byId(2))); fino(()=>choosing); choosing(3); fino(()=>!scene)'); ok(g('!!byId(1).cognome&&byId(1).cognome===byId(2).cognome'),true);
+});
+
+/* ---------- l'anima del capobranco ---------- */
+test('il capobranco ucciso torna la prima notte dopo la luna piena successiva, in ogni giorno dell\'anno',()=>{
+  const g=nuovoGioco(); ok(g('dopoLunaPiena(10)'),31); ok(g('dopoLunaPiena(28)'),31); ok(g('dopoLunaPiena(29)>55'),true);
+  ok(g("(()=>{ const P=d=>moonName(d)==='luna piena'; for(let d=0;d<366;d++){ const q=dopoLunaPiena(d); if(q<=d||q-d>32||P(q)||!P(q-1)) return d; } return 'bene'; })()"),'bene');
+});
+test('uccidere e spostare lo spirito avvisano che il collare non si ottiene, finché manca',()=>{
+  const g=nuovoGioco(), avvisi="opzioniCapo({reg:'N',nome:'Fenrulf'}).map(o=>/Non ottieni il collare/.test(o.d)).join()"; g('R.loc=0; R.day=10'); ok(g(avvisi),'true,false,true'); g('R.collari={N:1}'); ok(g(avvisi),'false,false,false');
+  ok(g("(()=>{ for(const c of [{},{N:1}]) for(const l of [{},{0:{g:{},m:null}}]){ R.collari=c; R.lune=l; if(!opzioniCapo({reg:'N'}).some(o=>!o.no)) return false; } return true; })()"),true);
+});
+test('il capovillaggio racconta l\'anima del lupo dopo l\'uccisione, e non dopo il collare; il ritorno è annunciato',()=>{
+  for(const [n,atteso] of [[0,true],[1,false]]){
+    const g=nuovoGioco(); g(`var detti=[], note=[]; { const s0=say, n0=news; say=(w,t)=>{ detti.push(w+t); return s0(w,t); }; news=(t,b)=>{ note.push(t); return n0(t,b); }; } R.v[0].reb=10; `+scontro+`avvisa(c);`+scegli(n)+`for(let i=0;i<3000&&!choosing;i++){ update(1/60); if(talk){ talk.n=1e4; nextBubble(); } }`);
+    ok(g("!!choosing&&detti.some(d=>/^capo.*Fenrulf/.test(d))"),atteso); if(n) continue;
+    g(`R.day=R.capi.N; R.due=null; choosing=null; scene=null; inCampo(1,9000); note.length=0; avvisa(${capo})`); ok(g("/è tornato: la luna piena/.test(note[0])"),true);
+  }
 });

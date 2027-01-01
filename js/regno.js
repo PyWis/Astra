@@ -51,8 +51,8 @@ const fmtDate=(n,y=true)=>{ const d=dateOf(n); return `${d.getUTCDate()} ${MESI[
 const fmtHour=h=>{ const m=Math.floor(h*60+1e-6)%1440; return `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`; };
 const today=()=>dateOf(R.day).getUTCDate();
 // la luna segue il suo vero ciclo, a partire dalla luna piena del 13 marzo 1351
-const moonAge=()=>((R?R.day:0)%29.53)/29.53;        // 0 = piena, .5 = nuova
-const moonName=()=>{ const a=moonAge(); return a<.035||a>.965?'luna piena':a<.215?'gibbosa calante':a<.285?'ultimo quarto':a<.465?'falce calante':a<.535?'luna nuova':a<.715?'falce crescente':a<.785?'primo quarto':'gibbosa crescente'; };
+const moonAge=(g=R?R.day:0)=>(g%29.53)/29.53;        // 0 = piena, .5 = nuova; g = giorno di regno, di solito oggi
+const moonName=g=>{ const a=moonAge(g); return a<.035||a>.965?'luna piena':a<.215?'gibbosa calante':a<.285?'ultimo quarto':a<.465?'falce calante':a<.535?'luna nuova':a<.715?'falce crescente':a<.785?'primo quarto':'gibbosa crescente'; };
 const pRefuse=reb=>reb>=REGOLE.rivolta?1:reb>=REGOLE.rischio?REGOLE.probRifiuto:0;
 const nights=i=>{ for(let k=0;k<62;k++) if(dateOf(R.day+k).getUTCDate()===i+1&&(k>0||R.h<REGOLE.arrivoEsattore)) return k; return 0; };
 
