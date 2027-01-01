@@ -103,7 +103,7 @@ A mezzanotte l'esattore passa in un villaggio diverso, dal giorno 1 al 28 del me
 
 ### Gira per i boschi
 
-È una missione delle maghe che si sceglie selezionando un bosco. La maga trova da 2 a 10 kg di acciaio invisibile e li lascia lì; costa 5 ori, come le altre missioni. Astra deve andare nel bosco a prenderlo: ogni recupero vale karma +10. L'acciaio aspetta, e più missioni nello stesso bosco si sommano.
+È una missione delle maghe che si sceglie selezionando un bosco. La maga trova da 2 a 10 kg di acciaio invisibile e li lascia lì; costa 5 ori, come le altre missioni. Astra deve andare nel bosco a prenderlo: ogni recupero vale karma +10. I chili disponibili si leggono sul forziere del tesoro, nel corridoio accanto al trono. L'acciaio aspetta, e più missioni nello stesso bosco si sommano.
 
 ### L'officina
 

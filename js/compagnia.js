@@ -128,7 +128,7 @@ function drawMates(t,tower){ const F=FIELD; if(!F.mates) return; for(const q of 
     ctx.textAlign='center'; ctx.font='700 14px "Cormorant Garamond",Georgia,serif'; ctx.lineWidth=3; ctx.strokeStyle='rgba(6,8,16,.8)'; ctx.strokeText(m.nome,q.x,GY-136); ctx.fillStyle='#dcefff'; ctx.fillText(m.nome,q.x,GY-136); if(m.max){ ctx.fillStyle='rgba(6,8,14,.8)'; ctx.fillRect(q.x-26,GY-130,52,7); ctx.fillStyle='#6fb7e8'; ctx.fillRect(q.x-25,GY-129,50*m.hp/m.max,5); for(let i=0;i<ritorni(m);i++){ ctx.fillStyle='#9ff0b4'; ell(q.x-18+i*12,GY-118,2.6,2.6); } } }
   if(!tower) for(const o of F.arrows){ ctx.save(); ctx.translate(o.x,o.y); ctx.rotate(o.a||0); ctx.strokeStyle='#e9dfc6'; ctx.lineWidth=2.4; line(-20,0,8,0); fillPoly([[8,-3.4],[16,0],[8,3.4]],'#dfe8f4'); ctx.restore(); } }
 // nella sala del trono: guerrieri davanti alla pedana, maghe a destra
-function drawGuests(){ if(!R||!R.on) return; const wed=G.wed||[]; for(const q of wed) drawMember(q.m,q.x,GY-81,1,-1,false); const a=R.team.filter(m=>m.stato==='castello'&&!wed.some(q=>q.m===m)); a.filter(m=>!isMaga(m)).forEach((m,i)=>drawMember(m,2245-i*62,GY-3,1,-1,false)); a.filter(isMaga).forEach((m,i)=>drawMember(m,2905+(i%2)*46+(i>1?100:0),GY-3,-1,-1,false)); }
+function drawGuests(){ if(!R||!R.on) return; const wed=G.wed||[]; for(const q of wed) drawMember(q.m,q.x,GY-81,1,-1,false); const a=R.team.filter(m=>m.stato==='castello'&&!wed.some(q=>q.m===m)); a.filter(m=>!isMaga(m)).forEach((m,i)=>drawMember(m,2130-i*57,GY-3,1,-1,false)); a.filter(isMaga).forEach((m,i)=>drawMember(m,2905+(i%2)*46+(i>1?100:0),GY-3,-1,-1,false)); }
 
 /* ---------- pannello della compagnia (al castello) ---------- */
 let crewSel=null;

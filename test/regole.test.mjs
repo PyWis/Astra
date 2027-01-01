@@ -314,3 +314,6 @@ test('armatura: invulnerabile per tutta la notte successiva, e solo quella; zodi
 test('i salvataggi senza officina si caricano, e il carro vuoto di Fenrir non porta opere',()=>{
   const g=conOfficina(); g("{ save(); const s=JSON.parse(localStorage.getItem(SAVE)); delete s.officina; beginReign(s); }"); ok(g('OP().lavori.length+"|"+OP().armatura'),'0|-1'); g("R.fenrir.fase=1; R.loc=31; R.mount='apollo'"); ok(g('carroGiusto()'),true); g('OP().carico.moneta=1'); ok(g('carroGiusto()'),false);
 });
+test('il tesoro: il forziere si riempie con l\'acciaio disponibile e si svuota quando lo si usa',()=>{
+  const g=nuovoGioco(), n=kg=>g(`R.acciaio.kg=${kg}; lingottiNelTesoro()`); ok([0,1,20,21,100,180,5000].map(n).join(),'0,1,1,2,5,9,9'); g("var scritte=[]; ctx.fillText=s=>scritte.push(s); G.cam.x=THRONE_X; R.acciaio.kg=130; drawForziere(0); R.gold=30; R.loc=0; avviaLavoro('armatura'); drawForziere(0)"); ok(g("scritte.filter(s=>/kg/.test(s)).join()"),'130 kg,30 kg');
+});
