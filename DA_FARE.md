@@ -55,7 +55,7 @@ Le regole sono nel README. Scelte fatte durante lo sviluppo, da cambiare se non 
 Le regole sono nel README. Scelte fatte durante lo sviluppo, da cambiare se non convincono:
 
 - La moneta data per un anello non vale karma e non richiede i 2000 punti mannari abbattuti.
-- Per unire gli anelli i tre fabbri usano 20 kg di acciaio invisibile, come per una moneta, più i soliti 30 ori e 3 giorni.
+- Per unire gli anelli i tre fabbri usano 30 kg di acciaio invisibile, più i soliti 30 ori e 3 giorni.
 - Prima di mettere la mano si può rinunciare e riprovare un'altra notte. Il karma negativo si riconosce dal ringhio.
 - Ecate non c'è durante le ultime due visite. Dopo le nozze l'anello non si usa più.
 - Fenrir diventa un guerriero al momento delle nozze con Astra. Se sposa Ecate resta lupo.

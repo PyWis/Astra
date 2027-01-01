@@ -98,7 +98,7 @@ Parte dopo il primo matrimonio, quando la prima missione è finita. Accanto al t
 
 1. **L'elisir.** Due notti dopo, una signora dei boschi porta al castello un elisir: Fenrir sta male. Con l'anello Astra glielo porta. Ecate lo fa combattere nei villaggi del mondo, e un samurai lo ha ferito alle braccia.
 2. **La catena invisibile.** Arriva Diana, capisce chi ama sua figlia e spiega come liberarlo. Ogni signora dei boschi, nel suo bosco liberato, dà un anello della catena in cambio di una moneta del karma: l'anello prende il posto del karma. I boschi che mancano sono segnati sulla mappa.
-3. **I tre fabbri.** Con i sei anelli, in un villaggio liberato, tre fabbri li uniscono: 30 ori, 20 kg di acciaio invisibile e 3 giorni.
+3. **I tre fabbri.** Con i sei anelli, in un villaggio liberato, tre fabbri li uniscono: 30 ori, 30 kg di acciaio invisibile e 3 giorni.
 4. **La mano.** Astra toglie a Fenrir la catena di Ecate, ma lui non vuole venire. Allora gli mette la mano in bocca: la sua catena è la fiducia. Prima della scelta si può ancora tornare al castello.
 
 | Karma | Che cosa succede |

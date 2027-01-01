@@ -8,7 +8,7 @@
    3 · con la catena Astra torna da Fenrir e gli mette la mano in bocca. Karma negativo: game over. Da 0 in su: è libero
    4 · al castello Diana celebra le nozze · 5 · sposati: il regno continua verso la fase 4
    ========================================================= */
-Object.assign(REGOLE,{catena:{notti:2,anelli:6,acciaio:20}});
+Object.assign(REGOLE,{catena:{notti:2,anelli:6,acciaio:30}});
 NAMES.fenrir='Fenrir';
 const passoFenrir=()=>missione2()?R.fenrir.passo:-1, anelliCatena=()=>R.fenrir.anelli.length;
 const manca=()=>REGOLE.catena.anelli-anelliCatena(), catenaInLavoro=()=>OP().lavori.find(l=>l.k==='catena');
