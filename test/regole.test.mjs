@@ -255,10 +255,12 @@ const daEcate=(karma,f)=>{ const g=conFenrir(); g(`R.fenrir={...nuovoFenrir(),fa
 test('castello oscuro: con il karma negativo il vino costa 1000 punti, poi Astra torna con l\'anello; Fenrir fa un cuoricino',()=>{
   const g=daEcate(-200); const h=g('R.h'); g('cammina()'); ok(g('G.karma+"|"+R.fenrir.cacciata+"|"+cuori'),'-1200|false|1'); g('fino(()=>R.fenrir.fase===5&&!scene)'); ok(g('R.fenrir.fase+"|"+R.day+"|"+G.seated+"|"+G.free+"|"+LOC.tables.length'),'5|30|true|true|2'); ok(g("detti.some(d=>/spirito: .*lato luminoso/.test(d))"),true); ok(g('R.h')-h<.1,true);
   g('usaAnello(); cammina()'); ok(g('G.karma+"|"+R.day'),'-2200|30'); g('G.karma=50; usaAnello(); cammina()'); ok(g('R.fenrir.cacciata+"|"+G.karma+"|"+R.day'),'true|50|30');
-  g('G.karma=-3000; usaAnello(); cammina()'); ok(g('G.karma+"|"+R.day+"|"+R.loc'),'-2500|31|34'); g('save(); beginReign(loadSave())'); ok(g('R.fenrir.fase+"|"+R.fenrir.cacciata'),'5|true');
+  g('G.karma=-3000; R.acciaio.kg=30; usaAnello(); cammina(); fino(()=>choosing); scegli(/Sacrifica/); fino(()=>!scene&&!G.oscuro)'); ok(g('R.acciaio.kg'),5); ok(g('G.karma+"|"+R.day+"|"+R.loc'),'-2500|31|34'); g('save(); beginReign(loadSave())'); ok(g('R.fenrir.fase+"|"+R.fenrir.cacciata'),'5|true');
 });
 test('castello oscuro: con il karma positivo Ecate caccia Astra, senza altri prezzi; da caricamento si ricomincia dalla porta',()=>{
-  const g=daEcate(300); g('fino(()=>G.oscuro); save(); beginReign(loadSave())'); ok(g('!G.oscuro&&!G.fata'),true); g('cammina()'); ok(g('G.karma+"|"+R.fenrir.cacciata+"|"+R.day+"|"+R.fenrir.fase'),'300|true|30|4'); g('fino(()=>R.fenrir.fase===5&&!scene); usaAnello(); cammina()'); ok(g('G.karma+"|"+R.day'),'800|31');
+  const g=daEcate(300); g('fino(()=>G.oscuro); save(); beginReign(loadSave())'); ok(g('!G.oscuro&&!G.fata'),true); g('cammina()'); ok(g('G.karma+"|"+R.fenrir.cacciata+"|"+R.day+"|"+R.fenrir.fase'),'300|true|30|4'); g('fino(()=>R.fenrir.fase===5&&!scene); R.acciaio.kg=25; usaAnello(); cammina(); fino(()=>choosing); scegli(/Sacrifica/); fino(()=>!scene&&!G.oscuro)'); ok(g('G.karma+"|"+R.day+"|"+R.acciaio.kg'),'800|31|0');
+  g('R.acciaio.kg=24; usaAnello(); cammina(); fino(()=>choosing); choosing(0)'); ok(g('!!choosing'),true); g('scegli(/Non sacrificare/); fino(()=>!scene&&!G.oscuro)'); ok(g('G.karma+"|"+R.day+"|"+R.acciaio.kg'),'800|32|24');
+  g('R.acciaio.kg=99; usaAnello(); cammina(); fino(()=>choosing); scegli(/Non sacrificare/); fino(()=>!scene&&!G.oscuro)'); ok(g('G.karma+"|"+R.day+"|"+R.acciaio.kg'),'800|33|99');
 });
 /* ---------- accesso dev ---------- */
 const muore="inCampo(0,3000); var w=membro(5,'guerriero','spada'); w.stato='carrozza'; G.vita=0; die(); passi(4);";

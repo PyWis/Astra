@@ -9,7 +9,7 @@
    5 · dal trono l'anello porta nel castello oscuro quando Astra vuole
    G.oscuro = il castello oscuro è in scena. Resta LOC===HALL; G.fata ferma il tempo e i comandi del regno
    ========================================================= */
-Object.assign(REGOLE,{fenrir:{kg:500,ribelliMax:25,vino:-1000,ricacciata:500,bicchiere:.2}});
+Object.assign(REGOLE,{fenrir:{kg:500,ribelliMax:25,vino:-1000,ricacciata:500,sacrificio:25,bicchiere:.2}});
 const nuovoFenrir=()=>({fase:0,bosco:null,villaggio:null,cacciata:false,bicchieri:0});
 // ogni bicchiere del vino di Ecate, per sempre: +20% ai punti mannari che arrivano ogni giorno nei villaggi (i boschi no)
 const aumentoVino=()=>R.fenrir.bicchieri*REGOLE.fenrir.bicchiere, arrivi=i=>10*Math.round(growth()*(PLACES[i].forest?1:1+aumentoVino())/10);
@@ -124,11 +124,15 @@ function* latoLuminoso(){
 }
 /* ---------- 5 · i ritorni ---------- */
 function usaAnello(){ if(faseFenrir()===5&&sulTrono()) runScene(ritornoOscuro()); }
+// essere ricacciata vale karma solo a chi sacrifica l'acciaio invisibile del castello
+function* sacrificio(){
+  const X=REGOLE.fenrir, kg=R.acciaio.kg, q=askOpts(`Ecate alza la mano. Nel tesoro hai ${kg} kg di acciaio invisibile.`,[{t:`Sacrifica ${X.sacrificio} kg di acciaio`,d:kg<X.sacrificio?`Ne servono ${X.sacrificio} kg: ne hai ${kg}.`:`Karma +${X.ricacciata}. Ecate ti caccia e perdi un giorno.`,no:kg<X.sacrificio},{t:'Non sacrificare nulla',d:'Nessun karma. Ecate ti caccia e perdi un giorno.'}]); yield q.done; return q.get()===0;
+}
 function* ritornoOscuro(){
   const X=REGOLE.fenrir; G.fata=true; seatUI(); suono('luce'); yield tween(.8,k=>{ G.anello=k; G.flash=Math.max(G.flash,k); }); G.anello=0; yield* versoIlTrono();
   if(R.fenrir.cacciata){
-    yield say('ecate','Ancora tu. Ti avevo già buttata fuori.'); yield say('astra','Conosco la strada.'); yield say('ecate','Anche il mio fulmine.');
-    yield* cacciaAstra(); addKarma(X.ricacciata,'Astra non si è piegata a Ecate'); newNight(); if(!R.done) news('Astra si è svegliata il giorno dopo, sul suo trono');
+    yield say('ecate','Ancora tu. Ti avevo già buttata fuori.'); yield say('astra','Conosco la strada.'); yield say('ecate','Anche il mio fulmine.'); const offre=yield* sacrificio();
+    yield* cacciaAstra(); if(offre){ R.acciaio.kg-=X.sacrificio; addKarma(X.ricacciata,`Il sacrificio di ${X.sacrificio} kg di acciaio invisibile`); } newNight(); if(!R.done) news('Astra si è svegliata il giorno dopo, sul suo trono');
   } else if(G.karma<0){
     yield say('ecate','Sei tornata. Il vino fa sempre questo effetto.'); yield* vino(); addKarma(X.vino,'Il vino di Ecate'); save();
     yield say('astra','Basta così. Torno a casa.'); yield say('ecate','Ci sei già, sorella.'); yield* conAnello();

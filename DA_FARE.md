@@ -36,6 +36,7 @@ Le regole sono nel README. Scelte fatte durante lo sviluppo, da cambiare se non 
 - La missione parte da sola appena Astra ha un carro speciale e non ha altre missioni speciali in corso. Finché dura, le maghe non propongono altri carri. L'ordine non si può rifiutare.
 - Il villaggio dell'anello è il più lontano dal bosco fra quelli con al massimo il 25% di ribelli, esclusi quelli del regno della Luna.
 - Il carico occupa 500 kg sul carro: Freya va a 10 km/h e sul carro del Dagda non resta posto.
+- Quando Ecate ricaccia Astra, il sacrificio dell'acciaio si può rifiutare: il giorno si perde lo stesso, ma senza karma.
 - I bicchieri di vino si sommano (+20% ciascuno sulla crescita di partenza), non scadono e non toccano i boschi.
 - Il karma a 0 conta come positivo, come nella storia della mano. Nel castello oscuro il tempo è fermo.
 
