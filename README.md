@@ -55,7 +55,7 @@ Chi ha il pugnale colpisce il primo mannaro di livello 2 e poi scappa: torna a c
 3. **Le nozze.** Una maga e il suo guerriero fisso con almeno 100 punti missione possono chiedere ad Astra di sposarli. Astra celebra il matrimonio e sceglie il cognome fra 10, metà per ciascuna delle due culture. Due famiglie non possono avere lo stesso cognome.
 4. **La casa.** Gli sposi liberano i loro posti al castello. Ogni villaggio ospita una famiglia sola: 28 in tutto.
 5. **Il livello 3.** Ci arrivano insieme, quando sono sposati ed entrambi al livello 2.
-6. **Il governo di un villaggio.** Dal trono, sulla mappa, Astra può mandare una coppia sposata a governare un villaggio. La maga diventa viceregina e il villaggio entra nel regno della Luna, con 25 ori fissi al mese. I ribelli non si azzerano: calano del 2% ogni notte, ma le scelte di Astra possono farli salire. La coppia non torna al castello.
+6. **Il governo di un villaggio.** Dal trono, sulla mappa, Astra può mandare una coppia sposata a governare un villaggio. La maga diventa viceregina e il villaggio entra nel regno della Luna, con 25 ori fissi al mese. I ribelli non si azzerano: calano del 2% ogni notte, ma salgono per le stesse cause degli altri villaggi, compresa la paura dei troppi mannari. L'imposta non conta, perché il tributo è fisso. La coppia non torna al castello.
 
 ### I carri speciali (fase 3)
 

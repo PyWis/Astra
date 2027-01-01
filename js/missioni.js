@@ -41,7 +41,7 @@ function dawnTeam(){
   if(L.length) for(const m of L){ m.raggi=Math.min(REGOLE.raggi.maga,m.raggi+rays/L.length); if(m.raggi>=REGOLE.raggi.maga-.01){ m.raggi=REGOLE.raggi.maga; m.liv=2; notes.push(`${m.nome} è una maga di livello 2, segno: ${SEGNI[m.segno]}`); } }
   for(const q of R.mis) for(const id of [q.a,q.g]){ const m=byId(id); if(m&&m.stato==='missione') m.stato='castello'; } R.mis=[]; return notes;
 }
-function fearNight(){ const L=VILLAGES.filter(v=>R.inf[v.i]>REGOLE.paura.oltre&&!inLuna(v.i)); for(const v of L) addReb(v.i,REGOLE.paura.ribelli); return L.length?`Troppi mannari: ribelli +${REGOLE.paura.ribelli}% ${L.length===1?'a '+L[0].n:`in ${L.length} villaggi`}`:''; }
+function fearNight(){ const L=VILLAGES.filter(v=>R.inf[v.i]>REGOLE.paura.oltre&&!lunaFissa(v.i)); for(const v of L) addReb(v.i,REGOLE.paura.ribelli); return L.length?`Troppi mannari: ribelli +${REGOLE.paura.ribelli}% ${L.length===1?'a '+L[0].n:`in ${L.length} villaggi`}`:''; }
 
 /* ---------- scelta della missione, sulla mappa ---------- */
 function renderMission(){

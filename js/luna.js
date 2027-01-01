@@ -14,7 +14,7 @@ Object.assign(REGOLE,{
   destino:{luna:28,debole:.5,collare:1000,spirito:-2500},
   viceregno:{tributo:25,calo:-2}});   // calo: ribelli ogni notte dove governa una coppia sposata
 const inLuna=i=>!!(R.lune&&R.lune[i]&&R.lune[i].m), inAttesa=()=>Object.keys(R.lune||{}).filter(i=>!R.lune[i].m).sort((a,b)=>R.lune[a].dal-R.lune[b].dal).map(Number)[0]??-1;
-// con il guerriero lupo i ribelli sono fissi a zero; con una coppia sposata le scelte di Astra contano ancora
+// con il guerriero lupo i ribelli sono fissi a zero; con una coppia sposata salgono e scendono come altrove
 const lunaFissa=i=>inLuna(i)&&!R.lune[i].coppia;
 const debole=r=>!!r&&R.day<((R.deboli||{})[r]||0);
 // la prima notte dopo la prossima luna piena; se la luna è piena adesso, conta quella seguente
@@ -72,7 +72,7 @@ const DIALOGHI_LUNA=[
 const DIALOGHI_COPPIA=[
   ['Benvenuta a casa nostra, Astra. {v} impara in fretta.','Ogni sera qualcuno in più ci saluta. Ogni sera un ribelle in meno.','Anche quando sbaglio io?'],
   ['Il tributo è pronto, e nessuno ha dovuto gridare.','Governare in due è più facile: quando uno perde la pazienza, l\'altro la trova.','Tenetene un po\' anche per me.'],
-  ['Ci avete sposati davanti alla Luna. Ora la Luna guarda anche {v}.','Noi li calmiamo un passo alla volta. Le vostre scelte possono ancora agitarli.','Camminerò piano.']];
+  ['Ci avete sposati davanti alla Luna. Ora la Luna guarda anche {v}.','Noi li calmiamo un passo alla volta. Ma basta poco per agitarli di nuovo.','Camminerò piano.']];
 const capoDi=i=>{ const L=R.lune&&R.lune[i]; return !L?`Capovillaggio: ${CAPI[i][0]}`:L.coppia?`Viceregina: ${L.m.nome} ${L.cognome}, con ${L.g.nome}`:L.m?`Viceregina: ${L.m.nome}, con ${L.g.nome}, ${L.g.f?'guerriera':'guerriero'} lupo`:`Capovillaggio: ${CAPI[i][0]}. ${L.g.nome} custodisce lo spirito del lupo e aspetta una maga.`; };
 function testoBranco(v){ if(!v.r) return ''; const n=CAPIBRANCO[v.r], primo=REGOLE.capobranco.dalGiorno-1, g=Math.max(primo,(R.capi||{})[v.r]||0); if(debole(v.r)) return `Mannari deboli. ${n}, il capobranco, torna dopo la luna piena, il ${fmtDate(R.deboli[v.r],false)}.`; return R.day<g?`${n}, il capobranco, ${g===primo?'si mostrerà dal':'torna il'} ${fmtDate(g,false)}.`:`${n}, il capobranco, si mostra dove ci sono almeno ${REGOLE.capobranco.puntiMin.toLocaleString('it-IT')} punti mannari.`; }
 const comeMaga=s=>({tipo:'maga',st:s,arma:null}), comeLupo=s=>({tipo:'guerriero',st:s,arma:'spada'});

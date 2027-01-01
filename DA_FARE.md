@@ -45,7 +45,7 @@ Le regole sono nel README. Scelte fatte durante lo sviluppo, da cambiare se non 
 Le regole sono nel README. Scelte fatte durante lo sviluppo, da cambiare se non convincono:
 
 - La casa la sceglie il gioco: il villaggio della maga, poi quello del guerriero, poi uno delle loro terre. Gli sposi restano disponibili per missioni e battaglie, e partono dal castello.
-- Una coppia che governa un villaggio parte subito, non costa nulla e non torna. Il villaggio diventa la sua casa: se ci vive un'altra famiglia, si scambiano. La paura dei mannari non fa salire i ribelli, perché non è una scelta di Astra.
+- Una coppia che governa un villaggio parte subito, non costa nulla e non torna. Il villaggio diventa la sua casa: se ci vive un'altra famiglia, si scambiano.
 - Togliere un guerriero fisso senza sostituirlo richiede un posto libero fra gli 8 di Astra.
 - Se una coppia viene congedata, il suo cognome e la sua casa tornano liberi.
 - Se il primo matrimonio arriva prima della fine della prima missione di Fenrir, Diana aspetta.

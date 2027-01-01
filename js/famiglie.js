@@ -55,7 +55,7 @@ function sistemaFamiglie(){ for(const {a,g} of famiglie()){ if(a.casa===undefine
 function livelloCoppia(m){ const s=byId(m.sposo); if(!s||m.liv!==2||s.liv!==2) return false; m.liv=s.liv=3; return true; }
 
 /* ---------- una coppia sposata governa un villaggio ---------- */
-// stesso effetto della viceregina con il guerriero lupo, ma i ribelli non si azzerano: calano ogni notte e risalgono per le scelte di Astra
+// stesso effetto della viceregina con il guerriero lupo, ma i ribelli non si azzerano: calano ogni notte e risalgono per tutto ciò che li fa salire altrove
 const coppieLibere=()=>famiglie().filter(f=>f.a.stato==='castello'&&f.g.stato==='castello');
 // il villaggio diventa la loro casa; se ci vive un'altra famiglia, le due si scambiano la casa
 const puoGovernare=i=>i<28&&R.loc===HOME&&!R.trip&&!R.lune[i];

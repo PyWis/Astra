@@ -379,11 +379,11 @@ test('il capovillaggio racconta l\'anima del lupo dopo l\'uccisione, e non dopo 
 });
 
 /* ---------- una coppia sposata governa un villaggio ---------- */
-test('coppia al governo: 25 ori fissi, ribelli −2% ogni notte che risalgono per le scelte di Astra, e non torna al castello',()=>{
+test('coppia al governo: 25 ori fissi, ribelli −2% ogni notte che risalgono come altrove, anche per la paura, e non torna al castello',()=>{
   const g=sposi(); g("R.coppie['1-2']=100;"+sposa+"R.loc=HOME; R.inf.fill(100); R.v[4].reb=60; R.v[4].tax=20"); ok(g('mandaCoppia(a,4)'),true);
   ok(g("inLuna(4)+'|'+lunaFissa(4)+'|'+R.v[4].reb+'|'+a.stato+'|'+w.stato+'|'+a.casa"),'true|false|60|viceregno|viceregno|4'); ok(g('mandaCoppia(a,5)'),false);
   g('R.day=10; newNight()'); ok(g('R.v[4].reb'),58); g('addReb(4,20)'); ok(g('R.v[4].reb'),78); g('R.v[4].reb=1; newNight()'); ok(g('R.v[4].reb'),0);
-  g('R.v[4].reb=50; R.day=22; var oro=R.gold; while(today()!==5) R.day++; collect()'); ok(g("(R.gold-oro)+'|'+R.v[4].reb"),'25|50'); g('R.inf[4]=50000; fearNight()'); ok(g('R.v[4].reb'),50);
+  g('R.v[4].reb=50; R.day=22; var oro=R.gold; while(today()!==5) R.day++; collect()'); ok(g("(R.gold-oro)+'|'+R.v[4].reb"),'25|50'); g('R.inf[4]=50000; fearNight()'); ok(g('R.v[4].reb'),55); g('newNight()'); ok(g('R.v[4].reb'),58);
   g('save(); beginReign(loadSave())'); ok(g("inLuna(4)+'|'+lunaFissa(4)+'|'+freeMages().length+'|'+coppieLibere().length+'|'+famiglie().length"),'true|false|0|0|1'); assert.match(g('capoDi(4)'),/^Viceregina: M1 .+, con M2$/);
   g(`R.due=null; inCampo(4,300); FIELD.foes=[]; R.saved=[]; R.due=300; runScene(meeting()); for(let i=0;i<2000&&!choosing;i++){ update(1/60); if(i%40===0) render(i/60); if(talk) nextBubble(); }`); ok(g('!!choosing&&FIELD.party.length===2'),true);
 });
