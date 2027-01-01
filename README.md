@@ -39,7 +39,7 @@ Ogni notte dura dalle 18 alle 6; un minuto di gioco dura un secondo e sulla mapp
 
 Se alle 6 in un villaggio restano mannari, la battaglia si sospende: i mannari scappano e il capovillaggio ospita Astra senza farle pagare la locanda. Alle 18 tornano gli stessi mannari con la vita piena, più quelli dei nuovi punti della notte. Il premio conta tutti i punti mannari affrontati dall'inizio della battaglia.
 
-I guerrieri con scudo o spada non si curano durante la battaglia: a vita zero si ritirano nella carrozza e tornano a combattere, con la vita piena, nel luogo successivo. Possono farlo 4 volte, poi devono dormire tre giorni al castello.
+I guerrieri con scudo o spada non si curano durante la battaglia: a vita zero si ritirano nella carrozza. Chi ha la spada torna a combattere, con la vita piena, nel luogo successivo: può farlo 4 volte, poi deve dormire tre giorni al castello. Chi ha lo scudo non ha ritorni e deve dormire subito.
 
 Da un bosco, se è troppo tardi per raggiungere un villaggio prima dell'alba, si può sempre andare a dormire nel villaggio più vicino.
 
