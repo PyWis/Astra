@@ -271,3 +271,16 @@ test('accesso dev: senza, o con la rivolta e la fine dell\'anno, il game over re
   let g=conSquadra(); g(muore); ok(g("$('devCont').classList.contains('hidden')"),true); g('devContinua()'); ok(g('G.mode'),'end'); ok(g('loadSave()'),null);
   for(const come of ['rivolta','anno']){ g=conSquadra(); g(`DEV=true; endReign('${come}'); devContinua()`); ok(g("G.mode+'|'+$('devCont').classList.contains('hidden')"),'end|true'); }
 });
+/* ---------- missioni delle maghe: ascolto e acciaio ---------- */
+const coppia="var a=membro(5,'maga',null,2), w=membro(6,'guerriero','spada'); R.gold=20; const manda=(dove,k)=>{ a.stato=w.stato='castello'; R.h=18; sel=dove; misA=5; misG=6; sendPair(k); };";
+test('ascolta i ribelli: 2 ori per il 5% in meno, il giorno dopo la coppia è di nuovo al castello',()=>{
+  const g=conSquadra(); g(`${coppia} R.v[3].reb=40; manda(3,'ascolta')`); ok(g('R.gold+"|"+R.v[3].reb+"|"+a.stato'),'18|40|missione'); const k=g('G.karma'); g('R.h=R.mis[0].h1; missionTick()'); ok(g('R.v[3].reb+"|"+R.gold'),'35|18'); ok(g('G.karma'),k); ok(g('R.coppie["5-6"]>0'),true); g('dawnTeam()'); ok(g('a.stato+w.stato+R.mis.length'),'castellocastello0');
+  g("R.v[3].reb=3; manda(3,'ascolta'); missionTick(true)"); ok(g('R.v[3].reb'),0); g("R.gold=1; R.mis=[]; manda(3,'ascolta')"); ok(g('R.mis.length+"|"+R.gold'),'0|1'); g("R.gold=4; manda(3,'curaGratis')"); ok(g('R.mis.length'),0);
+});
+test('gira per i boschi: da 2 a 10 kg che restano nel bosco finché Astra non li prende, karma +10',()=>{
+  const g=conSquadra(); g(coppia); const visti=new Set(); for(let i=0;i<300;i++) visti.add(g('R.acciaio.boschi={}; trovaAcciaio(30)')); ok([...visti].sort((x,y)=>x-y).join(),'2,3,4,5,6,7,8,9,10');
+  g("R.acciaio=nuovoAcciaio(); manda(30,'acciaio'); missionTick(true)"); const kg=g('acciaioA(30)'); ok(kg>=2&&kg<=10,true); ok(g('R.gold+"|"+R.acciaio.kg'),'15|0'); g("R.mis=[]; manda(30,'acciaio'); missionTick(true); R.mis=[]"); const tot=g('acciaioA(30)'); ok(tot>kg,true);
+  g('save(); beginReign(loadSave())'); ok(g('acciaioA(30)'),tot); g("R.loc=31; R.mount='cavallo'; R.inf[31]=0; enterPlace(); P.x=acciaioX(); passi(.2)"); ok(g('R.acciaio.kg'),0);
+  g("G.karma=0; R.loc=30; R.inf[30]=0; enterPlace(); passi(.2)"); ok(g('R.acciaio.kg'),0); g('P.x=acciaioX(); passi(.5)'); ok(g('[R.acciaio.kg,acciaioA(30),G.karma].join("|")'),`${tot}|0|10`); g('passi(1)'); ok(g('G.karma'),10);
+  g('{ const s=JSON.parse(localStorage.getItem(SAVE)); ok1=s.acciaio.kg; delete s.acciaio; beginReign(s); }'); ok(g('ok1+"|"+R.acciaio.kg'),`${tot}|0`);
+});

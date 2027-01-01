@@ -5,6 +5,7 @@
    ========================================================= */
 Object.assign(REGOLE,{
   missione:{v:3,costo:5,puntiMin:5000,ribelliMin:75,nozze:100,punti:{segno:3,elemento:2,altro:1}},
+  ascolta:{costo:2,ribelli:-5},                     // ascoltare i ribelli costa meno delle altre missioni
   cura:{gratis:{karma:50,ribelli:-10},ori:10},
   tirannia:{ribelli:{ribelli:-75,karma:-500},tassa:{ori:100,karma:-1000}},
   paura:{oltre:10000,ribelli:5},                     // villaggi troppo infestati: ribelli in più ogni giorno
@@ -13,18 +14,21 @@ Object.assign(REGOLE,{
 const ELEMENTI=['fuoco','terra','aria','acqua'], byId=id=>R.team.find(m=>m.id===id), pairKey=(a,g)=>a.id+'-'+g.id, pairPts=(a,g)=>R.coppie[pairKey(a,g)]||0;
 const affinity=(a,g)=>a.segno===g.segno?REGOLE.missione.punti.segno:a.segno%4===g.segno%4?REGOLE.missione.punti.elemento:REGOLE.missione.punti.altro;
 const freeMages=()=>R.team.filter(m=>isMaga(m)&&m.liv>1&&m.stato==='castello'&&missioneDi('dagda')?.maga!==m.id), freeWar=a=>R.team.filter(m=>!isMaga(m)&&m.stato==='castello'&&(a&&a.sposo?m.id===a.sposo:!m.sposo));
+const costoMis=k=>k==='ascolta'?REGOLE.ascolta.costo:REGOLE.missione.costo;
 let misA=null, misG=null;
 
 /* ---------- partenza, arrivo, ritorno ---------- */
 function sendPair(kind){
-  const a=byId(misA), g=byId(misG), M=REGOLE.missione, to=sel, km=dKm(CASTLE,PLACES[to]); if(!a||!g||R.gold<M.costo||R.h+km/M.v>=REGOLE.alba) return;
-  pay(M.costo); for(const m of [a,g]){ m.stato='missione'; m.prep=false; } R.mis.push({a:a.id,g:g.id,to,kind,h0:R.h,h1:R.h+km/M.v,done:false}); news(`${a.nome} e ${g.nome} partono per ${PLACES[to].n}`); misA=misG=null; updateHUD(); save(); renderPanel();
+  const a=byId(misA), g=byId(misG), M=REGOLE.missione, to=sel, km=dKm(CASTLE,PLACES[to]); if(!a||!g||R.gold<costoMis(kind)||R.h+km/M.v>=REGOLE.alba) return;
+  pay(costoMis(kind)); for(const m of [a,g]){ m.stato='missione'; m.prep=false; } R.mis.push({a:a.id,g:g.id,to,kind,h0:R.h,h1:R.h+km/M.v,done:false}); news(`${a.nome} e ${g.nome} partono per ${PLACES[to].n}`); misA=misG=null; updateHUD(); save(); renderPanel();
 }
 function missionTick(all){ if(!R||!R.mis) return; for(const q of R.mis) if(!q.done&&(all||R.h>=q.h1)) resolveMission(q); }
 function resolveMission(q){
   q.done=true; const a=byId(q.a), g=byId(q.g), n=PLACES[q.to].n, v=R.v[q.to], C=REGOLE.cura, T=REGOLE.tirannia; if(!a||!g) return; let s;
   const chg=(k,r,o)=>{ G.karma+=k; if(v&&r) addReb(q.to,r); R.gold+=o; };
   if(q.kind.startsWith('cura')){ const p=R.inf[q.to]; R.inf[q.to]=Math.round(p/20)*10; s=`${n}: punti mannari da ${p.toLocaleString('it-IT')} a ${R.inf[q.to].toLocaleString('it-IT')}`; if(q.kind==='curaGratis'){ chg(C.gratis.karma,C.gratis.ribelli,0); s+=`, karma ${signed(C.gratis.karma)}, ribelli ${signed(C.gratis.ribelli)}%`; } if(q.kind==='curaOri'){ chg(0,0,C.ori); s+=`, +${C.ori} ori`; } }
+  else if(q.kind==='ascolta'){ chg(0,REGOLE.ascolta.ribelli,0); s=`${n}: i ribelli si sentono ascoltati, ora sono al ${v.reb}%`; }
+  else if(q.kind==='acciaio'){ const kg=trovaAcciaio(q.to); s=`${n}: ${a.nome} ha trovato ${kg} kg di acciaio invisibile, Astra deve andare a prenderlo`; }
   else if(q.kind==='tirRibelli'){ chg(T.ribelli.karma,T.ribelli.ribelli,0); s=`${n} si piega: ribelli al ${v.reb}%, karma ${signed(T.ribelli.karma)}`; }
   else { chg(T.tassa.karma,0,T.tassa.ori); s=`${n} paga ${T.tassa.ori} ori, karma ${signed(T.tassa.karma)}`; }
   const k=pairKey(a,g), add=affinity(a,g), was=R.coppie[k]||0; R.coppie[k]=was+add; s+=`. ${a.nome} e ${g.nome}: +${add} punti missione`;
@@ -45,12 +49,14 @@ function renderMission(){
   box.append(el('h3','','Missione delle maghe')); const P1=t=>box.append(el('p','',t)), on=R.mis.find(q=>q.to===sel&&!q.done);
   if(on) P1(`${byId(on.a)?.nome} e ${byId(on.g)?.nome} sono in cammino: arrivo alle ${fmtHour(on.h1)}.`);
   if(R.loc!==HOME){ if(!on) P1('Le missioni si decidono dal trono.'); return; } if(on) return;
-  const inf=R.inf[sel], reb=pl.forest?0:R.v[sel].reb, canC=inf>M.puntiMin, canT=!pl.forest&&reb>=M.ribelliMin; if(!canC&&!canT){ P1(pl.forest?'Servono più di 5.000 punti mannari.':'Servono più di 5.000 punti mannari, oppure almeno il 75% di ribelli.'); return; }
+  if(acciaioA(sel)) P1(`Qui ci sono ${acciaioA(sel)} kg di acciaio invisibile: Astra deve andare a prenderli.`); if(pl.forest&&R.acciaio.kg) P1(`Acciaio invisibile recuperato: ${R.acciaio.kg} kg.`);
+  const inf=R.inf[sel], reb=pl.forest?0:R.v[sel].reb, canC=inf>M.puntiMin, canT=!pl.forest&&reb>=M.ribelliMin; canA=!pl.forest&&reb>0&&!inLuna(sel); if(!canC&&!canT&&!canA&&!pl.forest){ P1('Nessun ribelle da ascoltare, e meno di 5.000 punti mannari.'); return; }
   const A=freeMages(); if(!A.length){ P1('Serve una maga di livello 2 al castello.'); return; } if(!A.some(m=>m.id===misA)) misA=A[0].id; const a=byId(misA), W=freeWar(a); if(!W.some(m=>m.id===misG)) misG=W[0]?.id??null; const g=byId(misG);
   const chips=(L,cur,set)=>{ const d=el('div','chips'); d.append(...L.map(m=>{ const b=el('button','',m.nome+(m.liv>1?' '+GLIFI[m.segno]+'\uFE0E':'')); b.setAttribute('aria-pressed',m.id===cur); b.onclick=()=>{ set(m.id); renderPanel(); }; return b; })); box.append(d); };
   P1('Maga'); chips(A,misA,i=>{ misA=i; }); P1('Guerriero'); if(!g){ P1('Nessun guerriero libero al castello.'); return; } chips(W,misG,i=>{ misG=i; });
-  const km=dKm(CASTLE,pl), h=R.h+km/M.v, late=h>=REGOLE.alba, poor=R.gold<M.costo, known=g.liv>1; P1(`${a.sposo?'Sposati. ':''}Punti missione: ${pairPts(a,g)} / ${M.nozze}, ${known?'+'+affinity(a,g):'+?'} al giorno.`); P1(late?'Troppo lontano: non arriverebbero prima dell\'alba.':`A piedi: ${km.toFixed(1).replace('.',',')} km, arrivo alle ${fmtHour(h)}. Costo: ${M.costo} ori.`); if(poor) P1(`Servono ${M.costo} ori.`);
-  const act=(k,t,d,bad)=>{ const b=el('button','act'+(bad?' bad':'')); b.append(el('b','',t),el('span','',d)); b.disabled=late||poor; b.onclick=()=>sendPair(k); box.append(b); };
+  const km=dKm(CASTLE,pl), h=R.h+km/M.v, late=h>=REGOLE.alba, known=g.liv>1; P1(`${a.sposo?'Sposati. ':''}Punti missione: ${pairPts(a,g)} / ${M.nozze}, ${known?'+'+affinity(a,g):'+?'} al giorno.`); P1(late?'Troppo lontano: non arriverebbero prima dell\'alba.':`A piedi: ${km.toFixed(1).replace('.',',')} km, arrivo alle ${fmtHour(h)}.`);
+  const act=(k,t,d,bad)=>{ const b=el('button','act'+(bad?' bad':'')); b.append(el('b','',t),el('span','',`${d}. Costo: ${costoMis(k)} ori`)); b.disabled=late||R.gold<costoMis(k); b.onclick=()=>sendPair(k); box.append(b); };
+  if(canA) act('ascolta','Ascolta i ribelli',`Ribelli ${signed(REGOLE.ascolta.ribelli)}%`); if(pl.forest) act('acciaio','Gira per i boschi',`La maga cerca acciaio invisibile, da ${REGOLE.acciaio.min} a ${REGOLE.acciaio.max} kg. Astra va a prenderlo: karma +${REGOLE.acciaio.karma}`);
   if(canC){ if(pl.forest) act('curaBosco','Cura il bosco','Punti mannari dimezzati, nessun premio'); else { act('curaGratis','Cura gratis','Punti mannari dimezzati, karma +50, ribelli −10%'); act('curaOri','Cura per 10 ori','Punti mannari dimezzati'); } }
   if(canT){ act('tirRibelli','Schiaccia i ribelli','Ribelli −75%, karma −500',true); act('tirTassa','Tassa estrema','+100 ori, karma −1000',true); }
 }

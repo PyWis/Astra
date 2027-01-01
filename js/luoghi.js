@@ -69,7 +69,7 @@ function drawField(t){
   else { const S=STYLE[LOC.p.r]; for(const h of LOC.houses) if(vis(h.x,190)){ sprite('h'+h.i,h.x,GY-14,h.w+90,520,h.w/2+45,512,()=>{ ctx.fillStyle='rgba(0,0,0,.4)'; ell(0,0,h.w/2+22,9); h.kind==='church'?paintChurch(h,S,sd+h.i):paintHouse(h,S,sd+h.i); }); if(h.kind==='inn'){ glow(h.door,GY-70,120,'255,170,85',.4+.06*Math.sin(t*6),95); flame(h.door-42,GY-118,.8,t,2); } else if(h.kind==='house'&&h.i%2) for(let i=0;i<4;i++){ const k=(t*.09+i/4+hash(sd,h.i))%1; glow(h.x+h.w*.25+k*40,GY-h.h-120-k*100,10+k*26,'150,165,195',.17*(1-k)*Math.min(1,k*6),undefined,'source-over'); } } }
   drawTowers(); drawMates(t,true); drawTowerTops();
   for(const [i,T] of LOC.tables.entries()) if(vis(T.x+T.w/2,T.w)) sprite('p'+i,T.x,GY-T.h,T.w+60,T.h+30,22,14,()=>paintProp(T));
-  if(vis(mountX(),420)) drawMount(mountX(),GY,t); drawCavalloMaga(t); drawCarico(t);
+  if(vis(mountX(),420)) drawMount(mountX(),GY,t); drawCavalloMaga(t); drawCarico(t); drawAcciaio(t);
 }
 /* ---------- cavalcature ---------- */
 function paintHorse(war,q,M){ // M: colori diversi [manto, ombra, luce, criniera]

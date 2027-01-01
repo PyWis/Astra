@@ -25,7 +25,7 @@ function enterPlace(){
   Object.assign(P,{x:300,y:GY,vx:0,vy:0,f:1,ground:true,over:null,down:false,dash:0,dashCd:0,guard:0,guardCd:0,scansa:0,inv:1.5,off:0,auto:null}); Object.assign(G,{seated:false,view:null,free:true,circle:null,beam:null,orb:null,wolf:null,king:null,crown:null,cling:0,blue:0,parts:[],rings:[],eyes:0}); G.cam.x=halfW(); keys={}; initChains();
   document.body.classList.add('field'); $('skills').classList.remove('hidden'); $('help').classList.add('hidden');
   const n=leftCount(); if(n&&!pl.forest) for(let i=0;i<6;i++) FIELD.beasts.push(folk(pick(LOC.houses).x+rnd(-150,150),true));
-  if(!R.due) news(n?`${pl.n}: ${n===1?'un mannaro si nasconde':n+' mannari si nascondono'} qui. Esplora e trova${n===1?'lo':'li tutti'}`:`${pl.n}: nessun mannaro, per ora`); if(R.due) FIELD.after=1; avvisoBabieca(); avvisoFenrir();
+  if(!R.due) news(n?`${pl.n}: ${n===1?'un mannaro si nasconde':n+' mannari si nascondono'} qui. Esplora e trova${n===1?'lo':'li tutti'}${avvisoAcciaio()}`:`${pl.n}: nessun mannaro, per ora${avvisoAcciaio()}`); if(R.due) FIELD.after=1; avvisoBabieca(); avvisoFenrir();
 }
 // i mannari sono già tutti nel luogo, sparsi o nascosti: Astra deve trovarli
 function placePack(pack){
@@ -93,7 +93,7 @@ function updateField(dt){
   if(P.over){ P.castT-=dt; if(P.castT<=0&&!P.down) P.over=null; } if(mouse.down) cast(0,true);
   if(F.faint){ F.faint-=dt; if(F.faint<=0){ F.faint=0; gameOver(); return; } }
   if(F.after>0&&!P.down){ F.after-=dt; if(F.after<=0){ if(R.due) runScene(furtoQui()?furto():meeting()); else if(LOC.kind==='forest'){ if(!(missioneDi('freya')&&compiuta())&&!(R.loc===metaFenrir()&&carroGiusto())) runScene(spiritMeeting()); } else callMount(); } }
-  updateParty(dt); updateMates(dt); updateMount(dt);
+  updateParty(dt); updateMates(dt); updateMount(dt); updateAcciaio();
   if(G.circle){ const c=G.circle; c.t+=dt; c.k=clamp(c.t/.16,0,1); c.a=clamp(1-(c.t-.35)/.5,0,1); if(c.a<=0) G.circle=null; }
   if(F.ray&&(F.ray.t+=dt)>.42) F.ray=null;
   updateTiri(dt); updateMagie(dt);
