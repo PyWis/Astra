@@ -1,11 +1,23 @@
 /* =========================================================
    ACCIAIO INVISIBILE — la missione «Gira per i boschi»
-   La maga lo trova e lo lascia nel bosco: resta lì finché Astra non va a prenderlo di persona.
+   Dura 7 notti: la prima serve per arrivare, nelle altre sei a mezzanotte la maga trova acciaio. Si paga ogni giorno e si torna alle 6.
+   La maga lascia l'acciaio nel bosco: resta lì finché Astra non va a prenderlo di persona.
    R.acciaio = {kg: acciaio già recuperato, boschi: {luogo: kg che aspettano}}
    ========================================================= */
-Object.assign(REGOLE,{acciaio:{min:2,max:10,karma:10}});   // kg trovati a ogni missione; karma a ogni recupero, qualunque sia il peso
+Object.assign(REGOLE,{acciaio:{min:2,max:10,karma:10,notti:7,ora:24}});   // kg trovati ogni notte alle 24; karma a ogni recupero, qualunque sia il peso
 const nuovoAcciaio=()=>({kg:0,boschi:{}}), acciaioA=i=>R.acciaio.boschi[i]||0, acciaioX=()=>Math.round(LOC.w*.6);
 function trovaAcciaio(i){ const A=REGOLE.acciaio, kg=A.min+Math.floor(Math.random()*(A.max-A.min+1)); R.acciaio.boschi[i]=acciaioA(i)+kg; return kg; }
+// q = missione 'acciaio': q.dal è la notte della partenza, q.prod l'ultima notte in cui la maga ha trovato qualcosa
+const fineGiro=q=>q.dal+REGOLE.acciaio.notti, giroFinito=q=>R.day+1>=fineGiro(q);   // da chiamare all'alba, prima che il giorno cambi
+function nottataNelBosco(q,all){
+  q.dal??=R.day; if(R.day<=q.dal||q.prod===R.day||(!all&&R.h<REGOLE.acciaio.ora)) return; q.prod=R.day; const a=byId(q.a), n=PLACES[q.to].n; if(!a||!byId(q.g)) return; const kg=trovaAcciaio(q.to), s=`${a.nome} ha trovato ${kg} kg di acciaio invisibile, in tutto ${acciaioA(q.to)}`;
+  R.log.unshift({d:R.day,n,msg:s,bad:false}); R.log.length=Math.min(R.log.length,40); news(`${n}: ${s}`); save(); renderPanel();
+}
+// all'alba: i punti della coppia, poi un altro giorno da pagare oppure il ritorno. true = la coppia è tornata
+function albaNelBosco(q,notes){
+  const a=byId(q.a), g=byId(q.g); if(a&&g) notes.push(...puntiCoppia(a,g)); if(!a||!g||giroFinito(q)){ if(g&&g.liv<2) g.conMaghe=(g.conMaghe||0)+1; if(a&&g){ notes.push(`${a.nome} e ${g.nome} tornano da ${PLACES[q.to].n}`); checkLevel(g); } return true; }
+  pay(costoMis('acciaio')); notes.push(`Gira per i boschi: −${costoMis('acciaio')} ori`); return false;
+}
 const avvisoAcciaio=()=>acciaioA(R.loc)?` · ${acciaioA(R.loc)} kg di acciaio invisibile da recuperare`:'';
 function updateAcciaio(){
   const kg=LOC===HALL||!FIELD?0:acciaioA(R.loc), x=kg&&acciaioX(); if(!kg||P.down||!G.free||scene||Math.abs(P.x-x)>55) return;

@@ -1,7 +1,8 @@
 /* =========================================================
    MISSIONI DELLE MAGHE, NOZZE, RAGGI DI LUNA
    Una coppia (maga di livello 2 + guerriero) parte a piedi dal castello,
-   agisce quando arriva e la notte dopo è di nuovo al castello.
+   agisce quando arriva e alle 6 del mattino è di nuovo al castello.
+   «Gira per i boschi» dura invece una settimana (acciaio.js).
    ========================================================= */
 Object.assign(REGOLE,{
   missione:{v:3,costo:5,puntiMin:5000,ribelliMin:75,nozze:100,punti:{segno:3,elemento:2,altro:1}},
@@ -19,34 +20,39 @@ let misA=null, misG=null;
 
 /* ---------- partenza, arrivo, ritorno ---------- */
 function sendPair(kind){
-  const a=byId(misA), g=byId(misG), M=REGOLE.missione, to=sel, km=dKm(CASTLE,PLACES[to]); if(!a||!g||R.gold<costoMis(kind)||R.h+km/M.v>=REGOLE.alba) return;
-  pay(costoMis(kind)); for(const m of [a,g]){ m.stato='missione'; m.prep=false; } R.mis.push({a:a.id,g:g.id,to,kind,h0:R.h,h1:R.h+km/M.v,done:false}); news(`${a.nome} e ${g.nome} partono per ${PLACES[to].n}`); misA=misG=null; updateHUD(); save(); renderPanel();
+  const a=byId(misA), g=byId(misG), M=REGOLE.missione, to=sel, km=dKm(CASTLE,PLACES[to]); if(!a||!g||(kind!=='acciaio'&&R.gold<costoMis(kind))||R.h+km/M.v>=REGOLE.alba) return;
+  pay(costoMis(kind)); for(const m of [a,g]){ m.stato='missione'; m.prep=false; } R.mis.push({a:a.id,g:g.id,to,kind,h0:R.h,h1:R.h+km/M.v,done:false,...(kind==='acciaio'?{dal:R.day}:{})}); news(`${a.nome} e ${g.nome} partono per ${PLACES[to].n}`); misA=misG=null; updateHUD(); save(); renderPanel();
 }
-function missionTick(all){ if(!R||!R.mis) return; for(const q of R.mis) if(!q.done&&(all||R.h>=q.h1)) resolveMission(q); }
+function missionTick(all){ if(!R||!R.mis) return; for(const q of R.mis) if(q.done) continue; else if(q.kind==='acciaio') nottataNelBosco(q,all); else if(all||R.h>=q.h1) resolveMission(q); }
+// i punti di un giorno insieme; restituisce l'avviso per le nozze, se è il momento
+function puntiCoppia(a,g){
+  const k=pairKey(a,g), was=R.coppie[k]||0; R.coppie[k]=was+affinity(a,g); if(a.sposo||was>=REGOLE.missione.nozze||R.coppie[k]<REGOLE.missione.nozze) return [];
+  return [a.fisso===g.id?`${a.nome} e ${g.nome} chiedono ad Astra di sposarli`:`${a.nome} e ${g.nome} potranno sposarsi se ${g.nome} diventa il guerriero fisso di ${a.nome}`];
+}
 function resolveMission(q){
   q.done=true; const a=byId(q.a), g=byId(q.g), n=PLACES[q.to].n, v=R.v[q.to], C=REGOLE.cura, T=REGOLE.tirannia; if(!a||!g) return; let s;
   const chg=(k,r,o)=>{ G.karma+=k; if(v&&r) addReb(q.to,r); R.gold+=o; };
   if(q.kind.startsWith('cura')){ const p=R.inf[q.to]; R.inf[q.to]=Math.round(p/20)*10; s=`${n}: punti mannari da ${p.toLocaleString('it-IT')} a ${R.inf[q.to].toLocaleString('it-IT')}`; if(q.kind==='curaGratis'){ chg(C.gratis.karma,C.gratis.ribelli,0); s+=`, karma ${signed(C.gratis.karma)}, ribelli ${signed(C.gratis.ribelli)}%`; } if(q.kind==='curaOri'){ chg(0,0,C.ori); s+=`, +${C.ori} ori`; } }
   else if(q.kind==='ascolta'){ chg(0,REGOLE.ascolta.ribelli,0); s=`${n}: i ribelli si sentono ascoltati, ora sono al ${v.reb}%`; }
-  else if(q.kind==='acciaio'){ const kg=trovaAcciaio(q.to); s=`${n}: ${a.nome} ha trovato ${kg} kg di acciaio invisibile, Astra deve andare a prenderlo`; }
   else if(q.kind==='tirRibelli'){ chg(T.ribelli.karma,T.ribelli.ribelli,0); s=`${n} si piega: ribelli al ${v.reb}%, karma ${signed(T.ribelli.karma)}`; }
   else { chg(T.tassa.karma,0,T.tassa.ori); s=`${n} paga ${T.tassa.ori} ori, karma ${signed(T.tassa.karma)}`; }
-  const k=pairKey(a,g), add=affinity(a,g), was=R.coppie[k]||0; R.coppie[k]=was+add; s+=`. ${a.nome} e ${g.nome}: +${add} punti missione`; if(g.liv<2) g.conMaghe=(g.conMaghe||0)+1;
-  if(!a.sposo&&was<REGOLE.missione.nozze&&R.coppie[k]>=REGOLE.missione.nozze) s+=a.fisso===g.id?'. Chiedono ad Astra di sposarli':`. Potranno sposarsi se ${g.nome} diventa il guerriero fisso di ${a.nome}`;
+  const nozze=puntiCoppia(a,g); s+=`. ${a.nome} e ${g.nome}: +${affinity(a,g)} punti missione`; if(g.liv<2) g.conMaghe=(g.conMaghe||0)+1;
+  if(nozze.length) s+='. '+nozze[0];
   R.log.unshift({d:R.day,n,msg:s.replace(n+': ','').replace(n+' ',''),bad:q.kind.startsWith('tir')}); R.log.length=Math.min(R.log.length,40); news(s,q.kind.startsWith('tir')); updateHUD(); checkLevel(g); save(); renderPanel();
 }
 // chiamata all'alba: raggi divisi fra le maghe al castello, coppie di ritorno, paura nei villaggi
 function dawnTeam(){
   missionTick(true); const notes=[], rays=raysTonight()+(R.raggi||0), L=R.team.filter(m=>isMaga(m)&&m.liv<2&&m.stato==='castello'); R.raggi=0;
   if(L.length) for(const m of L){ m.raggi=Math.min(REGOLE.raggi.maga,m.raggi+rays/L.length); if(m.raggi>=REGOLE.raggi.maga-.01){ m.raggi=REGOLE.raggi.maga; m.liv=2; notes.push(`${m.nome} è una maga di livello 2, segno: ${SEGNI[m.segno]}`); } }
-  for(const q of R.mis) for(const id of [q.a,q.g]){ const m=byId(id); if(m&&m.stato==='missione') m.stato='castello'; } R.mis=[]; return notes;
+  const restano=R.mis.filter(q=>q.kind==='acciaio'&&!q.done&&!albaNelBosco(q,notes)); for(const q of R.mis) if(!restano.includes(q)) for(const id of [q.a,q.g]){ const m=byId(id); if(m&&m.stato==='missione') m.stato='castello'; } R.mis=restano; return notes;
 }
 function fearNight(){ const L=VILLAGES.filter(v=>R.inf[v.i]>REGOLE.paura.oltre&&!lunaFissa(v.i)); for(const v of L) addReb(v.i,REGOLE.paura.ribelli); return L.length?`Troppi mannari: ribelli +${REGOLE.paura.ribelli}% ${L.length===1?'a '+L[0].n:`in ${L.length} villaggi`}`:''; }
 
 /* ---------- scelta della missione, sulla mappa ---------- */
 function renderMission(){
   const box=$('missBox'), M=REGOLE.missione, pl=PLACES[sel]; box.replaceChildren(); box.classList.toggle('hidden',sel===HOME||(!R.team.some(isMaga)&&!R.mis.length)); if(sel===HOME) return;
-  box.append(el('h3','','Missione delle maghe')); const P1=t=>box.append(el('p','',t)), on=R.mis.find(q=>q.to===sel&&!q.done);
+  box.append(el('h3','','Missione delle maghe')); const P1=t=>box.append(el('p','',t)), on=R.mis.find(q=>q.to===sel&&!q.done&&q.kind!=='acciaio'), giro=R.mis.find(q=>q.to===sel&&!q.done&&q.kind==='acciaio');
+  if(giro) P1(`${byId(giro.a)?.nome} e ${byId(giro.g)?.nome} girano per i boschi: tornano il ${fmtDate(fineGiro(giro),false)} alle 6. Costo: ${costoMis('acciaio')} ori al giorno.`);
   if(on) P1(`${byId(on.a)?.nome} e ${byId(on.g)?.nome} sono in cammino: arrivo alle ${fmtHour(on.h1)}.`);
   if(R.loc!==HOME){ if(!on) P1('Le missioni si decidono dal trono.'); return; } if(on) return;
   if(acciaioA(sel)) P1(`Qui ci sono ${acciaioA(sel)} kg di acciaio invisibile: Astra deve andare a prenderli.`); if(pl.forest&&R.acciaio.kg) P1(`Acciaio invisibile recuperato: ${R.acciaio.kg} kg.`);
@@ -55,12 +61,12 @@ function renderMission(){
   const chips=(L,cur,set)=>{ const d=el('div','chips'); d.append(...L.map(m=>{ const b=el('button','',m.nome+(m.liv>1?' '+GLIFI[m.segno]+'\uFE0E':'')); b.setAttribute('aria-pressed',m.id===cur); b.onclick=()=>{ set(m.id); renderPanel(); }; return b; })); box.append(d); };
   P1('Maga'); chips(A,misA,i=>{ misA=i; }); P1('Guerriero'); if(!g){ P1(a.sposo||a.fisso?`${byId(a.sposo||a.fisso)?.nome} non è al castello.`:'Nessun guerriero libero al castello.'); return; } chips(W,misG,i=>{ misG=i; });
   const km=dKm(CASTLE,pl), h=R.h+km/M.v, late=h>=REGOLE.alba, known=g.liv>1; P1(`${a.sposo?'Sposati. ':''}Punti missione: ${pairPts(a,g)} / ${M.nozze}, ${known?'+'+affinity(a,g):'+?'} al giorno.`); P1(late?'Troppo lontano: non arriverebbero prima dell\'alba.':`A piedi: ${km.toFixed(1).replace('.',',')} km, arrivo alle ${fmtHour(h)}.`);
-  const act=(k,t,d,bad)=>{ const b=el('button','act'+(bad?' bad':'')); b.append(el('b','',t),el('span','',`${d}. Costo: ${costoMis(k)} ori`)); b.disabled=late||R.gold<costoMis(k); b.onclick=()=>sendPair(k); box.append(b); };
-  if(canA) act('ascolta','Ascolta i ribelli',`Ribelli ${signed(REGOLE.ascolta.ribelli)}%`); if(pl.forest) act('acciaio','Gira per i boschi',`La maga cerca acciaio invisibile, da ${REGOLE.acciaio.min} a ${REGOLE.acciaio.max} kg. Astra va a prenderlo: karma +${REGOLE.acciaio.karma}`);
+  const act=(k,t,d,bad)=>{ const giorni=k==='acciaio'; const b=el('button','act'+(bad?' bad':'')); b.append(el('b','',t),el('span','',`${d}. Costo: ${costoMis(k)} ori${giorni?' al giorno':''}`)); b.disabled=late||(!giorni&&R.gold<costoMis(k)); b.onclick=()=>sendPair(k); box.append(b); };
+  if(canA) act('ascolta','Ascolta i ribelli',`Ribelli ${signed(REGOLE.ascolta.ribelli)}%`); if(pl.forest&&!giro) act('acciaio','Gira per i boschi',`Una settimana: tornano il ${fmtDate(R.day+REGOLE.acciaio.notti,false)} alle 6. Dalla seconda notte, alle 24, la maga trova da ${REGOLE.acciaio.min} a ${REGOLE.acciaio.max} kg di acciaio invisibile. Astra va a prenderlo: karma +${REGOLE.acciaio.karma}`);
   if(canC){ if(pl.forest) act('curaBosco','Cura il bosco','Punti mannari dimezzati, nessun premio'); else { act('curaGratis','Cura gratis','Punti mannari dimezzati, karma +50, ribelli −10%'); act('curaOri','Cura per 10 ori','Punti mannari dimezzati'); } }
   if(canT){ act('tirRibelli','Schiaccia i ribelli','Ribelli −75%, karma −500',true); act('tirTassa','Tassa estrema','+100 ori, karma −1000',true); }
 }
-function drawPairs(t){ for(const q of R.mis){ const b=PLACES[q.to], k=clamp((R.h-q.h0)/(q.h1-q.h0),0,1), x=lerp(CASTLE.x,b.x,k)+(k>=1?-24:0), y=lerp(CASTLE.y,b.y,k)+(k>=1?8:0), f=b.x>=CASTLE.x?1:-1; if(k<1){ ctx.strokeStyle='rgba(90,40,150,.8)'; ctx.lineWidth=2.4; ctx.setLineDash([2,7]); line(x,y,b.x,b.y); ctx.setLineDash([]); } glow(x,y-9,30,'190,150,255',.75); ctx.strokeStyle='#1a1630'; ctx.lineWidth=1; for(const [o,c,r] of [[-5,'#4a3a9a','#e4ecfb'],[6,'#8a4a34','#3a2418']]){ const s=k<1?Math.abs(Math.sin(t*7+o))*1.6:0; ctx.save(); ctx.translate(x+o*f,y-s); fillPoly([[-4.6,2],[-2.4,-10],[2.4,-10],[4.6,2]],c); ctx.stroke(); ctx.fillStyle='#e8c9b4'; ell(0,-13,2.9,3.2); ctx.fillStyle=r; ctx.beginPath(); ctx.arc(0,-14,3.4,Math.PI,TAU); ctx.fill(); ctx.restore(); } } }
+function drawPairs(t){ for(const q of R.mis){ const b=PLACES[q.to], k=q.dal<R.day?1:clamp((R.h-q.h0)/(q.h1-q.h0),0,1), x=lerp(CASTLE.x,b.x,k)+(k>=1?-24:0), y=lerp(CASTLE.y,b.y,k)+(k>=1?8:0), f=b.x>=CASTLE.x?1:-1; if(k<1){ ctx.strokeStyle='rgba(90,40,150,.8)'; ctx.lineWidth=2.4; ctx.setLineDash([2,7]); line(x,y,b.x,b.y); ctx.setLineDash([]); } glow(x,y-9,30,'190,150,255',.75); ctx.strokeStyle='#1a1630'; ctx.lineWidth=1; for(const [o,c,r] of [[-5,'#4a3a9a','#e4ecfb'],[6,'#8a4a34','#3a2418']]){ const s=k<1?Math.abs(Math.sin(t*7+o))*1.6:0; ctx.save(); ctx.translate(x+o*f,y-s); fillPoly([[-4.6,2],[-2.4,-10],[2.4,-10],[4.6,2]],c); ctx.stroke(); ctx.fillStyle='#e8c9b4'; ell(0,-13,2.9,3.2); ctx.fillStyle=r; ctx.beginPath(); ctx.arc(0,-14,3.4,Math.PI,TAU); ctx.fill(); ctx.restore(); } } }
 
 /* ---------- nozze ---------- */
 NAMES.maga=''; NAMES.sposo='';

@@ -75,10 +75,23 @@ const DIALOGHI_COPPIA=[
   ['Ci avete sposati davanti alla Luna. Ora la Luna guarda anche {v}.','Noi li calmiamo un passo alla volta. Ma basta poco per agitarli di nuovo.','Camminerò piano.']];
 const capoDi=i=>{ const L=R.lune&&R.lune[i]; return !L?`Capovillaggio: ${CAPI[i][0]}`:L.coppia?`Viceregina: ${L.m.nome} ${L.cognome}, con ${L.g.nome}`:L.m?`Viceregina: ${L.m.nome}, con ${L.g.nome}, ${L.g.f?'guerriera':'guerriero'} lupo`:`Capovillaggio: ${CAPI[i][0]}. ${L.g.nome} custodisce lo spirito del lupo e aspetta una maga.`; };
 function testoBranco(v){ if(!v.r) return ''; const n=CAPIBRANCO[v.r], primo=REGOLE.capobranco.dalGiorno-1, g=Math.max(primo,(R.capi||{})[v.r]||0); if(debole(v.r)) return `Mannari deboli. ${n}, il capobranco, torna dopo la luna piena, il ${fmtDate(R.deboli[v.r],false)}.`; return R.day<g?`${n}, il capobranco, ${g===primo?'si mostrerà dal':'torna il'} ${fmtDate(g,false)}.`:`${n}, il capobranco, si mostra dove ci sono almeno ${REGOLE.capobranco.puntiMin.toLocaleString('it-IT')} punti mannari.`; }
-const comeMaga=s=>({tipo:'maga',st:s,arma:null}), comeLupo=s=>({tipo:'guerriero',st:s,arma:'spada'});
+const comeMaga=s=>({tipo:'maga',st:s,arma:null}), comeRegina=s=>({...comeMaga(s),regina:true}), comeLupo=s=>({tipo:'guerriero',st:s,arma:'spada'});
 function drawLupo(s,x,f,n,u=''){ if(s.sposo){ drawMember({tipo:'guerriero',st:s,arma:s.arma},x,GY,f,n,false,u); return; } drawMember(comeLupo(s),x,GY,f,n,false,u); glow(x+f*9,GY-102,15,'255,70,40',.85); glow(x,GY-60,70,'150,100,255',.22); }
 function drawViceregno(t){ // vivono nel villaggio, accanto alla locanda
   const L=R.lune&&R.lune[R.loc], F=FIELD; if(!L||F.party) return; const x=(LOC.inn?LOC.inn.x:900)+150; if(Math.abs(x-G.cam.x)>halfW()+200) return;
-  drawLupo(L.g,x+62,-1,-1); if(L.m) drawMember(comeMaga(L.m),x,GY,-1,-1,false); ctx.textAlign='center'; ctx.font='700 15px "Cormorant Garamond",Georgia,serif'; ctx.lineWidth=3.4; ctx.strokeStyle='rgba(6,8,16,.85)'; ctx.fillStyle='#e6dcff';
+  drawLupo(L.g,x+62,-1,-1); if(L.m) drawMember(comeRegina(L.m),x,GY,-1,-1,false); ctx.textAlign='center'; ctx.font='700 15px "Cormorant Garamond",Georgia,serif'; ctx.lineWidth=3.4; ctx.strokeStyle='rgba(6,8,16,.85)'; ctx.fillStyle='#e6dcff';
   for(const [s,q,y] of [[L.g.nome,x+62,GY-140],...(L.m?[[`${L.m.nome}, viceregina`,x,GY-160]]:[])]){ ctx.strokeText(s,q,y); ctx.fillText(s,q,y); }
+}
+
+// la viceregina: le vesti di Astra, colorate, e una coroncina d'argento
+const VESTI_REGINA=[[226,92,112],[86,176,140],[168,112,226],[74,148,226],[236,160,72],[222,104,178]], PELLE_OMBRA=['#b59680','#9c7658','#7f553a','#c4a996'], CAPELLI_REGINA=['neri','castani','rossi','biondi','grigi'];
+function paintCoroncina(){ ctx.fillStyle=lin(-6,0,6,0,'#8793a8','#f4f8ff','#aab6ca','#dfe7f3'); fillPoly([[-6,1],[-6.2,-2.6],[-3.4,-1.2],[-2.4,-4.2],[0,-1.4],[0,-6.4],[1.2,-1.4],[3.2,-4.2],[3.8,-1.2],[6.2,-2.6],[6,1]]); ctx.fillStyle='#ffffff'; for(const [x,y] of [[-6.2,-2.9],[-2.4,-4.6],[0,-6.9],[3.2,-4.6],[6.2,-2.9]]) ell(x,y,.75,.75); ctx.fillStyle='#8fd0ff'; ell(.3,-.6,.95,.95); }
+function paintViceregina(w,p){
+  const s=skel(p), old=trial, da=(a,n,sx,sy)=>Array.from({length:n},(_,i)=>[a[0]-i*sx,a[1]+i*sy]); abito={veste:VESTI_REGINA[w.o%6],pelle:[SKIN[w.s],PELLE_OMBRA[w.s]]}; trial={stile:'sciolti',tinta:CAPELLI_REGINA[w.c]||'castani'};
+  try{ paintAstra(p,{hair:da(hairAt(s.hd),8,1,4.2),cape:da(s.at(17,-3),6,2,7.4),skirt:da(s.at(1,-4.6),5,.8,5.9)},0,false); ctx.save(); ctx.translate(s.hd.x-.7,s.hd.y-5.9); ctx.rotate(-.14+p.lean*.35); ctx.scale(.82,.9); paintCoroncina(); ctx.restore(); } finally{ abito=null; trial=old; }
+}
+// sulla mappa, a sinistra del testo del villaggio
+function ritrattoViceregina(i){
+  const c=$('vRitratto'), L=i<28&&R.lune[i], m=L&&L.m; c.classList.toggle('hidden',!m); if(!m) return; const k=DPR*2, o=ctx; c.width=92*k; c.height=168*k; ctx=c.getContext('2d');
+  try{ ctx.setTransform(k*.98,0,0,k*.98,c.width/2+9*k,c.height-9*k); glow(0,-70,80,'190,160,255',.45); ctx.fillStyle='rgba(0,0,0,.4)'; ell(0,1,24,4); rimmed(0,0,60,160,60,8,'rgba(225,210,255,.85)',k,()=>{ ctx.scale(2,2); paintViceregina(m,UMORE['']); }); } finally{ ctx=o; }
 }

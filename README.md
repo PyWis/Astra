@@ -57,6 +57,8 @@ Chi ha il pugnale colpisce il primo mannaro di livello 2 e poi scappa: torna a c
 5. **Il livello 3.** Ci arrivano insieme, quando sono sposati ed entrambi al livello 2.
 6. **Il governo di un villaggio.** Dal trono, sulla mappa, Astra può mandare una coppia sposata a governare un villaggio. La maga diventa viceregina e il villaggio entra nel regno della Luna, con 25 ori fissi al mese. I ribelli non si azzerano: calano del 2% ogni notte, ma salgono per le stesse cause degli altri villaggi, compresa la paura dei troppi mannari. L'imposta non conta, perché il tributo è fisso. La coppia non torna al castello.
 
+Ogni viceregina porta vesti come quelle di Astra, ma colorate, e una coroncina d'argento. Il suo ritratto è nel pannello della mappa, a sinistra del testo.
+
 ### I carri speciali (fase 3)
 
 Con i sei collari, l'ultima maga di livello 1 arrivata al castello propone un carro. Astra può farla aspettare: la maga lo richiede a ogni ritorno al castello. Dopo il primo carro, a ogni luna piena una maga di livello 1 propone quelli che mancano.
@@ -112,6 +114,7 @@ Dalle nozze con Astra in poi Fenrir è un guerriero, alto 1,3 volte Astra, e sta
 
 - **Karma:** sale aiutando senza compenso e scende con la forza. Sotto −1000 Astra non può usare la Cura.
 - **Ori:** servono per cavalcature, locande, reclute, missioni e pozioni. Arrivano da imposte e compensi.
+- **Debiti:** le spese di ogni giorno (cavalcature, locande, «Gira per i boschi») si pagano anche senza ori, e il tesoro può andare sotto zero. Alle 6 del mattino il karma scende di quanti ori mancano, ogni giorno finché resta il debito. Gli acquisti, come reclute e pozioni, richiedono invece di avere gli ori.
 - **Ribelli:** ogni villaggio ha la sua percentuale. Dal 75% può rifiutare le imposte, dal 90% le rifiuta sempre.
 
 | Come far scendere i ribelli | Ribelli | Prezzo |
@@ -130,7 +133,7 @@ Dalle nozze con Astra in poi Fenrir è un guerriero, alto 1,3 volte Astra, e sta
 
 ### Gira per i boschi
 
-È una missione delle maghe che si sceglie selezionando un bosco. La maga trova da 2 a 10 kg di acciaio invisibile e li lascia lì; costa 5 ori, come le altre missioni. Astra deve andare nel bosco a prenderlo: ogni recupero vale karma +10. I chili disponibili si leggono sul forziere del tesoro, nel corridoio accanto al trono. L'acciaio aspetta, e più missioni nello stesso bosco si sommano.
+È una missione delle maghe che si sceglie selezionando un bosco. Dura una settimana: la coppia torna alle 6 del mattino, dopo sette notti. La prima notte serve per arrivare; in ognuna delle altre sei, alle 24, la maga trova da 2 a 10 kg di acciaio invisibile e li lascia lì. Costa 5 ori al giorno, 35 in tutto: i primi alla partenza, gli altri ogni mattina. Ogni giorno la coppia guadagna i suoi punti missione. Astra deve andare nel bosco a prenderlo: ogni recupero vale karma +10. I chili disponibili si leggono sul forziere del tesoro, nel corridoio accanto al trono. L'acciaio aspetta, e più missioni nello stesso bosco si sommano.
 
 ### L'officina
 

@@ -78,7 +78,7 @@ function renderPanel(){
   if(!mapOpen) return; const v=PLACES[sel], here=sel===R.loc, inf=sel===HOME?0:R.inf[sel]+(here?leftPoints():0);
   $('vName').textContent=v.n; const kmC=dKm(v,CASTLE).toFixed(1).replace('.',',');
   $('vReg').textContent=v.castle?'Il trono di Astra, al centro della valle':v.forest?`Bosco · ${kmC} km dal castello`:`${REGIONS[v.r].n}, a ${REGIONS[v.r].a} · ${kmC} km dal castello`;
-  $('vCapo').textContent=sel<28?capoDi(sel)+(famigliaA(sel)&&!R.lune[sel]?.coppia?` Qui vive la famiglia ${famigliaA(sel).a.cognome||'di '+famigliaA(sel).a.nome}.`:''):sel<HOME&&(R.visti||[]).includes(sel-28)?`Qui vive ${SIGNORE[sel-28].un}.`:''; $('vBranco').textContent=testoBranco(v); renderParty(); renderMission(); renderViceregno();
+  $('vCapo').textContent=sel<28?capoDi(sel)+(famigliaA(sel)&&!R.lune[sel]?.coppia?` Qui vive la famiglia ${famigliaA(sel).a.cognome||'di '+famigliaA(sel).a.nome}.`:''):sel<HOME&&(R.visti||[]).includes(sel-28)?`Qui vive ${SIGNORE[sel-28].un}.`:''; $('vBranco').textContent=testoBranco(v); ritrattoViceregina(sel); renderParty(); renderMission(); renderViceregno();
   $('infRow').classList.toggle('hidden',!!v.castle); $('vInf').textContent=inf.toLocaleString('it-IT');
   $('mounts').classList.toggle('hidden',R.loc!==HOME||here); Object.keys(REGOLE.cavalcature).forEach((k,i)=>{ const b=$('mounts').children[i]; b.setAttribute('aria-pressed',R.pick===k); b.classList.toggle('hidden',!haCavalcatura(k)); }); for(const b of $('mounts').children) b.disabled=!!R.trip;
   if(here){ $('goBtn').classList.add('hidden'); $('goTxt').textContent=v.castle?'Astra è qui. Scegli un villaggio o un bosco da raggiungere.':'Astra è qui.'; }
@@ -100,10 +100,11 @@ function renderList(){
 }
 $('allBtn').onclick=()=>{ const t=R.v[sel].tax; R.v.forEach(v=>v.tax=t); save(); renderPanel(); };
 let barKey='';
+const oriTxt=()=>`${R.gold<0?'−':''}${Math.abs(R.gold)} ori`;
 function updateBar(){ if(!R) return; const left=LOC===HALL?-1:leftCount(), s=`${R.day}|${fmtHour(R.h)}|${R.gold}|${G.karma}|${G.vita}|${left}|${R.loc}|${mapOpen}`; if(s===barKey) return; barKey=s;
-  $('hDate').textContent=fmtDate(R.day); $('hMoon').textContent=`${fmtHour(R.h)} · ${moonName()}`; $('gVal').textContent=R.gold+' ori';
+  $('hDate').textContent=fmtDate(R.day); $('hMoon').textContent=`${fmtHour(R.h)} · ${moonName()}`; $('gVal').textContent=oriTxt(); $('gVal').style.color=R.gold<0?'#ff9d8a':'var(--gold)';
   $('foeRow').classList.toggle('hidden',left<0); if(left>=0){ $('foeN').textContent=PLACES[R.loc].n; $('fVal').textContent=left?`${left} mannar${left===1?'o':'i'}`:/^Selva/.test(PLACES[R.loc].n)?'libera':'libero'; }
-  $('mDate').textContent=`Notte del ${fmtDate(R.day)}`; $('mHour').textContent=fmtHour(R.h); $('mMoon').textContent=moonName(); $('mGold').textContent=R.gold+' ori'; $('mKar').textContent=signed(G.karma); $('nBar').style.width=(R.h-18)/12*100+'%';
+  $('mDate').textContent=`Notte del ${fmtDate(R.day)}`; $('mHour').textContent=fmtHour(R.h); $('mMoon').textContent=moonName(); $('mGold').textContent=oriTxt(); $('mGold').style.color=R.gold<0?'#ff9d8a':''; $('mKar').textContent=signed(G.karma); $('nBar').style.width=(R.h-18)/12*100+'%';
   const rif=rifugio(); $('spD').disabled=!nightOver()&&rif<0; $('spD').textContent=rif>=0?`Vai a dormire a ${PLACES[rif].n}`:R.loc===HOME?'Dormi fino a domani':'Dormi in locanda · 1 oro'; }
 $('spD').onclick=sleep; $('goBtn').onclick=depart;
 $('mapBtn').onclick=()=>{ $('mapBtn').blur(); useAct('click'); }; $('mapX').onclick=closeMap; $('reignBtn').onclick=()=>beginReign(null);
