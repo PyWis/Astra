@@ -4,7 +4,7 @@
    La maga lascia l'acciaio nel bosco: resta lì finché Astra non va a prenderlo di persona.
    R.acciaio = {kg: acciaio già recuperato, boschi: {luogo: kg che aspettano}}
    ========================================================= */
-Object.assign(REGOLE,{acciaio:{min:2,max:10,karma:10,notti:7,ora:24}});   // kg trovati ogni notte alle 24; karma a ogni recupero, qualunque sia il peso
+Object.assign(REGOLE,{acciaio:{min:3,max:12,karma:10,notti:7,ora:24}});   // kg trovati ogni notte alle 24; karma a ogni recupero, qualunque sia il peso
 const nuovoAcciaio=()=>({kg:0,boschi:{}}), acciaioA=i=>R.acciaio.boschi[i]||0, acciaioX=()=>Math.round(LOC.w*.6);
 function trovaAcciaio(i){ const A=REGOLE.acciaio, kg=A.min+Math.floor(Math.random()*(A.max-A.min+1)); R.acciaio.boschi[i]=acciaioA(i)+kg; return kg; }
 // q = missione 'acciaio': q.dal è la notte della partenza, q.prod l'ultima notte in cui la maga ha trovato qualcosa

@@ -133,7 +133,7 @@ Dalle nozze con Astra in poi Fenrir è un guerriero, alto 1,3 volte Astra, e sta
 
 ### Gira per i boschi
 
-È una missione delle maghe che si sceglie selezionando un bosco. Dura una settimana: la coppia torna alle 6 del mattino, dopo sette notti. La prima notte serve per arrivare; in ognuna delle altre sei, alle 24, la maga trova da 2 a 10 kg di acciaio invisibile e li lascia lì. Costa 5 ori al giorno, 35 in tutto: i primi alla partenza, gli altri ogni mattina. Ogni giorno la coppia guadagna i suoi punti missione. Astra deve andare nel bosco a prenderlo: ogni recupero vale karma +10. I chili disponibili si leggono sul forziere del tesoro, nel corridoio accanto al trono. L'acciaio aspetta, e più missioni nello stesso bosco si sommano.
+È una missione delle maghe che si sceglie selezionando un bosco. Dura una settimana: la coppia torna alle 6 del mattino, dopo sette notti. La prima notte serve per arrivare; in ognuna delle altre sei, alle 24, la maga trova da 3 a 12 kg di acciaio invisibile e li lascia lì. Costa 5 ori al giorno, 35 in tutto: i primi alla partenza, gli altri ogni mattina. Ogni giorno la coppia guadagna i suoi punti missione. Astra deve andare nel bosco a prenderlo: ogni recupero vale karma +10. I chili disponibili si leggono sul forziere del tesoro, nel corridoio accanto al trono. L'acciaio aspetta, e più missioni nello stesso bosco si sommano.
 
 ### L'officina
 
