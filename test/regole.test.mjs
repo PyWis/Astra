@@ -279,9 +279,9 @@ test('ascolta i ribelli: 2 ori per il 5% in meno, il giorno dopo la coppia è di
   const g=conSquadra(); g(`${coppia} R.v[3].reb=40; manda(3,'ascolta')`); ok(g('R.gold+"|"+R.v[3].reb+"|"+a.stato'),'18|40|missione'); const k=g('G.karma'); g('R.h=R.mis[0].h1; missionTick()'); ok(g('R.v[3].reb+"|"+R.gold'),'35|18'); ok(g('G.karma'),k); ok(g('R.coppie["5-6"]>0'),true); g('dawnTeam()'); ok(g('a.stato+w.stato+R.mis.length'),'castellocastello0');
   g("R.v[3].reb=3; manda(3,'ascolta'); missionTick(true)"); ok(g('R.v[3].reb'),0); g("R.gold=1; R.mis=[]; manda(3,'ascolta')"); ok(g('R.mis.length+"|"+R.gold'),'0|1'); g("R.gold=4; manda(3,'curaGratis')"); ok(g('R.mis.length'),0);
 });
-test('gira per i boschi: da 2 a 10 kg che restano nel bosco finché Astra non li prende, karma +10',()=>{
-  const g=conSquadra(); g(coppia); const visti=new Set(); for(let i=0;i<300;i++) visti.add(g('R.acciaio.boschi={}; trovaAcciaio(30)')); ok([...visti].sort((x,y)=>x-y).join(),'2,3,4,5,6,7,8,9,10');
-  g("R.acciaio=nuovoAcciaio(); manda(30,'acciaio'); missionTick(true)"); const kg=g('acciaioA(30)'); ok(kg>=2&&kg<=10,true); ok(g('R.gold+"|"+R.acciaio.kg'),'15|0'); g("R.mis=[]; manda(30,'acciaio'); missionTick(true); R.mis=[]"); const tot=g('acciaioA(30)'); ok(tot>kg,true);
+test('gira per i boschi: da 3 a 12 kg che restano nel bosco finché Astra non li prende, karma +10',()=>{
+  const g=conSquadra(); g(coppia); const visti=new Set(); for(let i=0;i<300;i++) visti.add(g('R.acciaio.boschi={}; trovaAcciaio(30)')); ok([...visti].sort((x,y)=>x-y).join(),'3,4,5,6,7,8,9,10,11,12');
+  const kg=g('R.acciaio=nuovoAcciaio(); trovaAcciaio(30)'); g('trovaAcciaio(30)'); const tot=g('acciaioA(30)'); ok(tot>kg,true);
   g('save(); beginReign(loadSave())'); ok(g('acciaioA(30)'),tot); g("R.loc=31; R.mount='cavallo'; R.inf[31]=0; enterPlace(); P.x=acciaioX(); passi(.2)"); ok(g('R.acciaio.kg'),0);
   g("G.karma=0; R.loc=30; R.inf[30]=0; enterPlace(); passi(.2)"); ok(g('R.acciaio.kg'),0); g('P.x=acciaioX(); passi(.5)'); ok(g('[R.acciaio.kg,acciaioA(30),G.karma].join("|")'),`${tot}|0|10`); g('passi(1)'); ok(g('G.karma'),10);
   g('{ const s=JSON.parse(localStorage.getItem(SAVE)); ok1=s.acciaio.kg; delete s.acciaio; beginReign(s); }'); ok(g('ok1+"|"+R.acciaio.kg'),`${tot}|0`);
@@ -417,4 +417,24 @@ test('la mano con il karma negativo: Fenrir ringhia, si può rinunciare; altrime
 });
 test('un matrimonio celebrato prima della missione di Fenrir non va perso quando la missione comincia',()=>{
   const g=conFenrir(); g('R.fenrir.nozze=true; R.carri.avuti=["apollo"]; for(let i=28;i<34;i++) R.inf[i]=300; fino(()=>R.fenrir.fase===1,30)'); ok(g('R.fenrir.fase+"|"+R.fenrir.nozze'),'1|true');
+});
+
+/* ---------- «Gira per i boschi» dura una settimana; il tesoro va sotto zero ---------- */
+test('gira per i boschi: 7 notti, acciaio alle 24 dalla seconda, 5 ori al giorno, ritorno alle 6',()=>{
+  const g=conSquadra(); g(`${coppia} R.gold=100; R.day=10; G.talked=true; R.carri.chiedi=false; R.ricordo=10; R.inf.fill(0); R.v.forEach(v=>v.tax=0); const notte=()=>{ R.h=23.9; missionTick(); const p=acciaioA(30); R.h=24; missionTick(); missionTick(); const d=acciaioA(30)-p; R.ricordo=R.day+1; newNight(); return d; }; manda(30,'acciaio')`); ok(g('R.gold+"|"+R.mis.length+"|"+fineGiro(R.mis[0])'),'95|1|17');
+  ok(g('notte()'),0); ok(g('R.day+"|"+R.gold+"|"+a.stato+"|"+statoTxt(a)'),`11|90|missione|Nei boschi fino al ${g('fmtDate(17,false)')}`); g('save(); beginReign(loadSave()); a=byId(5); w=byId(6)');
+  for(let i=0;i<5;i++){ const kg=g('notte()'); ok(kg>=3&&kg<=12,true); ok(g('a.stato+w.stato'),'missionemissione'); } ok(g('R.day+"|"+R.gold'),'16|65'); ok(g('notte()')>=3,true);
+  ok(g('[R.day,R.h,R.gold,a.stato,w.stato,R.mis.length,w.conMaghe].join("|")'),'17|18|65|castello|castello|0|1'); ok(g('pairPts(a,w)===7*affinity(a,w)'),true);
+});
+test('gira per i boschi: chi dorme fino all\'alba non perde l\'acciaio di mezzanotte; nel bosco si può ancora mandare un\'altra coppia a curare',()=>{
+  const g=conSquadra(); g(`${coppia} R.day=10; manda(30,'acciaio'); R.day=11; R.h=18; missionTick()`); ok(g('acciaioA(30)'),0); g('dawnTeam()'); ok(g('acciaioA(30)>=3'),true);
+  g("membro(7,'maga',null,2); membro(8,'guerriero','arco'); R.gold=50; R.inf[30]=9000; sel=30; mapOpen=true; renderPanel()"); const t=g("(function f(e){ return (e.textContent||'')+[...e.children].map(f).join(' '); })($('missBox'))"); ok(/girano per i boschi/.test(t)&&/Cura il bosco/.test(t)&&!/Una settimana/.test(t),true);
+});
+test('il tesoro va sotto zero con le spese di ogni giorno, e alle 6 il karma scende del debito; gli acquisti no',()=>{
+  const g=conSquadra(); g(`${coppia} R.v.forEach(v=>v.tax=0); R.gold=3; G.karma=100; R.day=10; manda(30,'acciaio')`); ok(g('R.gold+"|"+R.mis.length'),'-2|1'); g('R.h=18.5; newNight()'); ok(g('R.gold+"|"+G.karma'),'-7|93'); g('newNight()'); ok(g('R.gold+"|"+G.karma'),'-12|81'); ok(g('oriTxt()'),'−12 ori');
+  g("updateBar(); R.pick='cavallo'; sel=2; depart()"); ok(g('!!R.trip&&R.gold'),-13); const h=conSquadra(); h(`${coppia} R.gold=1; manda(3,'ascolta')`); ok(h('R.mis.length+"|"+R.gold'),'0|1'); h('R.v.forEach(v=>v.tax=0); G.karma=50; R.gold=0; newNight()'); ok(h('G.karma'),50);
+});
+test('viceregina: il ritratto compare solo dove governa, e i colori di Astra tornano i suoi',()=>{
+  const g=nuovoGioco(); g("sel=3; mapOpen=true; renderPanel()"); ok(g("$('vRitratto').classList.contains('hidden')"),true); g("R.lune[3]={g:{nome:'T'},m:null,dal:1}; renderPanel()"); ok(g("$('vRitratto').classList.contains('hidden')"),true);
+  g("R.lune[3].m={...newWarrior('woman'),nome:'E'}; renderPanel()"); ok(g("$('vRitratto').classList.contains('hidden')+'|'+abito+'|'+trial+'|'+stoffa('#ffffff')"),'false|null|null|#ffffff');
 });
